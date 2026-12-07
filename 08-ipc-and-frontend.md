@@ -1426,3 +1426,5 @@ iframe 若经父窗口转发，可继续使用 `connect-src 'none'`；原生独�
 主窗口和插件窗口在 Activity 内容容器预留系统栏、切口、底部强制手势区和键盘空间。两者的 WebView 与插件原生返回按钮均随安全区调整。处理过的 Insets 类型清零后继续分发，让 WebView 收到键盘收起和窗口变化通知。
 
 卓易通等 Android 兼容窗口缺少部分 Insets 时，从窗口可见边界计算实际遮挡。容器已经保留的空间从 Android 报告值中扣除。Android 的手势导航、三键导航、横竖屏和键盘共用这条布局路径。[Android WebView 窗口边距](https://developer.android.com/develop/ui/views/layout/webapps/understand-window-insets)
+
+停靠输入法展开时，页面和弹层使用键盘上方的空间，Tab Bar 暂时隐藏。Android 在内容恢复布局后显示底栏，iOS 和触屏浏览器在文本编辑期间根据视口的收缩和恢复处理。应用保留当前标签和输入焦点。
