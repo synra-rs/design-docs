@@ -33,6 +33,7 @@ Synra 由应用、Rust 内核、JS 库和独立插件协作，让一台设备上
 | 质量与运维 | [11 设计原则](./11-design-principles.md)、[17 存储与配置](./17-storage-and-config.md)、[18 可观测性](./18-observability.md)、[21 测试](./21-testing-strategy.md)、[26 开发契约](./26-core-stability-and-perf.md) |
 | 决策与计划 | [19 路线图](./19-roadmap.md)、[20 ADR](./20-adr.md)、[22 风险](./22-risks.md)、[24 迁移映射](./24-migration-map.md)、[27 官网](./27-website.md) |
 | 专项改造 | [2026-11-22 Core、JS 与 App 契约及策略收敛计划](./2026-11-22-contract-and-policy-refactor/README.md) |
+| 产品调研 | [2026-12-17 产品定位、易用性与性能调研（讨论稿）](./2026-12-17-product-and-performance/README.md) |
 
 ## 如何理解状态
 
