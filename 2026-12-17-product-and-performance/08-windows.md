@@ -41,15 +41,34 @@ pnpm run build
 
 默认使用专用目录的文件通知。窗口还没创建时留下的请求会在监听就绪后处理。监听初始化失败时使用轮询。复测命令为 `cargo test --locked --no-default-features --manifest-path src-tauri/Cargo.toml launch_request_latency -- --ignored --nocapture`。
 
+## TCP 连接等待
+
+[Core 接收循环](https://github.com/synra-rs/synra-core/commit/ecf38ef39d5df2ee945b49adfcb817998ae6d2ec)使用系统就绪通知。等待期间不持有宿主锁，退出信号会唤醒监听线程。仅在接收出错后等待 50 ms，等待可以被取消。新增测试覆盖排队连接、恢复阻塞读写、超时、多个等待者和先取消后注册。
+
+在 Core 根目录运行 `cargo test --locked -p synra-core --lib listener::incoming::tests::accept_latency -- --ignored --nocapture`。用相同到达时间序列比较旧循环的 50 ms 睡眠与新循环。从本机客户端发起连接到接收端取到连接，每组 20 次，不包含协议握手和业务处理。
+
+| 接收方式 | P50 | P95 | 最大值 |
+| --- | ---: | ---: | ---: |
+| 50 ms 轮询 | 24.206 ms | 46.720 ms | 49.303 ms |
+| 就绪通知 | 0.451 ms | 0.541 ms | 0.584 ms |
+
 ## 热键回执
 
 [真实插件包回环](https://github.com/synra-rs/synra-app/commit/b3b9e716a4157d3f11577603b8f2853051c62a20)使用两个独立应用状态、真实 Wasm、两条本机 TCP 连接。调试构建，预热一次后测 100 次，每次间隔至少 120 ms。平台拒绝模拟按键，100 次都收到预期拒绝，未观察到超时或重复读取。测试接收端自行轮询连接，生产监听器的调度不同。
 
-| 从宿主入口起算 | P50 | P95 | P99 |
+| 从宿主入口起算，原测试工具 | P50 | P95 | P99 |
 | --- | ---: | ---: | ---: |
 | 发起端入队 | 0.96 ms | 1.42 ms | 1.90 ms |
 | 接收端分发 | 16.49 ms | 16.89 ms | 17.07 ms |
 | 发起端读到拒绝结果 | 33.91 ms | 35.01 ms | 35.58 ms |
+
+[复测](https://github.com/synra-rs/synra-app/commit/84671233742cefe647b52427aed071a29a93c129)将测试工具的两次 1 ms 定时轮询替换为正式接收循环使用的就绪通知。100 次均为预期拒绝，未观察到超时或重复读取。原测试工具与原正式循环的等待方式不同，因此不能用两组热键数据计算正式版本的性能提升。
+
+| 从宿主入口起算，使用就绪通知 | P50 | P95 | P99 |
+| --- | ---: | ---: | ---: |
+| 发起端入队 | 0.95 ms | 1.30 ms | 1.37 ms |
+| 接收端分发 | 1.89 ms | 2.51 ms | 2.89 ms |
+| 发起端读到拒绝结果 | 5.89 ms | 7.33 ms | 8.13 ms |
 
 ```powershell
 $env:SYNRA_HOTKEY_PACKAGE = (Resolve-Path ../synra-plugin-hotkey/dist).Path
