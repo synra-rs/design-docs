@@ -57,7 +57,6 @@ sequenceDiagram
 | Core | plugin-api、plugin-sdk、plugin-host、plugin-ui | WIT、组件执行、有限视图模型、校验和会话登记 | GPUI、Compose、SwiftUI |
 | App | `synra-host` | AppState、命令实现、事件投递、后台生命周期、插件宿主适配 | Tauri、窗口句柄、前端注入产物 |
 | App | `synra-ui` | 官方 GPUI 上的主题、状态标签、按钮、输入框及后续共用控件 | 插件业务、数据存储 |
-| App 临时原型 | `synra-plugin-view` | P3b 将组件描述、预算校验和测试迁入 Core 的 `synra-plugin-ui`，随后删除此包 | GPUI、系统命令、第三方控件代码 |
 | App | `synra-desktop` | GPUI 启动、状态投影、页面、插件渲染、系统集成 | 第三方插件 Rust 源码、直接 SQLite 查询 |
 | App | `mobile-ffi` | 句柄、DTO 转换、订阅、取消、分发 | GPUI、重复的业务规则 |
 | App | `android/`、`ios/` | 清单、原生入口、授权和平台组件 | WebView、独立维护的插件授权表 |

@@ -109,7 +109,7 @@ P3b 的选择器必须由有效的前台交互打开，明确显示接收设备�
 
 ## 3.2 WIT 与可验证的树
 
-P3b 按 [Core 重构方案](./core-refactor.md)将 App 原型的校验规则与测试迁入 `synra-plugin-ui`。桌面和移动适配器统一从 `synra-host` 取得已校验快照。移除临时 `synra-plugin-view` 后，只在 Core 维护共享模型与预算规则。
+P3b 已按 [Core 重构方案](./core-refactor.md)将校验规则与测试集中到 `synra-plugin-ui::view`。桌面从 `synra-host` 取得已校验快照，移动端后续共用这一边界。临时 `synra-plugin-view` 已删除。见[校验器和桌面预览记录](./p3b-view-verification.md)。
 
 修改 `synra-rust-core/wit/source/{types,guest,host}.wit`，由现有 codegen 生成汇总与绑定。先核对生成器对新增接口、类型和导出计数的支持，再改 SDK、Host、CLI 与夹具。遵循 [WIT 类型规则](https://component-model.bytecodealliance.org/design/wit.html)，用扁平表表达树。
 
@@ -206,7 +206,8 @@ stateDiagram-v2
 
 先定正反例和清单，再做 WIT 与生成、Host 校验、SDK 默认实现、CLI/Schema、真实组件、桌面渲染。协调更新 Core、App、插件仓库和文档站中的 schema。所有独立插件锁定同一轮 SDK/CLI 提交。
 
-- [ ] 测试有效树、空树、深链、环、重复 ID、悬空引用、资源炸弹、未知组件、越权事件和过期回复。边界取上限前、等于和超过三组。
+- [x] 本地模型验证有效树、空树、深链、环、重复 ID、悬空引用、未声明的按钮绑定和过期回复。节点、深度、子项数和文本预算均覆盖上限前、等于和超过三组。见[视图验证](./p3b-view-verification.md)。
+- [ ] 真实 Wasm 组件验证资源炸弹、未知组件、越权事件和迟到结果。检查 WIT 提升阶段的分配和执行预算。
 - [x] 不创建视图，分别执行单次动作与入站事件。停用后消息不能再触发组件。更换测试插件 ID 后，通用分发路径仍工作。见[双端测试记录](./verification.md#双端插件事件与回执--2026-12-18)。
 - [x] 真实组件重读设备列表，核对混合平台的种类、无地址设备、屏蔽及解除配对。见[双端测试记录](./verification.md#双端插件事件与回执--2026-12-18)。
 - [x] 真实组件核对平台与在线状态，对照列表和设备事件，覆盖缺少授权、运行中撤权及读取失败。见[设备契约验证记录](./p3a-device-verification.md)。
