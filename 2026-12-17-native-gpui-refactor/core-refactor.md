@@ -6,6 +6,21 @@
 
 基线取自 [synra-core 的 d554fff1](https://github.com/synra-rs/synra-core/tree/d554fff1e2089931d468059d58898ddb8e3582b3) 及本地原生 App 原型。下文路径默认相对 Core 根目录。变更清单描述目标，已验范围见[验证记录](./verification.md)。旧 App 只作行为对照，未发布的插件按新契约重建，不保留双格式加载器。
 
+### P3a 设备契约落点
+
+[Core 7e06e40](https://github.com/synra-rs/synra-core/commit/7e06e40ba132dc5e123a7fe1c31a9266c1413ffb) 直接替换了旧的三字段设备列表。开发中的 WIT 包名不变，使用旧导入签名的组件需重新编译。未增加工作区成员、数据库字段或 GPUI 依赖。
+
+| 位置 | 变更 |
+| --- | --- |
+| `wit/source`、`synra-wit-codegen`、`synra-plugin-api`、`synra-plugin-sdk` | 统一公开类型、平台枚举和可失败的列表读取，重生成绑定与 WIT 副本 |
+| `synra-plugin-host` | 复用能力、预算与审计逻辑。Wasmtime 直接返回类型化结果，字符串分发器在自己的边界转换 |
+| `synra-store`、`synra-core::plugin`、`synra-daemon` | 同一事务读取授权和公开列，释放数据库锁后读取发现状态。原生 App 与守护进程共用查询 |
+| `synra-core::plugin_events`、原生 App | Core 筛选订阅者、合并等待中的通知和复查权限。原生 App 比较有效快照并触发本机提示 |
+
+[CLI 模板修复](https://github.com/synra-rs/synra-core/commit/ba115c14f6d8064e660ef56833f1d84dd15c34d9) 让新建插件拥有自己的 Cargo 工作区，便于在已有仓库下单独构建。独立仓库修订与签名包的实际验收见[本轮记录](./p3a-device-verification.md)。
+
+签名与安装采用同一套摘要函数。清单原始 UTF-8 字节经 `synra_plugin_api::manifest_digest` 生成 SHA-256 十六进制串，产物经 `ObjectDigest::of(...).as_sri()` 生成 SRI 串。已修复 CLI 能自验但宿主拒绝同包的问题。请使用 [Core b97bbe7](https://github.com/synra-rs/synra-core/commit/b97bbe758b1c785e05ad3528929e94d0ed4158b9) 或包含此修复的后续版本重新签名。
+
 ### 已接入的本地包路径
 
 [Core 150481a](https://github.com/synra-rs/synra-core/commit/150481a62ae3b85829fc68d442e4fc9bd10de645) 已向原生 App 提供两个入口。包审核、写入和激活复用 Core 现有的校验器、安装目录、数据库和实例池。GPUI 只展示审核信息并传回用户选择。
