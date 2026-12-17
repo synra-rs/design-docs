@@ -2,14 +2,14 @@
 
 [总览](./README.md) · [P7 切换](./p7-cutover.md) · [参考依据](./references.md)
 
-本页是执行清单。旧基线已有测量记录。新程序的结果尚未采集，空白项必须保留为待测。按“通过、失败、阻塞、待测、明确不适用”记录，注明对应构建、设备和证据。
+本页是执行清单。旧基线已有测量记录。新程序尚未完成整阶段验收，空白项必须保留为待测。按“通过、失败、阻塞、待测、明确不适用”记录，注明对应构建、设备和证据。
 
 ## 1. 阶段签收表
 
 | 阶段 | 最小可运行成果 | 强制回归 | 状态 |
 | --- | --- | --- | --- |
-| P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 待测 |
-| P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 待测 |
+| P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
+| P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
 | P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 待测 |
 | P3 | 原生 UI 组件与校验器 | 真实 WIT 调用、非法树、配额、授权变化、旧句柄拒绝 | 待测 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 待测 |
@@ -18,6 +18,14 @@
 | P7 | 干净环境的原生安装包 | 构建依赖、窗口进程、离线启动、安装升级卸载、资料保护 | 待测 |
 
 桌面部分按 [GPUI 回归 R01–R10](./gpui-regression.md)附证据。P0 做 R01–R04，P2 接入真实 Host 后复测并完成 R05–R08，P3/P4 做 R09–R10，P7 在安装包复测 R01、R02、R08。未覆盖的平台和跳过的用例分别标注。
+
+### 首轮实测 · 2026-12-17
+
+新仓库本地工作树，Windows x86_64 MSVC，Rust 1.100.1，官方 GPUI 0.3.0，关联 Core 版本 `d554fff1`。Release 构建成功。桌面构建依赖树不含 Tauri、WRY、WebView 和 GPUI Kit，Host 普通依赖不含 GPUI。
+
+开发构建开启 `smoke` 后在隐藏的 Windows 原生窗口中分别载入 8 条和 1 万条演示记录。捕获设备页、搜索结果和本地插件预览。方向键、中文查询、清空、双向 Tab、计数按钮、撤销会话及 Esc 返回通过。中文查询由输入接口注入，尚需实测系统拼音候选。列表帧耗时、托盘、Window 销毁泄漏、联网配对、真实 Wasm 与跨端行为仍待测。
+
+按新仓库 README 的 `SYNRA_SMOKE_DIR` 示例复现。截图仅作局部验证，未完成 P0 或 P1 签收。
 
 ### 跨阶段角色验收
 
@@ -97,15 +105,15 @@ pnpm run shapes
 
 只在仍维护旧 App 代码时执行这一组。保留旧脚本的采样口径，将 `scripts/measure-startup.ps1` 和 `measure-android-startup.ps1` 的启动方式、包名与就绪信号改为原生版可识别的设置。
 
-### 拟议原生 App 工作区
+### 独立原生 App 工作区
 
 ```powershell
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-cargo build --release --locked -p desktop
-cargo tree --locked -p desktop -e normal
-cargo tree --locked -p app-host -e normal
+cargo build --release --locked -p synra-desktop
+cargo tree --locked -p synra-desktop -e normal
+cargo tree --locked -p synra-host -e normal
 ```
 
 平台任务按实际目标补充交叉编译、绑定校验、移动 UI 测试、发行包签名和设备验证。桌面测试构建启用与生产同版本的 GPUI 测试支持。每次拆分后检查新增和修改的手写源文件，按含注释、空行的 300 行上限计数。

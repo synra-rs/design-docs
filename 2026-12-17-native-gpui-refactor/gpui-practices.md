@@ -54,7 +54,7 @@ refresh()
 
 按 [Focus](https://gpui.rs/docs/concepts/focus/) 与 [Actions](https://gpui.rs/docs/concepts/actions/) 建立窗口、列表、搜索框、对话框等上下文。点击、菜单和键盘复用同一条语义动作。全局唤醒属于 OS 注册，应用内快捷键由焦点路径决定，远端热键由插件能力决定。
 
-- `FocusHandle` 随视图创建。GPUI 不自动绑定 Tab。纯 GPUI 在适用的按键上下文绑定 Tab 和 Shift+Tab，分别调用 `window.focus_next(cx)` 和 `window.focus_prev(cx)`，用 `tab_stop` 与 `tab_index` 定义停靠点和顺序。用 Kit 时先核实已有绑定，确保一次按键只走一步。
+- `FocusHandle` 随视图创建。GPUI 不自动绑定 Tab。纯 GPUI 在适用的按键上下文绑定 Tab 和 Shift+Tab，分别调用 `window.focus_next(cx)` 和 `window.focus_prev(cx)`，用 `tab_stop` 与 `tab_index` 定义停靠点和顺序。应用级绑定只注册一次，确保一次按键只走一步。
 - 弹窗打开先保存来源，焦点进入安全选项。只让顶层可交互控件参与遍历，必要时在首尾显式循环。Esc 退出最上层。只有焦点仍归该层时才恢复来源，来源被删除则回列表或页面标题。
 - 危险动作不可绑定无条件回车。输入法候选确认、文本选择、剪贴板操作优先交给文本控件。测试中文组合和 emoji 在 UTF-8、平台文本范围之间的转换。
 - 参照[无障碍文档](https://gpui.rs/docs/app/accessibility/)为自绘控件提供 role、名称、状态和可用动作。单独提供元素 ID 不足以让屏幕阅读器识别。颜色之外显示在线、拒绝、等待等文字。

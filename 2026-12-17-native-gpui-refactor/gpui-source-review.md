@@ -15,7 +15,7 @@
 | [Kit 1.0.0 工作区](https://github.com/longbridge/gpui-kit/blob/b5f9294694dc63f7ff0dc4a6bebb69fefa6146b4/Cargo.toml#L53-L85)与[默认特性及后端选择](https://github.com/longbridge/gpui-kit/blob/b5f9294694dc63f7ff0dc4a6bebb69fefa6146b4/crates/kit/Cargo.toml#L18-L35) | 该快照默认打开 `gpui-pre`，官方依赖声明为 `=0.3.0`，另有可选 Fast。名称不能直接说明最终后端。按 Windows 目标检查解析结果、宏展开和测试特性 |
 | [官方发行说明](https://gpui.rs/docs/reference/release-notes/)及[上游主线测试](https://github.com/zed-industries/gpui/blob/a56be14bf9e66e598f2f78c1d5f3ba053f69e65f/crates/gpui_platform/tests/lifecycle/shutdown.rs#L33-L97) | 区分已发布内容与 Unreleased。主线上的测试组织方式可借鉴，新增接口和特性默认值在锁定版本验证后再采用 |
 
-[P0](./p0-feasibility.md) 的两组实验共用相同设备数据、操作脚本和编译配置。记录 gpui、平台包、宏及 Kit 的来源、版本、特性、目标三元组和锁文件。若候选组同时换了渲染后端，就另列测量结果，不能把差异全部归于组件库。
+[P0](./p0-feasibility.md) 已选定纯 GPUI，记录官方平台包、宏的来源与锁定版本。Kit 的实现和测试仅作为研究资料，无需再编译候选组。
 
 ## 2. 发行源码里会改变设计的细节
 
@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | [QuitMode](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/app.rs#L530-L539)、[最后关窗分支](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/app.rs#L3582-L3591) | 默认行为在 macOS 与其他桌面系统不同 | [G1](./desktop-runtime.md) 在恢复入口确认可用后显式选择常驻。关窗、隐藏、销毁和退出分别计数 |
 | [超时常量](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/app.rs#L83-L86)、[退出顺序](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/app.rs#L1371-L1418)、[退出观察者](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/app.rs#L3104-L3112) | 先调用观察者取得 futures，再清理窗口，原生平台合并等待这些 futures，预算 200 毫秒，无法从这里取消退出 | Host 正常停止放在调用 `quit` 之前。系统强退的恢复靠持久记录与接收端租期 |
-| [官方焦点说明](https://gpui.rs/docs/concepts/focus/)和[焦点遍历实现](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/window.rs#L3097-L3116) | GPUI 提供前后遍历方法，应用需接入按键。焦点顺序还依赖停靠点 | [G2](./desktop-components.md) 测试两组绑定次数，弹层阻断背景遍历。用[无障碍指南](https://gpui.rs/docs/app/accessibility/)核对读屏动作与名称 |
+| [官方焦点说明](https://gpui.rs/docs/concepts/focus/)和[焦点遍历实现](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/window.rs#L3097-L3116) | GPUI 提供前后遍历方法，应用需接入按键。焦点顺序还依赖停靠点 | [G2](./desktop-components.md) 测试一次按键只移动一次，弹层阻断背景遍历。用[无障碍指南](https://gpui.rs/docs/app/accessibility/)核对读屏动作与名称 |
 | [reset](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/elements/list.rs#L365-L375)、[局部替换](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/elements/list.rs#L482-L497)、[逻辑位置](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/elements/list.rs#L535-L544)、[恢复位置](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/elements/list.rs#L649-L665) | 重置后到下一次绘制前滚动事件会被忽略。提供焦点句柄的离屏行可能继续绘制 | 设备等高列表与诊断变高列表分别实现。增量日志只修改受影响范围，不把焦点行的额外绘制一律判为退化 |
 | [检测开关](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/build.rs#L7-L17)与[泄漏检查的两种实现](https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/src/app.rs#L1334-L1369) | 仅开 `test-support` 时依赖库可能提供同名空断言。真实检查只统计快照后新出现且仍有句柄的实体 | [专项测试](./gpui-regression.md) 先用故意泄漏的对照验证检测器。旧共享模型上新增的观察者、OS 句柄和 Host 任务另外计数 |
 
@@ -65,7 +65,7 @@
 
 | 决策 | 最小证据 |
 | --- | --- |
-| 是否采用 Kit | 对照同一页的中文组合、可访问名称、Tab 单步、焦点恢复和构建代价。记录未通过的控件及自建范围 |
+| 自建组件是否可复用 | 对照同一页的中文组合、可访问名称、Tab 单步、焦点恢复和构建代价。记录未通过的控件及自建范围 |
 | 是否异步过滤、每批处理多少消息 | 在持续输入和持续事件并发下测端到端延迟、队列峰值、丢弃的旧结果与补读次数 |
 | 是否增加插件树补丁 | 先分别测 Wasm 读取、校验、状态协调、布局和绘制。仅当完整树成本构成瓶颈时继续评估 |
 | 能否默认关窗常驻 | Windows Release 实测托盘创建失败、重建、最后关窗恢复与有序退出。各平台分别签收 |

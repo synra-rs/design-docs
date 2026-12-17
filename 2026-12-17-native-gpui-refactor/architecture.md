@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    D[GPUI 窗口与系统集成] --> H[app-host]
+    D[GPUI 窗口与系统集成] --> H[synra-host]
     A[Android Compose] --> F[mobile-ffi]
     I[iOS SwiftUI] --> F
     F --> H
@@ -47,16 +47,18 @@ sequenceDiagram
 
 图中是需要业务回执的事件型插件示例，省略失败和超时分支。插件处理事件不依赖任何视图。受控输入等需要特定时序的能力由 Host 维护专用会话；手势到命令的解释仍在插件。一次调用中的角色可互换，移动端、桌面端、发起方和接收方不能写成固定等式。详见[角色与反馈语义](./roles.md)。
 
-## 2. 建议的 Cargo 工作区
+## 2. 独立的原生 App 工作区
 
-先在 App 仓库新增独立的 `native/` workspace，与既有 `src-tauri/` 分开建锁文件。P7 统一到 App 根工作区。避免多个 package 同时宣称同一目录。下列为目标职责，只有出现独立依赖、独立测试或多端复用时才新建 crate。
+在独立仓库 `git@github.com:synra-rs/synra.git` 的根目录维护 Cargo workspace 和锁文件。原 App 不作为构建依赖。Core 沿用相邻目录 `../synra-core`。下表中的 App 均指新仓库。移动端目录和 WIT 集成是后续目标。
 
 | 归属 | 建议单元 | 接收的现有实现 | 禁止依赖 |
 | --- | --- | --- | --- |
 | Core | 既有 core、store、platform、ipc 等 | 设备、传输、信任、持久化、DTO 与错误 | UI 工具包和平台窗口 |
 | Core | plugin-api、plugin-sdk、plugin-host、plugin-ui | WIT、组件执行、有限视图模型、校验和会话登记 | GPUI、Compose、SwiftUI |
-| App | `app-host` | AppState、命令实现、事件投递、后台生命周期、插件宿主适配 | Tauri、窗口句柄、前端注入产物 |
-| App | `desktop` | GPUI 启动、状态投影、页面、插件渲染、系统集成 | 第三方插件 Rust 源码、直接 SQLite 查询 |
+| App | `synra-host` | AppState、命令实现、事件投递、后台生命周期、插件宿主适配 | Tauri、窗口句柄、前端注入产物 |
+| App | `synra-ui` | 官方 GPUI 上的主题、状态标签、按钮、输入框及后续共用控件 | 插件业务、数据存储 |
+| App | `synra-plugin-view` | 受限的原生组件描述与预算校验，P3 对接 Core 生成的 WIT 类型 | GPUI、系统命令、第三方控件代码 |
+| App | `synra-desktop` | GPUI 启动、状态投影、页面、插件渲染、系统集成 | 第三方插件 Rust 源码、直接 SQLite 查询 |
 | App | `mobile-ffi` | 句柄、DTO 转换、订阅、取消、分发 | GPUI、重复的业务规则 |
 | App | `android/`、`ios/` | 清单、原生入口、授权和平台组件 | WebView、独立维护的插件授权表 |
 | 独立插件 | Starter、Hotkey、Touchpad | 动作、业务状态和 UI 描述 | App、平台 SDK 和裸 OS 调用 |

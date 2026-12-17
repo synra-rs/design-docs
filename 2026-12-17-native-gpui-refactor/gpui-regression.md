@@ -2,7 +2,7 @@
 
 [总览](./README.md) · [源码依据](./gpui-source-review.md) · [阶段签收](./verification.md)
 
-以下是拟议用例，均待实施。P0 先用设备摘要、假 Host、空白插件窗验证框架行为。P2 换真实设备页和 Host。P4 使用 Starter 的 Wasm 测试组件。P7 在发行包复测系统入口。把结果附到已有阶段记录中。
+以下用例需逐项签收。初版已覆盖其中部分操作。P0 先用设备摘要、假 Host、空白插件窗验证框架行为。P2 换真实设备页和 Host。P4 使用 Starter 的 Wasm 测试组件。P7 在发行包复测系统入口。把结果附到已有阶段记录中。
 
 ## 1. 选对测试环境
 
@@ -28,7 +28,7 @@
 
 ### R02 · 焦点、组合输入与可访问名称
 
-1. 纯 GPUI 和 Kit 运行同一流程。用 Tab、Shift+Tab 从搜索进入设备行，记录每次键击后的焦点 ID。每键前进或后退一个可用项，跳过禁用项。
+1. 在自建控件上运行键盘测试。用 Tab、Shift+Tab 从搜索进入设备行，记录每次键击后的焦点 ID。每键前进或后退一个可用项，跳过禁用项。
 2. 设备详情上打开确认弹层，在首尾双向移动。背景不可达，危险按钮不默认激活。旧层关闭完成前插入配对提示，焦点仍在新提示。关闭后来源已删除则回列表或页头。
 3. 真机中文输入时分别用 Enter 与 Esc 处理组合串。不得触发导航或同意。清空输入框占位文字后，读屏仍能获得名称、状态和动作。
 
@@ -53,12 +53,12 @@ GPUI 0.3.0 在测试依赖打开 `test-support` 后，再为专项构建开启 `
 3. 在独立的正对照里释放同类实体、任务、订阅并跑完清理，再断言没有新增泄漏。随后执行真实窗口循环。快照之前已存在的共享实体还要另外比较观察者数量。
 4. 检测构建与性能测量分离。禁用检测后重新构建用于采样的 Release。
 
-以下为创建 `native/desktop` 测试后，在 `native/` 的独立 CI 步骤中运行的 PowerShell 示例。`gpui_regression` 是拟议测试模块，负对照由专门测试验证预期失败原因。核对实际执行数。用失败输出的种子替换示例中的 7。
+以下为补齐生命周期测试后，在新仓库根目录的独立 CI 步骤中运行的 PowerShell 示例。`gpui_regression` 是拟议测试模块，负对照由专门测试验证预期失败原因。核对实际执行数。用失败输出的种子替换示例中的 7。
 
 ```powershell
 $env:GPUI_LEAK_DETECTION = '1'
 $env:ITERATIONS = '20'
-cargo test --locked -p desktop gpui_regression -- --nocapture
+cargo test --locked -p synra-desktop gpui_regression -- --nocapture
 ```
 
 复现时使用同一提交、锁文件和测试名，在新的独立步骤中只运行一个种子。
@@ -67,7 +67,7 @@ cargo test --locked -p desktop gpui_regression -- --nocapture
 $env:GPUI_LEAK_DETECTION = '1'
 $env:SEED = '7'
 $env:ITERATIONS = '1'
-cargo test --locked -p desktop gpui_regression -- --nocapture
+cargo test --locked -p synra-desktop gpui_regression -- --nocapture
 ```
 
 调度种子适用于 GPUI 测试调度器。另行记录外部回调顺序和注入点，真机窗口事件不能仅凭种子复现。

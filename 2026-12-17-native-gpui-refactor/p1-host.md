@@ -8,7 +8,7 @@
 
 旧 App 的 `tauri-shell` 功能允许无默认功能测试，但 `listener`、部分插件事件、资源和生产启动流程受条件编译限制，部分桌面插件也由目标平台直接引入。测试通过只能说明该配置有效。
 
-- 在 App 仓库记录 `cargo tree --manifest-path src-tauri/Cargo.toml --no-default-features`，查找 `tauri::`、`cfg(desktop)`、`cfg(mobile)`、`include_str!`、`build.rs` 与生成文件。按生产、测试、构建依赖分类。
+- 在旧 App 仓库记录 `cargo tree --manifest-path src-tauri/Cargo.toml --no-default-features`，查找 `tauri::`、`cfg(desktop)`、`cfg(mobile)`、`include_str!`、`build.rs` 与生成文件。按生产、测试、构建依赖分类。
 - 从 `commands/devices` 和 `state/types.rs` 的一个只读查询切入。外层创建路径、时钟、平台适配器和运行时，内部以类型化参数构造 Host。测试使用临时资料、模拟平台和可控时钟。
 - 后续依次提取配对和发现、任务与传输、插件管理、输入控制、诊断和后台维护。每步运行对应无头测试。使用现有命令实现，先改入口再改内部组织。
 - 原生库使用 Rust 的目标条件或明确的 Cargo 功能。不要依赖 Tauri 构建脚本注入的 cfg、移动入口或 `dist` 目录。
@@ -69,4 +69,4 @@ Host 启动后的测试只启用设备服务即可验证基础互通。再加载
 - [ ] 注入重复、缺口、慢订阅、快照期间变化和 Host 重启，最终投影与权威查询一致。
 - [ ] 无订阅者时推进时钟，过期上传和无状态实例可清理，有状态实例遵循原策略。
 - [ ] 模拟启动中途失败、重复退出、监听阻塞和插件 trap，端口、文件和任务可回收。
-- [ ] `cargo tree -p app-host` 在所需目标上不含 Tauri、GPUI、WRY 或 WebView 绑定。失败时退回最后一个已测子系统，保留可复现测试。
+- [ ] `cargo tree -p synra-host` 在所需目标上不含 Tauri、GPUI、WRY 或 WebView 绑定。失败时退回最后一个已测子系统，保留可复现测试。

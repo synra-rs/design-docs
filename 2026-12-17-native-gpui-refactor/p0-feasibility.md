@@ -16,24 +16,24 @@
 
 ## 0.2 建立最小工程
 
-- 从 `native/` workspace 创建 `desktop`。选用官方 `gpui` 与 `gpui_platform` 同一发行系列作为对照组。按[官方入门](https://gpui.rs/docs/)配置平台特性，用 `gpui_platform::application()` 启动，在 `run` 内打开窗口并创建根 Entity。全程只有一个应用事件循环。
+- 在新仓库运行 `synra-desktop`。官方 `gpui` 与 `gpui_platform` 均锁定为 0.3.0。按[官方入门](https://gpui.rs/docs/)配置平台特性，用 `gpui_platform::application()` 启动，在 `run` 内打开窗口并创建根 Entity。全程只有一个应用事件循环。
 - 按[Windows 平台说明](https://gpui.rs/docs/platforms/windows/)核实 MSVC、Windows SDK、Release 的 `fxc.exe` 和 Direct3D 11 驱动。验证设备涵盖项目已有的 Windows 10 机器和准备支持的较新系统。无法启动时应留下可读的显卡、驱动和错误记录。
-- 先跑通纯 GPUI，再单独尝试 [GPUI Kit](https://github.com/longbridge/gpui-kit) 的输入框、弹窗、虚拟列表和主题。核对它选择的后端、来源与特性。发现重复 GPUI 时先统一依赖。不要靠在不同版本间转换 `Entity` 解决问题。
-- Core 和 App 已固定 Rust 工具链。先在现有版本试编，失败时单独记录原生 workspace 所需工具链与 CI 变更。GPUI 升级以锁文件和[发行迁移说明](https://gpui.rs/docs/reference/versioning/)为准。
+- 依照 [G2](./desktop-components.md) 在 `synra-ui` 封装输入、按钮和状态。逐步加入弹层与列表控件。检查依赖树，禁止引入 GPUI Kit、WebView 和插件自带控件。
+- 原 App 与 Core 的 Rust 1.99.1 在编译 `gpui-macros 0.3.0` 时遇到 `trim_prefix_suffix` 未稳定错误。新仓库独立固定 Rust 1.100.1。升级时复核[发行迁移说明](https://gpui.rs/docs/reference/versioning/)和锁文件。
 - 使用系统标题栏和普通不透明窗口。先测系统缩放、主题和窗口操作，再决定自绘标题栏与特效是否值得引入。
 
-拟议工程创建后的检查命令，在 `native/` 内运行。
+以下命令在新仓库根目录运行。
 
 ```powershell
 rustc -Vv
-cargo tree --locked -p desktop -d
-cargo tree --locked -p desktop -e features
-cargo tree --locked -p desktop -e normal,build
-cargo build --locked --release -p desktop
-cargo run --locked --release -p desktop
+cargo tree --locked -p synra-desktop -d
+cargo tree --locked -p synra-desktop -e features
+cargo tree --locked -p synra-desktop -e normal,build
+cargo build --locked --release -p synra-desktop
+cargo run --locked --release -p synra-desktop
 ```
 
-第一次确定依赖时先生成并审查锁文件。以上命令不代表当前已存在 `desktop` 包。
+默认使用 8 条演示数据。传入 `--demo 10000` 检查一万行，传入 `--snapshot <文件>` 读取隔离的 SQLite 快照。原型不自动加载旧资料，不发送发现广播。
 
 参照[源码对照](./gpui-source-review.md)记录目标三元组、依赖来源与实际特性。命令默认检查当前主机，交叉构建时给各条 `cargo tree` 和构建命令传入相同的 `--target`。对照普通依赖与包含测试依赖的结果，排查额外后端、脚本引擎和 WebView 的引入路径。不要只根据工作区成员或锁文件判断发行包包含什么。
 
@@ -48,12 +48,12 @@ cargo run --locked --release -p desktop
 | 常驻 | 接入最小托盘菜单和一次唤醒事件，隐藏、恢复 50 次后退出 | 无第二个事件循环，窗口数与句柄数趋稳，进程可退出 |
 | 无障碍 | 仅键盘搜索、选中、确认、取消，再用屏幕阅读器操作 | 焦点可见，名称与状态可读，退出弹窗回到触发控件 |
 
-按[桌面回归 R01–R04](./gpui-regression.md)补足故障路径。两组都做双向 Tab 与变高日志测试。真机关闭最后一窗与模拟慢停止分别跑。泄漏检测单独构建并留下一次有效负对照，性能数据来自常规 Release。
+按[桌面回归 R01–R04](./gpui-regression.md)补足故障路径。自建控件需做双向 Tab 与变高日志测试。真机关闭最后一窗与模拟慢停止分别跑。泄漏检测单独构建并留下一次有效负对照，性能数据来自常规 Release。
 
 ## 0.4 决定是否扩大迁移
 
-提交可独立运行的原型，以及同机三列数据，分别为旧版、纯 GPUI、GPUI 加候选组件库。记录冷启动、内存、GPU、构建耗时、包大小、缺失控件和可访问性。原型只提供框架开销，完整产品性能留到 P2、P7。
+提交可独立运行的原型，以及旧版与纯 GPUI 原型的同机测量。记录冷启动、内存、GPU、构建耗时、包大小、缺失控件和可访问性。原型只提供框架开销，完整产品性能留到 P2、P7。
 
 - **通过**　Release 正常启动，关键输入、稳定恢复和退出全部通过。选定一套依赖并附理由，至少保留一个自动化回归用例。
-- **条件通过**　组件库冲突或缺少次要组件时保留纯 GPUI，限定自建控件范围。系统托盘缺口必须在 P7 前解决。
-- **暂停桌面扩展**　目标机无法稳定绘制或无法正确输入中文时，保留最小复现并定位驱动、GPUI、组件库或应用层。P1 与 WIT 设计仍可继续。避免把实验故障带入全部页面。
+- **条件通过**　缺少次要组件时记录未覆盖范围。系统托盘缺口必须在 P7 前解决。
+- **暂停桌面扩展**　目标机无法稳定绘制或无法正确输入中文时，保留最小复现并定位驱动、GPUI、自建控件或应用层。P1 与 WIT 设计仍可继续。避免把实验故障带入全部页面。

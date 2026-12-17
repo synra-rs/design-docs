@@ -2,7 +2,7 @@
 
 [上一步 P1](./p1-host.md) · [总览](./README.md) · [GPUI 实践](./gpui-practices.md) · [下一步 P3](./p3-plugin-protocol.md)
 
-**前置**　P0 有可用窗口和选定组件库，P1 至少有设备快照、事件、取消和退出。**输出**　不带 WebView 的桌面应用和逐项行为记录。插件管理先接通，执行插件视图在 P4 验收。
+**前置**　P0 有可用窗口和通过验收的自建基础组件，P1 至少有设备快照、事件、取消和退出。**输出**　不带 WebView 的桌面应用和逐项行为记录。插件管理先接通，执行插件视图在 P4 验收。
 
 模块职责见 [G1 桌面运行与状态](./desktop-runtime.md)，控件与视觉对照见 [G2](./desktop-components.md)，逐页测试见 [G3](./desktop-pages.md)。系统打开包先预览属于拟议流程变化，详见 [G5](./desktop-platform.md)。
 
