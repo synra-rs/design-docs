@@ -6,6 +6,16 @@
 
 基线取自 [synra-core 的 d554fff1](https://github.com/synra-rs/synra-core/tree/d554fff1e2089931d468059d58898ddb8e3582b3) 及本地原生 App 原型。下文路径默认相对 Core 根目录。变更清单描述目标，已验范围见[验证记录](./verification.md)。旧 App 只作行为对照，未发布的插件按新契约重建，不保留双格式加载器。
 
+### 已接入的本地包路径
+
+[Core 150481a](https://github.com/synra-rs/synra-core/commit/150481a62ae3b85829fc68d442e4fc9bd10de645) 已向原生 App 提供两个入口。包审核、写入和激活复用 Core 现有的校验器、安装目录、数据库和实例池。GPUI 只展示审核信息并传回用户选择。
+
+1. `synra_core::install::review_package` 在调用方的私有空目录中限量解包。拒绝声明 Web UI、缺失无界面组件和超出 256 KiB 的清单。审核不运行组件。`ReviewedPackage` 保留已验证的内容，临时目录可以立即清理。
+2. `ReviewedPackage::install` 消耗审核结果并复查当前版本、修订、停用状态和签名密钥决定。确认时不重新打开来源文件。替换须为相同发布者、相同签名指纹的更高版本，即使能力列表相同也清空授权。无签名包无法验证发布者身份。
+3. `synra_core::plugin::load_authorized` 核对运行许可、启用状态、吊销列表、授权记录和安装清单，校验同一份 Wasm 字节的摘要后交给引擎。`synra-testkit::component::storage_component` 用真实写入验证权限生效。
+
+此轮仍借用 `synra-plugin-ui::artifact` 做归档检查。原生入口不加载旧页面，清理旧 Web 实现和引入视图 WIT 的工作仍按第 3 节推进。
+
 ## 1. 哪些 crate 会变
 
 以 `cargo metadata --locked --no-deps --format-version 1` 的工作区成员为准。保留项只做回归，确有缺口再改。调整项列出触发变更的范围，避免为了换桌面框架改动传输协议。
