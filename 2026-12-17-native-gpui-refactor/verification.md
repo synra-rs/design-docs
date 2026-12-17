@@ -90,7 +90,7 @@ cargo run -q -p matrix
 cargo run --locked -q -p doc-links -- ../design-docs
 ```
 
-修改 SDK 或 WIT 同步执行 Core CI 的 Rust guest 构建、Host 与 CLI 的 `rust-guest-tests`。确认 guards 找到了实际 App 工作区。P7 更新 MSRV、无 GUI 依赖、能力门控和兄弟仓库路径检查。SKIP 必须带原因。
+修改 SDK 或 WIT 时按 [Core 独立验收与联调步骤](./core-refactor.md)执行 Rust guest 构建、Host 与 CLI 的 `rust-guest-tests`。P1 将 guards 和 CI 的兄弟仓库检查切到原生 App，记录两端修订与实际工作目录。P7 复核 MSRV、无 GUI 依赖、能力门控和检出路径。SKIP 必须带原因，不能计为联调通过。
 
 ### 现有 App 对照期
 
@@ -107,8 +107,10 @@ pnpm run shapes
 
 ### 独立原生 App 工作区
 
+按包名限定格式检查范围，避免遍历相邻 Core 工作区。P3b 删除临时包之前，另执行 `cargo fmt -p synra-plugin-view --check`。后续新建的 App 成员也要加入检查。
+
 ```powershell
-cargo fmt --all --check
+cargo fmt -p synra-desktop -p synra-host -p synra-ui --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --release --locked -p synra-desktop

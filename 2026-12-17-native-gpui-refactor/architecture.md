@@ -57,7 +57,7 @@ sequenceDiagram
 | Core | plugin-api、plugin-sdk、plugin-host、plugin-ui | WIT、组件执行、有限视图模型、校验和会话登记 | GPUI、Compose、SwiftUI |
 | App | `synra-host` | AppState、命令实现、事件投递、后台生命周期、插件宿主适配 | Tauri、窗口句柄、前端注入产物 |
 | App | `synra-ui` | 官方 GPUI 上的主题、状态标签、按钮、输入框及后续共用控件 | 插件业务、数据存储 |
-| App | `synra-plugin-view` | 受限的原生组件描述与预算校验，P3 对接 Core 生成的 WIT 类型 | GPUI、系统命令、第三方控件代码 |
+| App 临时原型 | `synra-plugin-view` | P3b 将组件描述、预算校验和测试迁入 Core 的 `synra-plugin-ui`，随后删除此包 | GPUI、系统命令、第三方控件代码 |
 | App | `synra-desktop` | GPUI 启动、状态投影、页面、插件渲染、系统集成 | 第三方插件 Rust 源码、直接 SQLite 查询 |
 | App | `mobile-ffi` | 句柄、DTO 转换、订阅、取消、分发 | GPUI、重复的业务规则 |
 | App | `android/`、`ios/` | 清单、原生入口、授权和平台组件 | WebView、独立维护的插件授权表 |
@@ -82,7 +82,7 @@ sequenceDiagram
 | `src/debug/`、`src/messages/`、`synra-js/packages/theme` | 原生日志列表、语言资源、语义颜色和间距 | 检索、复制、脱敏、暗色、混合语言 |
 | `src-tauri/gen/android/` | 新原生工程接手启动、返回、文件选择、深链和生命周期 | 内容 URI、旋转、切后台、进程重建 |
 
-表中省略的 Rust 子路径以 `src-tauri/src/` 为根。旧的 `synra-plugin-ui` 同时包含 Web 资源处理和会话机制。保留后者，按新资源清单重建必要的归档校验。
+表中省略的 Rust 子路径以 `src-tauri/src/` 为根。Core 的 `synra-plugin-ui` 同时服务于普通插件解包、Web 资源处理和会话管理。保留通用归档检查，改造会话，移除 Web 专属逻辑。具体边界见 [Core 重构清单](./core-refactor.md)。
 
 ## 4. 决策与修改纪律
 

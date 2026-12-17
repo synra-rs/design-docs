@@ -61,6 +61,8 @@ SDK 需要能分别查询宿主支持、平台支持与当前授权。查询用�
 
 ## 3.2 WIT 与可验证的树
 
+P3b 按 [Core 重构方案](./core-refactor.md)将 App 原型的校验规则与测试迁入 `synra-plugin-ui`。桌面和移动适配器统一从 `synra-host` 取得已校验快照。移除临时 `synra-plugin-view` 后，只在 Core 维护共享模型与预算规则。
+
 修改 `synra-rust-core/wit/source/{types,guest,host}.wit`，由现有 codegen 生成汇总与绑定。先核对生成器对新增接口、类型和导出计数的支持，再改 SDK、Host、CLI 与夹具。遵循 [WIT 类型规则](https://component-model.bytecodealliance.org/design/wit.html)，用扁平表表达树。
 
 下方为接口形状示意，省略类型定义。`open` 和 `read` 只描述当前视图，`interact` 才处理用户动作。已有生命周期负责远端事件与后台状态变化。
