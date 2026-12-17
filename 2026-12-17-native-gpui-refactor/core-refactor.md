@@ -27,6 +27,8 @@
 
 ### 已接入的本地包路径
 
+`synra-plugin pack --dir dist --out plugin.synra` 已与宿主同步包共用原生归档逻辑。只写清单、声明的 Wasm 组件与可选签名。CLI 以临时文件替换成品。默认输出的 `.tgz` 仍供注册表使用。见[原生模板与安装验证](./p4-template-verification.md)。
+
 [Core 150481a](https://github.com/synra-rs/synra-core/commit/150481a62ae3b85829fc68d442e4fc9bd10de645) 已向原生 App 提供两个入口。包审核、写入和激活复用 Core 现有的校验器、安装目录、数据库和实例池。GPUI 只展示审核信息并传回用户选择。
 
 1. `synra_core::install::review_package` 在调用方的私有空目录中限量解包。拒绝声明 Web UI、缺失无界面组件和超出 256 KiB 的清单。审核不运行组件。`ReviewedPackage` 保留已验证的内容，临时目录可以立即清理。
@@ -71,7 +73,7 @@
 
 | 成员 | 处理 | 变更边界与回归重点 |
 | --- | --- | --- |
-| `synra-plugin-api` | 调整 | 校验 `runtime.views`、协议版本、入口和所需组件集，保留后台组件、动作、事件、权限及签名规则。 |
+| `synra-plugin-api` | 调整 | 校验 `runtime.view` 中的入口和交互绑定，保留后台组件、动作、事件、权限及签名规则。 |
 | `synra-plugin-ui` | 重构 | 从 Web 资源与令牌管理转为平台无关的受限视图、交互和会话校验，保留共用归档安全检查。详见第 3 节。 |
 | `synra-plugin-host` | 调整 | 接入 WIT 导出和导入，执行沙箱、能力、配额、超时和实例生命周期策略。不解析窗口句柄。 |
 | `synra-plugin-sdk` | 调整 | 生成访客侧绑定，封装视图构建和类型化交互。后台插件可省略页面实现，不能直接调用操作系统。 |
@@ -151,7 +153,7 @@ App
 
 | 核对位置 | 退役内容 | 必须保留 |
 | --- | --- | --- |
-| `synra-plugin-api`、`synra-registry`、插件 CLI | `runtime.ui.artifact`、`runtime.ui.entry`、`ui.zip`、HTML 模板和专用打包分支 | `runtime.headless.artifact`、签名与摘要，新增可选 `runtime.views` |
+| `synra-plugin-api`、`synra-registry`、插件 CLI | `runtime.ui.artifact`、`runtime.ui.entry`、`ui.zip`、HTML 模板和专用打包分支 | `runtime.headless.artifact`、签名与摘要、可选 `runtime.view` |
 | `synra-plugin-ui/src/artifact/` | `inspect_ui_bytes`、`content_type_for`、`bundle_dir` 等 Web 专属逻辑 | `artifact::unpack`、`ArchiveLimits::package` 及 `serving.rs` 的 `check_package_artifact_path` 等共用检查 |
 | `synra-core/src/install/` | `directory/prepare.rs`、`writing.rs` 等入口里的旧页面准备和落盘 | `package.rs` 与 `archive.rs` 的普通包校验、失败清理和安全安装 |
 | `tools/synra-plugin-cli/src/` | `build/bundle.rs`、`verify/target.rs` 和模板中的 Web 专用分支 | `build/plan.rs` 等对包内路径、文件和签名的检查 |
