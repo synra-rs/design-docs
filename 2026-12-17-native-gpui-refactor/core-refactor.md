@@ -4,7 +4,7 @@
 
 **保留 Core 独立仓库，首轮保留全部 26 个工作区成员。** 新增和移除的重点在插件协议、视图校验、会话与工具链。P3b 将 App 原型 `synra-plugin-view` 的通用逻辑合入 Core 的 `synra-plugin-ui`，随后删除 App 中的临时 crate。GPUI、控件实现和窗口始终留在 App。
 
-基线取自 [synra-core 的 d554fff1](https://github.com/synra-rs/synra-core/tree/d554fff1e2089931d468059d58898ddb8e3582b3) 及本地原生 App 原型。下文路径默认相对 Core 根目录。所有变更和验收均为计划。旧 App 只作行为对照，未发布的插件按新契约重建，不保留双格式加载器。
+基线取自 [synra-core 的 d554fff1](https://github.com/synra-rs/synra-core/tree/d554fff1e2089931d468059d58898ddb8e3582b3) 及本地原生 App 原型。下文路径默认相对 Core 根目录。变更清单描述目标，已验范围见[验证记录](./verification.md)。旧 App 只作行为对照，未发布的插件按新契约重建，不保留双格式加载器。
 
 ## 1. 哪些 crate 会变
 
@@ -17,7 +17,7 @@
 | `synra-core` | 调整 | 串联安装、更新、授权、会话及执行。停用或替换插件时，先阻止旧调用，再释放实例。保留设备、配对和传输状态机。 |
 | `synra-protocol` | 保留 | 复用设备标识、帧、信封和会话。插件视图树留在本机，业务消息按现有通道收发。 |
 | `synra-net` | 保留 | 发现、心跳、重连和连接管理独立于窗口。关闭界面后仍能收包。 |
-| `synra-store` | 保留 | 继续存储身份、配对、屏蔽和插件隔离数据。只为明确的持久化需求增加迁移。 |
+| `synra-store` | 调整 | P1 新增 `insert_new_pair`，单条 SQL 仅在没有关系记录时写入，防止迟到的答复覆盖屏蔽。沿用现有表结构。 |
 | `synra-platform` | 按需调整 | 补齐通用平台操作的受控接口与不支持结果。实际选择器、系统授权和前台状态由平台适配器提供。 |
 | `synra-capability` | 按需调整 | 复用能力解析和作用域匹配。新增导入时检查是否已有可复用的授权，补拒绝和越权测试。 |
 | `synra-control` | 保留 | 保留本机 CLI 与守护进程之间的控制通道。远端插件交互继续使用设备通信链路。 |
@@ -72,7 +72,7 @@ App
 - `synra-ui` 只实现桌面控件、主题、焦点及微动效。插件只选择允许的语义和事件。移动端复用相同的约束，在各自平台渲染。
 - 例如 Hotkey 自行选择目标、编排按键和解释业务回执。宿主负责可信确认、校验目标、发送和受控执行。Core 不维护全局选中设备，也不解释插件载荷中的快捷键或手势。
 
-当前 App 的 `synra-host` 直接使用 `synra-ipc`、`synra-store`、`synra-protocol` 和本地 `synra-plugin-view`。P1 按设备与配对用例引入 `synra-core`，读写路径逐步改走内核的业务入口。P3b 再用 `synra-plugin-ui` 替换临时包。每次切换后检查 `cargo tree --locked -p synra-host -e normal`，确保同一 Core 仓库没有混用 Git 和路径两种来源。
+当前 App 的 `synra-host` 已引入 `synra-core` 处理发现、监听和配对，同时使用 `synra-ipc`、`synra-store`、`synra-protocol` 和本地 `synra-plugin-view`。P3b 再用 `synra-plugin-ui` 替换临时包。每次切换后检查 `cargo tree --locked -p synra-host -e normal`，确保同一 Core 仓库没有混用 Git 和路径两种来源。
 
 ## 3. 重构 `synra-plugin-ui`
 
@@ -157,9 +157,9 @@ cargo test --locked -p synra-plugin-cli --features rust-guest-tests --test rust_
 | `synra-rs/synra` | 本地 `synra-native/`，CI 同级检出 | 共享宿主、官方 GPUI 控件、桌面渲染器和移动适配 |
 | Starter、Hotkey、Touchpad 各自仓库 | SDK 固定本轮 Core 提交，使用同一修订构建的插件 CLI | 插件源码、清单、真实构建产物和回归用例 |
 
-1. **P1 就改路径检查。** `tools/guards/src/workspace.rs` 的 `sibling_app` 仍查找 `../synra-app/src-tauri`。同步改 Core 的 `.github/workflows/ci.yml` 检出来源、目录、缓存键与工作目录。旧 App 的事实检查单独运行，无需向新仓库添加 `src-tauri`。
+1. **P1 的路径检查已切换。** `tools/guards/src/workspace/native.rs` 查找 `../synra-native`，核对实际解析到的 Core 路径和宿主依赖树。Core 的 `.github/workflows/ci.yml` 将两个仓库同级检出，通过 `SYNRA_REQUIRE_NATIVE=1` 禁止缺失时跳过。旧 App 仅用于历史文档声明检查。
 2. **分开执行。** Core 独立任务可在没有兄弟仓库时运行。原生联调任务必须找到正确仓库和指定修订，在 App 根目录用其工具链执行 `cargo check --locked -p synra-host`，另设桌面任务验证 GPUI。基线中 Core 固定 Rust 1.99.1，App 固定 1.100.1。检查子进程实际的 `rustc -V`，避免继承错误的工具链。路径错误、检出失败或意外跳过都不能给出联调通过结论。
-3. **先做本地联调。** 原生仓库没有可检出的提交时记录本地工作树状态和验证结果，远端联调标记待验证。首个提交可检出后补跑 CI。增加路径正确、只有旧仓库和兄弟仓库缺失三个检查用例。
+3. **分别记录本地和远端结果。** 本地从 Core 根目录设置 `$env:SYNRA_REQUIRE_NATIVE = '1'`，运行 `cargo run --locked -q -p guards`。CI 还需记录两端提交号与实际检出结果，未运行时标记待验证。
 
 ### 一次契约变更的交付顺序
 

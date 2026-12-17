@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
 | P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
-| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 待测 |
+| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 设备页已接入，未签收 |
 | P3 | 原生 UI 组件与校验器 | 真实 WIT 调用、非法树、配额、授权变化、旧句柄拒绝 | 待测 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 待测 |
 | P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | 待测 |
@@ -26,6 +26,19 @@
 开发构建开启 `smoke` 后在隐藏的 Windows 原生窗口中分别载入 8 条和 1 万条演示记录。捕获设备页、搜索结果和本地插件预览。方向键、中文查询、清空、双向 Tab、计数按钮、撤销会话及 Esc 返回通过。中文查询由输入接口注入，尚需实测系统拼音候选。列表帧耗时、托盘、Window 销毁泄漏、联网配对、真实 Wasm 与跨端行为仍待测。
 
 按新仓库 README 的 `SYNRA_SMOKE_DIR` 示例复现。截图仅作局部验证，未完成 P0 或 P1 签收。
+
+### 原生宿主和配对 · 2026-12-17
+
+Windows x86_64 MSVC，使用 [原生 App d8282ef](https://github.com/synra-rs/synra/commit/d8282ef09170a26e184256efeaf7f486d5d57384)、[Core 设备服务 67d744f](https://github.com/synra-rs/synra-core/commit/67d744f0cfc692678b8c12bc41f72aee80214b9c) 和 [Core 原生检查 5d2fd10](https://github.com/synra-rs/synra-core/commit/5d2fd10a44840395ebcc541f28d5104bfe16d2fc)。本机系统临时目录拒绝测试进程写入，测试使用工作区 `target` 下的临时目录。
+
+| 范围 | 本机结果 |
+| --- | --- |
+| App | 格式检查、全特性 Clippy 和工作区 18 个测试通过。桌面 Release 构建成功，exe 为 16,106,496 字节。依赖树无 Tauri、WRY、WebView 与 GPUI Kit。 |
+| 无窗口宿主 | 两份隔离资料经 UDP 发现和 TCP 配对，覆盖拒绝、撤回、屏蔽、解除关系、慢订阅者、重启与资料独占。保持静默 TCP 连接及待答配对时可在两秒期限内退出并重新绑定端口。 |
+| GPUI | `--demo 10000` 窗口回归通过。`--smoke-pair` 用两份临时资料在回环地址收发，核对配对码，Tab 和 Enter 确认后检查双方配对记录。生成 `nearby.png`、`incoming.png`、`paired.png`。 |
+| Core | 工作区 Clippy、9 份 WIT 产物、12 项 guards 通过。`synra-core` 库 798 通过、5 忽略，`synra-store` 库 240 通过，guards 15 通过，`pairing_exchange` 与 `pairing_record` 各 3 通过。 |
+
+按 [App README](https://github.com/synra-rs/synra/blob/d8282ef09170a26e184256efeaf7f486d5d57384/README.md) 复现两组窗口测试。此次仅验证本机回环。物理设备间广播、防火墙、托盘与恢复、完整任务和插件总线、移动端以及远端 CI 均待验证。
 
 ### 跨阶段角色验收
 

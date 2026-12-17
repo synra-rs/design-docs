@@ -30,10 +30,10 @@ cargo tree --locked -p synra-desktop -d
 cargo tree --locked -p synra-desktop -e features
 cargo tree --locked -p synra-desktop -e normal,build
 cargo build --locked --release -p synra-desktop
-cargo run --locked --release -p synra-desktop
+cargo run --locked --release -p synra-desktop -- --demo 8
 ```
 
-默认使用 8 条演示数据。传入 `--demo 10000` 检查一万行，传入 `--snapshot <文件>` 读取隔离的 SQLite 快照。原型不自动加载旧资料，不发送发现广播。
+使用 `--demo 8` 复现首轮离线基线，传入 `--demo 10000` 检查一万行，传入 `--snapshot <文件>` 读取隔离的 SQLite 快照。这两种模式均不发送广播。无参数启动会打开独立的原生资料目录，运行 UDP 发现和 TCP 配对监听。采样时记录启动模式，分开统计宿主与纯界面的成本。
 
 参照[源码对照](./gpui-source-review.md)记录目标三元组、依赖来源与实际特性。命令默认检查当前主机，交叉构建时给各条 `cargo tree` 和构建命令传入相同的 `--target`。对照普通依赖与包含测试依赖的结果，排查额外后端、脚本引擎和 WebView 的引入路径。不要只根据工作区成员或锁文件判断发行包包含什么。
 
