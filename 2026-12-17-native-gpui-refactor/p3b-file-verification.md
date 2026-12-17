@@ -1,0 +1,55 @@
+# P3b 由宿主确认插件发起的文件发送
+
+[重构总览](./README.md) · [插件协议](./p3-plugin-protocol.md) · [传输服务](./p3a-file-verification.md) · [首次实窗验证](./p3b-wasm-verification.md)
+
+2026-12-18，在 Windows 上运行真实 Wasm 组件和两个隔离资料的 Synra 宿主。通过 GPUI 操作插件页面，接收端批准后保存文件，再从插件页面读取已确认字节数。网络限本机回环，当前明文连接不能证明远端身份。仅可在可信环境用测试文件复测。
+
+## 宿主和插件各负责什么
+
+1. 插件读取已配对设备，选择希望展示的目标。示例最多展示八台在线设备。每个文件按钮只携带设备 ID 和绑定 `attach`。宿主决定控件样式与“选择文件…”文案。
+2. Core 在 Wasmtime 读取目标前检查长度，要求 36 字节规范 UUID。组件树还须通过节点、层级、文字、事件名和清单绑定校验。普通按钮无法直接触发文件交互。
+3. 前台消费本次点击，冻结旧按钮。在后台检查当前插件修订、`device:list`、`file:transfer:send`、目标设备发送权限及有效配对，记录配对时间和在线地址。选择、确认和实际提交共用 120 秒期限。
+4. 仅系统选框能提供路径。宿主在后台打开普通文件，保留文件描述符及大小、修改时间。确认页暂时取代组件树，显示请求插件 ID、配对记录中的设备名称与 ID、文件名和大小。此时文件还没有登记到组件可用的句柄表。
+5. Esc 取消并重读页面。切换插件或离开页面会取消请求，释放未提交的选择。超时释放文件并提示重新选择。失效的页面、旧响应、不同按钮或已变更的配对不能消费本次选择。
+6. 确认后，插件工作线程再次核对页面、节点、接收方与授权。仅本次 `interact` 收到 `attachment`，插件调用 `transfer_send` 换取任务 ID。回调结束即回收剩余句柄。文件内容、绝对路径和网络地址均留在宿主。
+7. 宿主管理已经提交的传输。接收端批准后才发送文件内容。插件可凭 `file:transfer:read` 查询进度，示例在手动刷新时显示最近一次发送的回执。关闭页面后示例不保留任务 ID。
+
+## 验证结果
+
+| 范围 | 观察 |
+| --- | --- |
+| Core | [ea73364](https://github.com/synra-rs/synra-core/commit/ea73364308c060f7f5e89fdad76b2e2c6e7e5e8b)，工作区 3,570 项通过、5 项忽略。12 项架构检查通过。构建矩阵 7 项通过、4 项跳过。另测 Wasmtime 401 项、SDK 实例 2 项、CLI 3 项 |
+| App | [5773594](https://github.com/synra-rs/synra/commit/5773594808ece4ebc8918afdac79bc517ace9228)，全特性含忽略项，桌面 8、宿主 59、组件 3，合计 70 项通过。格式和 Clippy 通过 |
+| 异常退出 | 分别用全新 Wasmtime 实例触发指令预算耗尽、墙钟超时和陷阱。应用测试触发交互陷阱后旧页面立即失效，新页面拒绝旧按钮。故障实例丢弃后不向替代实例补发关闭事件 |
+| 文件与撤权 | 取消、刷新、关闭重开、撤销插件授权、选完文件后解除配对均阻断旧选择。双宿主比较多块文件全部内容并读取完成状态 |
+| GPUI 实窗 | 10,000 条设备演示与双宿主实窗通过。键盘点击文件按钮，未聚焦确认时回车不会发出请求。Esc 取消后重选、确认、接收并逐字节比较。刷新显示“已送达 · 27 / 27 字节”。刷新前焦点回到页面，Esc 可返回详情 |
+| 窗口生命周期 | 50 轮，第 10、30、50 轮进程句柄、USER、GDI 均为 544、18、39。真实 Explorer 托盘受限，系统错误 5。快捷键、无托盘回退及隐藏窗口唤醒通过 |
+
+三个独立插件同步 SDK、锁文件与 CI 使用的 CLI。Rust 测试通过 [Starter 6 项](https://github.com/synra-rs/synra-plugin-starter/commit/a83935327297743ef84475867d22a40796b9ca94)、[Hotkey 4 项](https://github.com/synra-rs/synra-plugin-hotkey/commit/37e5260114b3a557db847ffa63d79547639b2efa)、[Touchpad 25 项](https://github.com/synra-rs/synra-plugin-touchpad/commit/04be1a16e73c400126c57080f863abdfc7238c36)。Rust 1.88、Wasm、旧页面检查、测试、构建和验包均通过。三个包仍含 `ui.zip`，无法作为原生插件安装。连同测试组件共四包已用临时密钥签名、验签和打包，未发布。
+
+| 产物 | 字节 | SHA-256 |
+| --- | --- | --- |
+| `roundtrip/plugin.wasm`，8 个实际导入 | 107,574 | `6fc3a5a20d43e23fd07b63689d2d39053c07cccfa9dd8894de4933756b3813c3` |
+| `synra-desktop.exe`，Windows Release | 38,623,744 | `f9aba83b27598c4a9f7bdbc15c355c5fdfcc6f7bd25db229e06c398c036cf798` |
+
+## 复测步骤
+
+在原生 App 仓库新开的 PowerShell 会话中执行。Core 使用上表版本。自动化只对仓库测试组件授权，系统选框返回值由测试目录中的临时文件代替。
+
+```powershell
+.\scripts\roundtrip.ps1 -GuestOnly
+$env:SYNRA_ROUNDTRIP_WASM = (Resolve-Path fixtures/roundtrip/dist/plugin.wasm).Path
+$env:SYNRA_SMOKE_DIR = Join-Path (Get-Location) 'target/render-pair'
+cargo test --locked -p synra-host --all-features views:: -- --include-ignored --test-threads=1
+if ($LASTEXITCODE) { throw '视图测试失败' }
+cargo run --locked -p synra-desktop --features smoke -- --smoke-pair
+if ($LASTEXITCODE) { throw '实窗测试失败' }
+```
+
+查看输出目录的 `view-file.png` 和 `view-receipt.png`。自动化断言同时核对接收端保存的内容和发送端组件的回执。
+
+## 仍需实测
+
+- Windows 系统选框取消、选择长文件名、对话框打开时关闭主窗、确认页停留超过 120 秒，以及屏幕阅读器对接收方和文件名的播报。
+- 真实跨机鉴权与传输、移动端选择器。直接判断对端身份的能力仍受当前明文链路限制。
+- P3b 后续接入后台事件合并刷新、由插件页面申请同步确认、统一输入组件和原生插件脚手架。P4 再按实际业务迁移独立插件。
