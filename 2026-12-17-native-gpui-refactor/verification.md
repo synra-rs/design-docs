@@ -11,7 +11,7 @@
 | P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
 | P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
 | P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页、设备页和本地插件管理已接入，未签收 |
-| P3 | 无界面调用、原生 UI 组件与校验器 | 真实 WIT 调用、跨端事件与回执、非法树、配额、授权变化、旧句柄拒绝 | 已验证本地激活和存储，未签收 |
+| P3 | 无界面调用、原生 UI 组件与校验器 | 真实 WIT 调用、跨端事件与回执、非法树、配额、授权变化、旧句柄拒绝 | 已验证无窗口双端回环，未签收 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 待测 |
 | P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | 待测 |
 | P6 | 手机控制电脑 | 快速抬起、长按、双指、拖拽中断、撤权、租期和释放 | 待测 |
@@ -90,9 +90,41 @@ Windows x86_64 MSVC，[原生 App b68238c](https://github.com/synra-rs/synra/com
 
 系统选包框与真实托盘待人工验证。此轮只覆盖无界面插件的本地生命周期和部分能力，未验证对端同步、跨设备事件回执、Starter 或 Hotkey 业务视图。
 
+### 双端插件事件与回执 · 2026-12-18
+
+Windows x86_64 MSVC，[原生 App 3f38a8d](https://github.com/synra-rs/synra/commit/3f38a8d2317b040a602d81ead97e9908e0e40075)、[Core bac92f5](https://github.com/synra-rs/synra-core/commit/bac92f568f1b4b74ff66de73bccc60df48290025)。同一测试进程内的两个无窗口宿主各用独立资料、数据库、引擎和端口。网络只走 UDP 和 TCP 回环。当前链路不验证设备的密码学身份。
+
+| 范围 | 实测结果 |
+| --- | --- |
+| 工具链 | 最初直接编译的 WASI 组件因导入环境接口被拒绝。改用 Core 的 Rust 1.99.1 SDK 与 CLI，在 `wasm32-unknown-unknown` 目标编译，再按 WIT 封装。最终组件 86,172 字节，清单、组件和 4 项实际导入全部通过 CLI 检查。 |
+| 设备列表 | 真实组件调用 `device-list` 读取测试库中的配对记录。Android 和 iOS 均得到 `mobile`，桌面及无界面主机分别得到 `desktop`、`headless`。无地址的设备可见，未知平台跳过。屏蔽或解除配对后立即重读，列表不再包含对应设备。未连接手机真机。 |
+| 业务结果 | 两端安装同一无视图组件。A 调用已声明的 `probe`，B 读取 41 并写入私有存储，回送 42。A 匹配设备及业务请求标识，记录响应并发布本机完成事件。三次回调共享 trace，请求与响应各有独立的传输 ID。换用 `@acme/second` 的清单和事件命名空间后同一份 Wasm 再次完成。 |
+| 实时授权 | 未授权必需的 `device-send` 导入时不能启用。接收端拒绝订阅时对端仍可收到入队确认，回调执行数为零。拒绝外部命名空间、未声明事件、错误数据、未声明动作和过期修订。 |
+| 竞态 | 在入队和回调间解除配对，未写入插件存储。第一条事件暂停、第二条等待时停用并重新启用，旧实例的两条消息均被拒绝。退出后事件线程已停止。相同请求重复投递不会重复入队，内容冲突和零 TTL 均被拒绝。 |
+| Core | 工作区 3,545 项通过、5 项忽略。启用 `wasm-runtime` 后插件宿主 396 项通过。修改文件格式、Clippy、9 份 WIT 产物与 12 项 guards 通过。编译矩阵 7 项通过、4 项跳过，范围沿用上轮。 |
+| 构建元数据 | 修改 `build.rs` 后重新编译，提交后捕获当前修订 `bac92f5` 和干净工作区。连续构建 CLI 时，第二次日志将 Core 和 CLI 均标为 `Fresh`，本次用时 1.79 秒。 |
+| 原生 App | 格式检查和全特性 Clippy 通过。指定 `SYNRA_ROUNDTRIP_WASM` 后，工作区 45 项测试全部通过，含默认跳过的 5 项真实 SDK 组件测试。另用 Release 重跑其中 11 项插件测试，全部通过。 |
+| 桌面 | 一万条设备列表、回环配对、附件和授权流程复测通过。Windows 隐藏恢复 50 次，第 10、30、50 次各有 524 个进程句柄、17 个 USER 对象和 39 个 GDI 对象。Explorer 访问错误 5，真实托盘仍为 `SKIP`。 |
+
+本机桌面 Release 为 37,761,536 字节，SHA-256 为 `841BE024267665BD71B0D3AADA66F59DFD3887E87106715164EB2C183AA76DF9`。宿主生产依赖树未引入 GPUI，桌面未引入 Tauri、WRY、WebView、GPUI Kit 或测试夹具。
+
+#### 无窗口插件耗时
+
+在 Windows 10 19045、i7-10750H、12 个逻辑处理器、16 GiB 内存上运行 `.\scripts\measure-plugin.ps1 -Samples 20`。等其他构建结束后单独采样，每次都启动新 Release 测试进程，使用全新资料和两个回环宿主。组件 SHA-256 为 `4CB045039A69CB0C85BA1B40CA7926E670FB58E70E01CC7A67956031CAB55EBB`。本地原始数据位于 `target/plugin-20261218-004716.csv`。
+
+| 测量区间 | 中位数（ms） | 最近秩 P95（ms） | 最小至最大（ms） |
+| --- | ---: | ---: | ---: |
+| 发起审查至确认安装完成，含首次编译 | 328.93 | 397.81 | 284.56–501.15 |
+| 提交授权至首次激活 | 10.19 | 25.21 | 7.12–25.46 |
+| 已停用后再次请求启用至新实例激活 | 7.28 | 10.35 | 5.73–11.71 |
+
+各段计至观察到对应宿主快照，排除构建、启动测试进程、配对和人工等待。后两段可复用已编译的同一组件。这里只覆盖一个小组件，不能推算多插件切换、桌面冷启动、首帧或手机端耗时。后续优先拆测审核阶段的解包、校验、编译和写盘。
+
+本轮没有提供用户调用插件动作的页面。对端配置与同步、真实跨机网络、丢包、远端迟到回执、受控系统操作和视图 WIT 待验。
+
 ### 跨阶段角色验收
 
-按[宿主与插件分工](./roles.md)补充行为验收。每条使用隔离资料，记录实际调用次数和状态变化。以下均待测。
+按[宿主与插件分工](./roles.md)补充行为验收。每条使用隔离资料，记录实际调用次数和状态变化。B01、B02、B03、B06 和 B08 已有部分回环证据，完整场景仍待验。
 
 | 用例与阶段 | 操作 | 合格条件 |
 | --- | --- | --- |
@@ -198,6 +230,8 @@ pnpm run shapes
 cargo fmt -p synra-desktop -p synra-host -p synra-ui -p synra-plugin-view --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo test --locked --workspace --all-features
+.\scripts\roundtrip.ps1
+.\scripts\measure-plugin.ps1 -Samples 20
 cargo build --release --locked -p synra-desktop
 cargo build --locked -p synra-desktop --features smoke
 $env:SYNRA_SMOKE_DIR = Join-Path (Get-Location) 'target/render-check'

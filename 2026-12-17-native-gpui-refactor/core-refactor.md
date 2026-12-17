@@ -16,6 +16,18 @@
 
 此轮仍借用 `synra-plugin-ui::artifact` 做归档检查。原生入口不加载旧页面，清理旧 Web 实现和引入视图 WIT 的工作仍按第 3 节推进。
 
+### 已接入的无界面事件
+
+[Core 4909a0b](https://github.com/synra-rs/synra-core/commit/4909a0bd91d2845d38c67314d8f539e7efe603e3) 在同一条连接入口增加 `IncomingRequest::Plugin`。配对、普通附件和自定义事件共用握手，事件经 `EventService` 独立决定是否入队。发送端在当前 Wasm 调用中执行 `prepare_send`，退出组件后由宿主发送线程拨号，写入前复查实例、授权修订和配对。
+
+订阅实例按启用和卸载更新。队列持有入队时的共享快照，执行前再比较实例身份。停用后重新启用同一个插件，旧消息也不能交给新实例。`stop` 停止接收，`wait_stopped` 在宿主剩余的退出时限内等待事件工作线程结束。
+
+审核和启用会先后请求编译同一份组件。Wasmtime 在每个引擎内只保留最近一个小组件的编译结果，输入上限 1 MiB，编译映像上限 8 MiB，另有引擎元数据。仅在引擎相同且字节完全一致时复用。每次加载仍检查导入、摘要和授权，重新创建实例和运行状态。未引入磁盘编译缓存。
+
+### 增量构建
+
+构建插件时，`build` 和 `verify` 连续使用同一个 CLI。[Core bac92f5](https://github.com/synra-rs/synra-core/commit/bac92f568f1b4b74ff66de73bccc60df48290025) 修正了 `synra-core/build.rs` 监听仓库根目录下不存在的 `HEAD` 导致每次重编译的问题。现在通过 Git 定位实际的引用和索引文件，同时跟踪已纳入版本控制的文件以采集工作区修改状态。检查时连续两次构建 `synra-plugin-cli`，第二次在 Cargo 详细日志中应看到 `Fresh synra-core`。提交变化后还要核对构建产物中的修订。
+
 ## 1. 哪些 crate 会变
 
 以 `cargo metadata --locked --no-deps --format-version 1` 的工作区成员为准。保留项只做回归，确有缺口再改。调整项列出触发变更的范围，避免为了换桌面框架改动传输协议。
