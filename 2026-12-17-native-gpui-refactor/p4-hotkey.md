@@ -40,7 +40,7 @@
 
 ## 4.3 将 Hotkey 的责任转回 Rust
 
-现有 `synra-plugin-hotkey/ui/src/remote.ts` 管理 ready 通知、随机请求 ID、并发请求和超时；`manifest.json` 声明 `hotkey.execute`、`hotkey.take-response` 以及 execute、response、ready 事件。移除前先将这些行为编成测试向量。
+[Hotkey 桌面回环验证记录](./p4-hotkey-verification.md)列出了原生实现、测试命令、样例树和待验边界。旧 `ui/src/remote.ts` 管理 ready 通知、随机请求 ID、并发请求和超时。原生版本保留 execute 与 response 设备事件，移除了 Web 页面、ready 通知和原页面的两项动作。下表用于对照迁移前的行为。
 
 2026-12-18 核对了本地仓库中的 `hotkey.take-response` 和 `@synra-plugin/hotkey.ready` 引用。原生宿主、Core、Starter、Touchpad、synra-js 和公开文档中未发现调用方。Hotkey 自己的 Web 页面、交互样例、测试及旧 Tauri 宿主的测试仍有引用。迁移时保留以下行为覆盖。
 

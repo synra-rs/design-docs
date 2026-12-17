@@ -50,7 +50,7 @@ sequenceDiagram
 
 | 节点 | 建议 GPUI 表达 | 需要保持的状态 |
 | --- | --- | --- |
-| Row、Column、Grid | 基础布局元素，限制间距与列数 | 仅滚动容器需要锚点 |
+| Column、Grid | 原生列与 [2 到 5 列按钮网格](./p4-hotkey-verification.md)。按行填充，末行空位保持等宽，格间距 8 px | 按钮凭稳定节点 ID 获取交互，插件不能提交任意嵌套网格。独立 Row 仍待扩展 |
 | Text、Icon、Status | `RenderOnce` 与语义主题 | 无输入状态，必要时保留可访问名称 |
 | Button、Switch | 有稳定 ID 的受控控件 | 焦点、等待和交互请求关联。成功值由新快照决定 |
 | [EditText](./p4-text-entry-verification.md) | `synra-ui::TextField` 和由宿主命名的提交按钮 | 输入法、撤销、选区与草稿只在当前页维护。单次只提交一个字段 |
