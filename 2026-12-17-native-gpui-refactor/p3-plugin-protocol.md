@@ -76,7 +76,9 @@ SDK 需要能分别查询宿主支持、平台支持与当前授权。查询用�
 
 ### 对端检查与同步确认
 
-已验证[无页面组件及 GPUI 宿主管理入口](./p3a-peer-verification.md)。组件动作可以返回已完成的查询 ID。原生调用者仅可使用该 ID 和当前插件修订请求确认。P3b 接入真实视图时，另需核对当前会话、窗口和触发该请求的用户操作。
+已验证[无页面组件及 GPUI 宿主管理入口](./p3a-peer-verification.md)和[真实页面发起确认](./p3b-sync-verification.md)。页面先在一次普通按钮交互内调用 `device-plugin-status`。收到明确缺包回执后，再由用户点击按钮。插件在第二次交互返回 `request-sync`，唯一参数是首次查询的规范 UUID。宿主校验当前页面、可见期间、插件修订、查询来源和对端。无页面动作的结果不能复用到页面。
+
+在受信任的宿主面板核对插件、版本、设备名称与 ID。确认期限从缺包回执交付时起算 120 秒，打开面板不会延期。确认绑定到当前发布的页面，刷新、隐藏、关闭或撤权后失效。恢复页面需要重新检查。插件不能指定源文件或代替用户确认。
 
 1. 插件选择一台设备后查询自身在该设备的配置。Host 从调用上下文取插件身份，要求 `device:list`、具体 `device:send:<UUID>`、已配对且未屏蔽。可选查询项只能是该插件清单中的具体能力，不能带通配符或查询另一插件。
 2. 对端只返回 `missing`、`awaitingConsent`、`disabled`、`permissionRequired`、`enabled` 之一。超时和网络错误另行返回。不能把超时视作未安装，也不能将启用解释为已批准本次控制。
@@ -99,7 +101,7 @@ P3b 已实现[文件按钮与宿主确认](./p3b-file-verification.md)。插件�
 {
   "runtime": {
     "headless": { "artifact": "plugin.wasm", "stateful": true },
-    "view": { "entry": "counter", "bindings": ["increment", "attach"] }
+    "view": { "entry": "counter", "bindings": ["increment", "attach", "checkPeer", "syncPeer"] }
   }
 }
 ```
@@ -216,6 +218,7 @@ stateDiagram-v2
 - [x] 真实组件重读设备列表，核对混合平台的种类、无地址设备、屏蔽及解除配对。见[双端测试记录](./verification.md#双端插件事件与回执--2026-12-18)。
 - [x] 真实组件核对平台与在线状态，对照列表和设备事件，覆盖缺少授权、运行中撤权及读取失败。见[设备契约验证记录](./p3a-device-verification.md)。
 - [x] 回环验证对端配置五种状态、超时、切换目标及撤权。插件包同步另测主动取消、对方拒收和送达后独立审核。见[验证记录](./p3a-peer-verification.md)。
+- [x] [插件页面同步确认](./p3b-sync-verification.md)覆盖自动回执、键盘取消与重试、拒绝跨入口复用和页面失效。正式业务插件另验。
 - [x] 验证插件通过受控文件句柄发起普通附件传输，覆盖跨插件访问、撤权、取消和终态回读。见[文件传输记录](./p3a-file-verification.md)。
 - [ ] 验证真实插件窗口里的系统选择器，覆盖取消、过期前台交互、关窗、重开与当前任务回读。
 - [ ] 在真实 Wasmtime 中执行无界面插件与有界面插件，验证超时、trap、预算、失败后恢复和只读策略。CLI 静态 verify 不代替运行时验证。
