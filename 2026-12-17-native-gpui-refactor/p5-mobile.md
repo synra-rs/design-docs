@@ -17,6 +17,10 @@
 
 现有 `synra-plugin-host` 使用 Wasmtime 38 系列并启用 Cranelift。桌面能运行不代表移动平台可以直接执行同一引擎配置。两端先以锁定版本验证真实组件、权限、燃料与超时。对 iOS 分开评估解释执行、可信构建产物与发行渠道限制。参阅 [Wasmtime Pulley](https://docs.wasmtime.dev/examples-pulley.html) 和 [Apple 审核指南](https://developer.apple.com/app-store/review/guidelines/)，重点核对 2.5.2、4.7 和具体分发方式。解释器可用性与商店接受条件分别留证。
 
+### 连续操作验证
+
+[热键分段计时](./p5-hotkey-latency.md)复现并修复设备列表读取耗尽发送配额的问题，分别记录 Windows 双宿主、Android 模拟器虚拟网络和 adb 双向转发。真机需保留相同的提交、回执、绘制和实际执行次数统计。
+
 ## 5.2 共享 Rust 绑定
 
 已采用 [UniFFI](https://mozilla.github.io/uniffi-rs/latest/)。`mobile-ffi` 暴露粗粒度调用，逐个验证 Kotlin 与 Swift 的对象寿命和出错路径。WIT 只用于 Wasm 边界。绑定生成器与 Rust 运行库同版本，生成代码在 CI 复核。

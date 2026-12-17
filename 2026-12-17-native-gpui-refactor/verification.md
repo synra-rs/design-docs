@@ -153,7 +153,7 @@ Windows x86_64 MSVC，[原生 App 3f38a8d](https://github.com/synra-rs/synra/com
 | Hotkey 桌面首次打开 | P50 213.94 ms，P95 249.92 ms | 可交互 P95 < 300 ms | 待测 |
 | Hotkey 桌面再次打开 | P50 155.77 ms，P95 191.76 ms | 分开统计冷实例和热实例 | 待测 |
 | Android 模拟器首页 | P50 2849 ms，P95 3107 ms | 真机候选 P95 < 1.5 s，模拟器单列 | [Release 已启用 Hotkey](./p5-sync-release-verification.md) 20 次系统 P50 1272 ms、P95 1423 ms，应用内首页 P50 511 ms、P95 763 ms |
-| 热键手机发起到手机收到回执 | 尚无同口径真机基线 | P95 < 100 ms，排除人工授权 | [模拟器串行 100 次](./p5-sync-release-verification.md)界面观测 P95 652 ms，含注入和轮询，真机待测 |
+| 热键手机发起到手机收到回执 | 尚无同口径真机基线 | P95 < 100 ms，排除人工授权 | [无障碍探针](./p5-sync-release-verification.md)观测 P95 652 ms。[分段测试](./p5-hotkey-latency.md)提交到页面更新 P95 530 ms，adb 双向转发下 P95 56 ms。真机待测 |
 | 触点采样到执行 ACK | 尚无同口径真机基线 | P95 < 35 ms，点击与移动分列 | 待测 |
 
 来源为[Windows 记录](../2026-12-17-product-and-performance/08-windows.md)、[模拟器记录](../2026-12-17-product-and-performance/13-android.md)与[候选性能预算](../2026-12-17-product-and-performance/03-performance.md)。这里将部分预算具体化为 P95 作为建议，尚未批准为硬性发布标准。
