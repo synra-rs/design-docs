@@ -10,6 +10,8 @@
 
 后续增量见[对端状态与插件包同步](./p3a-peer-verification.md)。Core 提供受权限约束的异步查询、已审核包导出和接收确认。App 在独立工作线程处理拨号，负责可信界面及接收记录。两者均不为插件提供静默安装或自动授权接口。
 
+[附件传输增量](./p3a-file-verification.md)直接替换三参数 `transfer-send`，新增 `transfer-cancel`。发送引擎复用选定的文件描述符并分块检查内容。原生宿主管理用户选择、插件归属、并发和结果保留。未接入该能力的守护进程明确返回不支持。
+
 [Core 7e06e40](https://github.com/synra-rs/synra-core/commit/7e06e40ba132dc5e123a7fe1c31a9266c1413ffb) 直接替换了旧的三字段设备列表。开发中的 WIT 包名不变，使用旧导入签名的组件需重新编译。未增加工作区成员、数据库字段或 GPUI 依赖。
 
 | 位置 | 变更 |
