@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
 | P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
-| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 设备页已接入，未签收 |
+| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页与设备页已接入，未签收 |
 | P3 | 原生 UI 组件与校验器 | 真实 WIT 调用、非法树、配额、授权变化、旧句柄拒绝 | 待测 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 待测 |
 | P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | 待测 |
@@ -55,6 +55,23 @@ Windows x86_64 MSVC，使用 [原生 App d8282ef](https://github.com/synra-rs/sy
 按 [Windows 检查脚本](https://github.com/synra-rs/synra/blob/c72f9c18dbab5755a869c3dafb82950c47a6b96f/scripts/lifecycle.ps1)复测。默认脚本在托盘不可用时失败。本次使用 `-AllowMissingTray`，跳过项保留为 `SKIP`。
 
 [按职责拆分后复测 cea6d3d](https://github.com/synra-rs/synra/commit/cea6d3dbf1629c459d62185307e2b154211aeca3)保留相同的托盘限制。原生窗口循环第 10、30、50 次各有 515 个进程句柄、17 个 USER 对象和 39 个 GDI 对象。关注单次运行内是否持续增长，不要求不同进程的初值相同。宿主和窗口、设备列表、输入处理、系统回调与对应测试已按职责拆分。原生仓库 47 个 Rust 文件中最长 183 行。
+
+### 首页与附件接收 · 2026-12-17
+
+Windows x86_64 MSVC，[原生 App fb7b1e5](https://github.com/synra-rs/synra/commit/fb7b1e5430255e26980cae1d9ecc831c2cb382d8)、[Core 898d2fb](https://github.com/synra-rs/synra-core/commit/898d2fbe4c58db6d8a7087a7a5724dfb96e7d2d1)。按 [App 验证说明](https://github.com/synra-rs/synra/blob/fb7b1e5430255e26980cae1d9ecc831c2cb382d8/README.md)运行。测试使用隔离资料与本机回环网络。
+
+| 范围 | 本机结果 |
+| --- | --- |
+| App 构建 | 格式检查、全特性 Clippy 和 34 项测试通过。Release 构建成功，exe 为 16,770,048 字节。桌面依赖树无 Tauri、WRY、WebView 或 GPUI Kit，Host 无 GPUI 依赖。 |
+| Core | Clippy、9 份 WIT 产物、12 项 guards 通过。启用 `SYNRA_REQUIRE_NATIVE=1` 实查相邻 App。工作区 3,539 项通过、5 项忽略。首次因 Windows 内存和临时目录路径限制中断，改用 2 个编译任务和 `target/t` 后完整复测。单独启用 `wasm-runtime` 的插件宿主测试 395 项通过。 |
+| 编译矩阵 | 指定 NDK 28.2 后 7 项通过、4 项跳过、0 项失败。Android ARM64 覆盖协议、网络、存储、Core 和带 Wasm 引擎的插件宿主。另测了本机无引擎宿主与 CLI。无插件 Core、wasmi、预编译引擎和无 TCP 组合尚无对应开关或实现。交叉编译只验证 `cargo check`，未链接或在手机运行。 |
+| 无窗口 Host | 拒绝未配对设备、重复或过期决定、非法文件名和超限分块计划。取消、断线、解除配对、摘要校验失败均清理未完成文件。两次批准同名文件后重启，两份内容均保留，活动记录清空。停止时等待中的请求与停滞传输都转为已取消。 |
+| GPUI | `--demo 10000` 通过。`--smoke-pair` 完成发现和配对，Ctrl+1 回到首页，直接 Enter 不能接受。用 Tab 和 Enter 先拒绝、再接受同名附件。拒绝后无收件目录，接受后 176 KiB 文件逐字节一致。新增 `home.png`、`attention.png`、`attachment.png`、`received.png` 四张图，共 7 张。 |
+| Windows | `lifecycle.ps1 -AllowMissingTray` 验证隐藏时配对和附件请求分别唤醒主窗，恢复后仍需确认。第 10、30、50 次循环各有 522 个进程句柄、17 个 USER 对象、39 个 GDI 对象。Explorer 返回错误码 5，真实托盘仍为 `SKIP`。 |
+
+该用例用测试发送端驱动真实协议，普通构建尚无发送入口。设备 ID 由对端声明，链路为明文。待验证跨机互通、长期传输、异常退出恢复和插件授权。首页只展示本次运行的有限历史，插件管理与设置页待接入。
+
+本机 Release 的 SHA-256 为 `2F57F307AF0886A9DEB882B9870E06A2DDE55DB1E0C01F428631A7D3886FD66C`。Core 的 `checks` 由发布工作流调用，本次推送 `main` 未触发远端 CI。
 
 ### 跨阶段角色验收
 
@@ -109,13 +126,35 @@ Windows 旧首页使用隐藏窗口、精简服务和复用资料。旧插件测
 
 ### 现有 Core 与文档
 
+在独立 PowerShell 会话中执行。本次 Windows 检查遇到并发编译内存不足、系统临时目录不可写、控制套接字路径超过 103 字节。复现时可以将并发降至 2，选用短的可写临时目录。仓库本身的路径过长时还要进一步缩短临时路径。
+
+```powershell
+$env:CARGO_BUILD_JOBS = '2'
+$testRoot = New-Item -ItemType Directory -Path 'target/t' -Force
+$env:TEMP = $testRoot.FullName
+$env:TMP = $testRoot.FullName
+```
+
+本机安装了 Android NDK，在执行 `matrix` 前为当前会话指定工具路径。请按实际安装版本选择目录。只检查桌面时可以跳过这一步，单独记录 Android 检查结果。
+
+```powershell
+$ndk = Join-Path $env:ANDROID_HOME 'ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin'
+$env:CC_aarch64_linux_android = Join-Path $ndk 'aarch64-linux-android24-clang.cmd'
+$env:CXX_aarch64_linux_android = Join-Path $ndk 'aarch64-linux-android24-clang++.cmd'
+$env:AR_aarch64_linux_android = Join-Path $ndk 'llvm-ar.exe'
+$env:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER = $env:CC_aarch64_linux_android
+```
+
+下列命令用于联调，在相邻目录准备 `synra-native` 和 `synra-core`。若只检查 Core 自身，可去掉 `SYNRA_REQUIRE_NATIVE`，将缺少原生工作区的检查记录为跳过。
+
 ```powershell
 cargo run --locked -q -p synra-wit-codegen -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo test --locked -p synra-plugin-host --features wasm-runtime
-cargo run -q -p guards
-cargo run -q -p matrix
+$env:SYNRA_REQUIRE_NATIVE = '1'
+cargo run --locked -q -p guards
+cargo run --locked -q -p matrix
 cargo run --locked -q -p doc-links -- ../design-docs
 ```
 
@@ -136,16 +175,20 @@ pnpm run shapes
 
 ### 独立原生 App 工作区
 
-按包名限定格式检查范围，避免遍历相邻 Core 工作区。P3b 删除临时包之前，另执行 `cargo fmt -p synra-plugin-view --check`。后续新建的 App 成员也要加入检查。
+按包名限定格式检查范围，避免遍历相邻 Core 工作区。P3b 删除临时包时移除对 `synra-plugin-view` 的检查。后续新建的 App 成员也要加入检查。在 Windows 图形会话中运行窗口回归。
 
 ```powershell
-cargo fmt -p synra-desktop -p synra-host -p synra-ui --check
+cargo fmt -p synra-desktop -p synra-host -p synra-ui -p synra-plugin-view --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo test --locked --workspace --all-features
 cargo build --release --locked -p synra-desktop
 cargo build --locked -p synra-desktop --features smoke
+$env:SYNRA_SMOKE_DIR = Join-Path (Get-Location) 'target/render-check'
+cargo run --locked -q -p synra-desktop --features smoke -- --demo 10000
+$env:SYNRA_SMOKE_DIR = Join-Path (Get-Location) 'target/render-pair'
+cargo run --locked -q -p synra-desktop --features smoke -- --smoke-pair
 .\scripts\lifecycle.ps1
-cargo tree --locked -p synra-desktop -e normal
+cargo tree --locked -p synra-desktop -e normal,build
 cargo tree --locked -p synra-host -e normal
 ```
 

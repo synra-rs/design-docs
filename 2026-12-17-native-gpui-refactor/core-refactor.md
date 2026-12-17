@@ -72,7 +72,9 @@ App
 - `synra-ui` 只实现桌面控件、主题、焦点及微动效。插件只选择允许的语义和事件。移动端复用相同的约束，在各自平台渲染。
 - 例如 Hotkey 自行选择目标、编排按键和解释业务回执。宿主负责可信确认、校验目标、发送和受控执行。Core 不维护全局选中设备，也不解释插件载荷中的快捷键或手势。
 
-当前 App 的 `synra-host` 已引入 `synra-core` 处理发现、监听和配对，同时使用 `synra-ipc`、`synra-store`、`synra-protocol` 和本地 `synra-plugin-view`。P3b 再用 `synra-plugin-ui` 替换临时包。每次切换后检查 `cargo tree --locked -p synra-host -e normal`，确保同一 Core 仓库没有混用 Git 和路径两种来源。
+当前 App 的 `synra-host` 已引入 `synra-core` 处理发现、监听、配对与附件传输，同时使用 `synra-ipc`、`synra-store`、`synra-protocol` 和本地 `synra-plugin-view`。P3b 再用 `synra-plugin-ui` 替换临时包。每次切换后检查 `cargo tree --locked -p synra-host -e normal`，确保同一 Core 仓库没有混用 Git 和路径两种来源。
+
+原生入口 `listener::receive_request` 替换 `handle_pairing`，每条连接只处理一次配对或普通附件请求。Core 检查握手声明与请求来源一致、附件类型和分块上限，拒绝插件包。宿主核对配对记录，决定是否提示、接受或拒绝，指定独立保存位置。Core 执行分块接收、摘要校验和确认。`report_progress` 只发送进度位图并返回操作结果，发送端在活动窗口中判断重传。当前明文握手不能认证对端身份，配对也不授予自动接收权限。
 
 ## 3. 重构 `synra-plugin-ui`
 
