@@ -40,6 +40,22 @@ Windows x86_64 MSVC，使用 [原生 App d8282ef](https://github.com/synra-rs/sy
 
 按 [App README](https://github.com/synra-rs/synra/blob/d8282ef09170a26e184256efeaf7f486d5d57384/README.md) 复现两组窗口测试。此次仅验证本机回环。物理设备间广播、防火墙、托盘与恢复、完整任务和插件总线、移动端以及远端 CI 均待验证。
 
+### Windows 主窗、唤醒与退出 · 2026-12-17
+
+[原生 App c72f9c1](https://github.com/synra-rs/synra/commit/c72f9c18dbab5755a869c3dafb82950c47a6b96f)，Windows x86_64 MSVC、官方 GPUI 0.3.0。格式检查、Clippy、全特性 23 项测试、正常 Release 构建、1 万条演示记录和双宿主回环配对窗口复测通过。以下窗口数据来自开发构建和临时回环资料，不能当作 Release 性能结论。
+
+| 场景 | 观察结果 | 状态 |
+| --- | --- | --- |
+| 冷启动期间争用资料锁 | 建窗前多次唤醒仅积压一次，数据库尚未打开。启动任务晚于停止时不能重启宿主。 | 通过 |
+| 再次启动 | 真实子进程使用同一资料目录，主窗从隐藏变为可见，原 Host 代次保持不变。为防打断桌面操作，测试不抢前台焦点。 | 显示通过，前台焦点待验 |
+| 单独隐藏主窗 50 次 | 第 10、30、50 次各有 2 个 GPUI 窗口、513 个进程句柄、16 个 USER 对象、39 个 GDI 对象。测试插件窗保持可见。销毁全部窗口后以同一份投影重建主窗。 | 原生窗口通过，未运行 Wasm 插件 |
+| 无恢复入口 | 故意占用 Ctrl+Shift+Space 并模拟托盘失败。父进程向唯一测试窗发送 `WM_CLOSE`。延迟停止 350 ms，GPUI 仍执行前台任务，Host 停止后才退出。 | 通过，超时和强退另测 |
+| 托盘和全局快捷键 | 快捷键注册及冲突处理通过。Explorer 托盘可用性检查返回拒绝访问，错误码 5。50 次循环直接调用窗口隐藏函数。真实托盘点击、菜单、Explorer 重启和按键均未验证。 | 部分阻塞，R01 未签收 |
+
+按 [Windows 检查脚本](https://github.com/synra-rs/synra/blob/c72f9c18dbab5755a869c3dafb82950c47a6b96f/scripts/lifecycle.ps1)复测。默认脚本在托盘不可用时失败。本次使用 `-AllowMissingTray`，跳过项保留为 `SKIP`。
+
+[按职责拆分后复测 cea6d3d](https://github.com/synra-rs/synra/commit/cea6d3dbf1629c459d62185307e2b154211aeca3)保留相同的托盘限制。原生窗口循环第 10、30、50 次各有 515 个进程句柄、17 个 USER 对象和 39 个 GDI 对象。关注单次运行内是否持续增长，不要求不同进程的初值相同。宿主和窗口、设备列表、输入处理、系统回调与对应测试已按职责拆分。原生仓库 47 个 Rust 文件中最长 183 行。
+
 ### 跨阶段角色验收
 
 按[宿主与插件分工](./roles.md)补充行为验收。每条使用隔离资料，记录实际调用次数和状态变化。以下均待测。
@@ -124,9 +140,11 @@ pnpm run shapes
 
 ```powershell
 cargo fmt -p synra-desktop -p synra-host -p synra-ui --check
-cargo clippy --locked --workspace --all-targets -- -D warnings
-cargo test --locked --workspace
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
 cargo build --release --locked -p synra-desktop
+cargo build --locked -p synra-desktop --features smoke
+.\scripts\lifecycle.ps1
 cargo tree --locked -p synra-desktop -e normal
 cargo tree --locked -p synra-host -e normal
 ```
