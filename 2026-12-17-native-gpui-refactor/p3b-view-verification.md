@@ -2,7 +2,7 @@
 
 2026-12-18 · Windows x86_64 MSVC · [插件协议](./p3-plugin-protocol.md#32-wit-与可验证的树) · [组件设计](./desktop-components.md) · [验收表](./verification.md)
 
-本轮验证从 Rust 组件树到 GPUI 预览的路径。组件树由本地计数器提供。设备通讯、插件包同步和普通附件仍使用 P3a 的真实无界面 Wasm 组件复测。插件业务页面的 WIT 尚未接入。
+本轮验证从 Rust 组件树到 GPUI 预览的路径。组件树由本地计数器提供。设备通讯、插件包同步和普通附件仍使用 P3a 的真实无界面 Wasm 组件复测。后续已接入[真实 WIT 与宿主实窗](./p3b-wasm-verification.md)，下文保留首轮测试对应的版本。
 
 ## 代码归属
 

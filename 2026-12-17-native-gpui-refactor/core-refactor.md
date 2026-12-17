@@ -33,7 +33,7 @@
 2. `ReviewedPackage::install` 消耗审核结果并复查当前版本、修订、停用状态和签名密钥决定。确认时不重新打开来源文件。替换须为相同发布者、相同签名指纹的更高版本，即使能力列表相同也清空授权。无签名包无法验证发布者身份。
 3. `synra_core::plugin::load_authorized` 核对运行许可、启用状态、吊销列表、授权记录和安装清单，校验同一份 Wasm 字节的摘要后交给引擎。`synra-testkit::component::storage_component` 用真实写入验证权限生效。
 
-此轮仍借用 `synra-plugin-ui::artifact` 做归档检查。原生入口不加载旧页面，清理旧 Web 实现和引入视图 WIT 的工作仍按第 3 节推进。
+此轮仍借用 `synra-plugin-ui::artifact` 做归档检查。原生入口不加载旧页面。[视图 WIT](./p3b-wasm-verification.md) 已接入。`synra-plugin-api::view` 保存边界类型和预算常量，供 Wasmtime 提升和 `synra-plugin-ui` 校验使用。旧 Web 实现仍待清理。
 
 ### 已接入的无界面事件
 

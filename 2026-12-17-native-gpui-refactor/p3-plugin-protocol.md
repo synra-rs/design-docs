@@ -37,7 +37,7 @@ P3 拆成两个可独立测试的交付。P3a 用无页面夹具走完选择目�
 
 接收端不接受未配对或被屏蔽的设备，执行前复核配对关系、订阅权限和运行实例。同一插件的入站消息还要通过接收方版本的事件格式检查。现有链路是明文，握手中的设备 ID 是对方自报值。这个机制不提供密码学身份验证。涉及真实系统效果还要单独检查本机策略与授权。
 
-`Host::plugin_events` 保留最近 64 条发送决定和最近 64 条本机投递记录。Core 将每次事件的有效期限制在 5 秒内，接收队列最多 128 项、8 MiB。去重按设备和请求 ID 关联，最多保留 1,024 个请求、60 秒，重启清空。插件定义业务超时，宿主不重发副作用。计数器预览仍只覆盖本地组件映射。真实视图 WIT 留在 P3b 验收。
+`Host::plugin_events` 保留最近 64 条发送决定和最近 64 条本机投递记录。Core 将每次事件的有效期限制在 5 秒内，接收队列最多 128 项、8 MiB。去重按设备和请求 ID 关联，最多保留 1,024 个请求、60 秒，重启清空。插件定义业务超时，宿主不重发副作用。真实视图 WIT 的[独立验证记录](./p3b-wasm-verification.md)区分了演示和已安装组件。
 
 ### 能力可用性分层
 
@@ -91,18 +91,18 @@ P3b 的选择器必须由有效的前台交互打开，明确显示接收设备�
 
 ## 3.1 切换包格式
 
-保留现行组件路径、能力、动作、事件、签名与发布者模型。移除 `runtime.ui.artifact / entry`、`ui.zip` 和 HTML 入口。以下仅展示拟议的 runtime 片段。
+保留现行组件路径、能力、动作、事件、签名与发布者模型。原生入口拒绝 `runtime.ui.artifact / entry`、`ui.zip` 和 HTML 入口。以下展示已实现的清单片段。
 
 ```json
 {
   "runtime": {
     "headless": { "artifact": "plugin.wasm", "stateful": true },
-    "views": { "protocol": 1, "entry": "main", "requires": ["basic", "device-picker"] }
+    "view": { "entry": "counter", "bindings": ["increment"] }
   }
 }
 ```
 
-- 缺少 `views` 表示后台插件。首版建议保留一个 world，显式导出 views，SDK 为后台插件生成无副作用的 `unsupported` 实现。宿主仅对声明了界面的插件开放入口。视图协议与插件版本、WIT 包版本分别判定。
+- 缺少 `runtime.view` 表示后台插件。单一 world 要求显式导出 `views`。SDK 为后台插件提供 `unavailable` 结果及空的关闭操作。宿主仅对声明了界面的运行中插件开放入口。独立视图协议版本和组件协商仍待实现。
 - 平台不支持必要组件时给出缺失项。按插件声明区分接收端和控制端所需功能，避免电脑因无法采集多指输入而不能当接收端。必要能力缺失不得静默启用相应动作。
 - 可选的图标和语言资源仅允许清单内的逻辑 ID。签名覆盖清单、组件和所有资源摘要。复用现有路径、解压和总量检查；拒绝越界路径、重复项、符号链接、超额解码和摘要不符。初版优先使用宿主图标集。
 - CLI、注册表、安装、更新和运行时执行同一份校验。旧 Web 格式报明确错误，引导开发者重新构建。默认安装包仍然不附带官方插件。
@@ -113,15 +113,15 @@ P3b 已按 [Core 重构方案](./core-refactor.md)将校验规则与测试集中
 
 修改 `synra-rust-core/wit/source/{types,guest,host}.wit`，由现有 codegen 生成汇总与绑定。先核对生成器对新增接口、类型和导出计数的支持，再改 SDK、Host、CLI 与夹具。遵循 [WIT 类型规则](https://component-model.bytecodealliance.org/design/wit.html)，用扁平表表达树。
 
-下方为接口形状示意，省略类型定义。`open` 和 `read` 只描述当前视图，`interact` 才处理用户动作。已有生命周期负责远端事件与后台状态变化。
+以下为当前导出的接口。`open` 和 `read` 只描述当前视图，`interact` 才处理用户动作。已有生命周期负责远端事件与后台状态变化。表格中的平台信息、组件协商、资源等属于后续扩展。
 
 ```wit
 interface views {
-    use types.{view-context, view-tree, interaction, view-effect, view-error};
-    open: func(ctx: view-context) -> result<view-tree, view-error>;
-    read: func(ctx: view-context) -> result<view-tree, view-error>;
+    use types.{view-context, view-tree, view-error, interaction, view-effect};
+    open: func(context: view-context) -> result<view-tree, view-error>;
+    read: func(id: u64) -> result<view-tree, view-error>;
     interact: func(event: interaction) -> result<view-effect, view-error>;
-    close: func(view-id: u64);
+    close: func(id: u64);
 }
 ```
 
