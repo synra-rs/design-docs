@@ -16,7 +16,7 @@
 
 ### 将开发模板与现有 Starter 分开验收
 
-[独立 Starter 验证记录](./p4-starter-verification.md)覆盖同一包的两个实例、无窗口接收、实窗操作、后台动作和设备解绑。[单行输入与提交](./p4-text-entry-verification.md)覆盖自定义链接和剪贴板文本。响应超时、接收端确认与真实系统效果仍待实现。
+[独立 Starter 验证记录](./p4-starter-verification.md)覆盖同一包的两个实例、无窗口接收、实窗操作、后台动作和设备解绑。[单行输入与提交](./p4-text-entry-verification.md)覆盖自定义链接和剪贴板文本。[回执期限验证](./p4-response-verification.md)覆盖未收到结果、迟到和请求编号复用。接收端确认与真实系统效果仍待实现。
 
 计数器验证的是最小模板。独立 Starter 的清单已经包含诊断、打开链接、剪贴板、应用列表与打开、结果查询等示例。对每项记录“声明、实际实现、支持平台、所需权限、真实调用结果”。分别保留可运行的示例和明确的不支持反馈。不能用计数器测试代替已有业务链路，也不能把示例搬进宿主首页。
 
@@ -41,6 +41,14 @@
 ## 4.3 将 Hotkey 的责任转回 Rust
 
 现有 `synra-plugin-hotkey/ui/src/remote.ts` 管理 ready 通知、随机请求 ID、并发请求和超时；`manifest.json` 声明 `hotkey.execute`、`hotkey.take-response` 以及 execute、response、ready 事件。移除前先将这些行为编成测试向量。
+
+2026-12-18 核对了本地仓库中的 `hotkey.take-response` 和 `@synra-plugin/hotkey.ready` 引用。原生宿主、Core、Starter、Touchpad、synra-js 和公开文档中未发现调用方。Hotkey 自己的 Web 页面、交互样例、测试及旧 Tauri 宿主的测试仍有引用。迁移时保留以下行为覆盖。
+
+| 现有证据 | Rust 与 GPUI 复测要求 |
+| --- | --- |
+| [交互测试](https://github.com/synra-rs/synra-plugin-hotkey/blob/177b1ac8f944596c2280e111828baecfbf926777/ui/src/remote.test.ts) | 并发乱序不串结果。未知、重复、关闭后迟到的响应无效。丢通知后只重读，回执恰好落在重读期间也能看到。最后一个请求完成后不再保持空闲等待 |
+| [原宿主集成测试](https://github.com/synra-rs/synra-app/blob/9aea58e891f8d06d0e8ef9bb5250349837b0ecf7/src-tauri/src/commands/plugin_ui/tests/official_hotkey.rs) | 入队与结果分别断言。执行时重新核对授权，撤权后拒绝，再授权后可恢复。确认入口核对调用页面、设备与参数 |
+| [当前发送路径](https://github.com/synra-rs/synra-plugin-hotkey/blob/177b1ac8f944596c2280e111828baecfbf926777/src/actions.rs) | 现有实现依赖同一实例串行执行，入队后才登记请求。迁移后先登记，入队失败立即释放。并发请求各自保留期限，不能覆盖较早的超时提醒 |
 
 - 桌面接收页展示当前平台、模拟按键能力、授权状态和如何停用。手机每次打开 Hotkey 重新选择目标。插件自己决定可用快捷键、列数和顺序；按 P3 的存储约束保存布局，不能顺便保存目标。宿主仅渲染通用控件。
 - 一次操作固定原设备、动作、请求 ID 与当前界面代次。切换目标后清除当前反馈，不迁移在途请求。切回时只按原关联展示已有结果。已排队时显示等待，执行端明确回执后再同时展示目标、动作和结果。

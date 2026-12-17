@@ -20,7 +20,7 @@ Windows 已验证再次启动唤醒、隐藏和恢复主窗、销毁最后一窗
 
 实时模式可按 Ctrl+3 管理本地 `.synra` 包。已用真实的无界面 Wasm 组件验证安装、权限选择、启停、撤权和私有存储。信任签名密钥、授予能力和启用插件分开处理。具体步骤见 [D4 本地插件管理](./p2-desktop.md#d4-本地插件管理)。
 
-插件可读取获准的设备信息，按需订阅本机变化并主动刷新。原生宿主提供平台和在线状态，插件自行维护目标选择。见 [P3a 设备契约验证](./p3a-device-verification.md)。[独立 Starter](./p4-starter-verification.md) 已移除 Web 页面并接入原生设备选择、双端诊断和[单行输入](./p4-text-entry-verification.md)。Hotkey 与 Touchpad 已更新 SDK，页面仍待迁移。
+插件可读取获准的设备信息，按需订阅本机变化并主动刷新。原生宿主提供平台和在线状态，插件自行维护目标选择。见 [P3a 设备契约验证](./p3a-device-verification.md)。[独立 Starter](./p4-starter-verification.md) 已移除 Web 页面并接入原生设备选择、双端诊断、[单行输入](./p4-text-entry-verification.md)和[回执期限](./p4-response-verification.md)。Hotkey 与 Touchpad 已更新 SDK，页面仍待迁移。
 
 两个无窗口宿主可各自运行同一份 SDK 组件，发送定向事件并接收业务回执。宿主提供通讯和授权，测试插件从配对列表核对动作指定的目标，自行处理请求、关联响应。详见 [P3a 消息分层](./p3-plugin-protocol.md#p3a-定向事件与业务回执)。
 
