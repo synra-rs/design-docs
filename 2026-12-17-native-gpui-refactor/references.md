@@ -31,7 +31,7 @@
 
 - [GPUI 0.3.0 文档](https://docs.rs/gpui/0.3.0/gpui/)与[官方版本策略](https://gpui.rs/docs/reference/versioning/)用于判断 API 风险。示例与文档可能滚动更新，实际实现以选定版本源码、Cargo.lock 和 CI 为准。
 - [GPUI 示例](https://gpui.rs/docs/examples/)、[实体](https://gpui.rs/docs/concepts/entities/)、[视图](https://gpui.rs/docs/concepts/views-elements/)、[异步](https://gpui.rs/docs/concepts/async/)和[测试](https://gpui.rs/docs/concepts/testing/)对应 P0–P2 的状态、所有权、取消和时钟设计。
-- [Zed Workspace 源码](https://github.com/zed-industries/zed/blob/main/crates/workspace/src/workspace.rs)和[GPUI Kit](https://github.com/longbridge/gpui-kit)是工程参考。组件库后端、版本、维护和包体积在 P0 试验后决定，不直接复制整个编辑器架构。
+- [GPUI 发行源码与应用对照](./gpui-source-review.md)固定了 GPUI、Zed、Ropy、GPUIFileManager、Arbor、Locus、rgitui、GPUI Kit、deck 与 gpui-tray 的提交及行号。升级依赖时复核对应行为，按[桌面回归](./gpui-regression.md)记录差异。
 - [WIT 规范说明](https://component-model.bytecodealliance.org/design/wit.html)、[Wasmtime 安全模型](https://docs.wasmtime.dev/security.html)和[解释执行](https://docs.wasmtime.dev/examples-pulley.html)指导边界设计。当前引擎版本实际支持的特性需要另查锁文件和目标构建。
 - [UniFFI](https://mozilla.github.io/uniffi-rs/latest/)、[Android 应用架构](https://developer.android.com/topic/architecture/recommendations)及 [SwiftUI 状态](https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app)用于移动端技术验证。[Apple 审核指南](https://developer.apple.com/app-store/review/guidelines/)在确定发行渠道时重新核对。
 - [Tauri 原架构](https://v2.tauri.app/concept/architecture/)仅用于盘点旧框架接手的职责。全原生目标不引入 GPUI 桥接插件。

@@ -26,13 +26,16 @@
 
 ```powershell
 rustc -Vv
-cargo tree -p desktop -d
-cargo tree -p desktop -e features
+cargo tree --locked -p desktop -d
+cargo tree --locked -p desktop -e features
+cargo tree --locked -p desktop -e normal,build
 cargo build --locked --release -p desktop
 cargo run --locked --release -p desktop
 ```
 
 第一次确定依赖时先生成并审查锁文件。以上命令不代表当前已存在 `desktop` 包。
+
+参照[源码对照](./gpui-source-review.md)记录目标三元组、依赖来源与实际特性。命令默认检查当前主机，交叉构建时给各条 `cargo tree` 和构建命令传入相同的 `--target`。对照普通依赖与包含测试依赖的结果，排查额外后端、脚本引擎和 WebView 的引入路径。不要只根据工作区成员或锁文件判断发行包包含什么。
 
 ## 0.3 同一个实验窗口完成六个测试
 
@@ -44,6 +47,8 @@ cargo run --locked --release -p desktop
 | 窗口 | 100% 与 150% 缩放跨屏，最小化、睡眠恢复、反复打开弹窗 | 无黑屏、错位、热区漂移和焦点丢失 |
 | 常驻 | 接入最小托盘菜单和一次唤醒事件，隐藏、恢复 50 次后退出 | 无第二个事件循环，窗口数与句柄数趋稳，进程可退出 |
 | 无障碍 | 仅键盘搜索、选中、确认、取消，再用屏幕阅读器操作 | 焦点可见，名称与状态可读，退出弹窗回到触发控件 |
+
+按[桌面回归 R01–R04](./gpui-regression.md)补足故障路径。两组都做双向 Tab 与变高日志测试。真机关闭最后一窗与模拟慢停止分别跑。泄漏检测单独构建并留下一次有效负对照，性能数据来自常规 Release。
 
 ## 0.4 决定是否扩大迁移
 
