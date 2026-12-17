@@ -87,10 +87,31 @@ pnpm run build
 ```powershell
 $env:SYNRA_HOTKEY_PACKAGE = (Resolve-Path ../synra-plugin-hotkey/dist).Path
 $env:SYNRA_HOTKEY_PROFILE = '1'
-cargo test --locked --no-default-features --features hotkey-plugin-tests --manifest-path src-tauri/Cargo.toml official_hotkey --lib -- --nocapture
+cargo test --locked --no-default-features --features hotkey-plugin-tests --manifest-path src-tauri/Cargo.toml official_hotkey --lib -- --nocapture --test-threads=1
 ```
 
 在[热键插件](https://github.com/synra-rs/synra-plugin-hotkey/commit/2c634ced335c0ab14fe8993de9953edc25c936f7)选在线电脑，展开「回执诊断」，点击「开始测量」。只执行原本就准备进行的操作。最后一次结果返回后结束。切换电脑自动结束。每轮记录前 100 次操作，按下提示与成功提示计到页面更新，成功回执计到点击端获取结果，错误、超时和未完成分别计数。不记录按键和设备 ID。
+
+### 成功回执与在途撤权
+
+2026-12-17，在同一台 Windows 电脑上运行[双端测试](https://github.com/synra-rs/synra-app/commit/9aea58e891f8d06d0e8ef9bb5250349837b0ecf7)。两端加载正式热键 Wasm，接收端选用 Linux 平台适配器，最后一步由内存记录器接收 X11 指令，未启动外部程序。两组分别预热一次，串行执行，每次间隔至少 120 ms。下表按最近秩统计，单位 ms。
+
+| 处理结果 | 从调用开始至 | P50 | P95 | P99 |
+| --- | --- | ---: | ---: | ---: |
+| 记录成功 | 发起端入队 | 0.939 | 1.336 | 1.514 |
+| 记录成功 | 接收端分发 | 1.914 | 2.544 | 2.731 |
+| 记录成功 | 发起端读到结果 | 5.447 | 6.976 | 7.948 |
+| 平台拒绝 | 发起端入队 | 0.906 | 1.257 | 1.384 |
+| 平台拒绝 | 接收端分发 | 1.870 | 2.418 | 2.643 |
+| 平台拒绝 | 发起端读到结果 | 5.581 | 6.743 | 7.631 |
+
+100 次成功执行均按 Ctrl 按下、C 按下、C 松开、Ctrl 松开的顺序记录。100 次策略拒绝均没有按键。两组都校验请求 ID、结果可读通知及读后清除，没有超时。耗时不含手机页面、无线网络、操作系统实际发送按键和界面反馈，不能直接与手机上的 100 ms 目标比较。
+
+单独验证撤权。旧版本在发起端入队后、接收端分发前撤销模拟按键权限，仍返回成功。原因有两处。已运行的 Wasm 实例持有之前的权限副本。新权限不足以加载组件时，旧实例也可能继续驻留。
+
+[Core 修复](https://github.com/synra-rs/synra-core/commit/7306addaa3f5fc8807bea7b157e16a5b65b100ff)使权限明细与信任标记共同提交，提交时退出旧实例，再按当前决定加载。事件分发发现持久化权限改变时，同步更新复用实例的调用权限，保留共享限额和审计。存储回归测试覆盖写入失败回滚、运行中拒写和重新授权后恢复。
+
+热键需要模拟按键导入。撤权导致重新加载失败时，接收端不再执行在途复制，发起端读不到成功回执。此时插件未运行，无法产生业务回执，页面会走未收到结果的超时路径。再次查询可看到缺少权限，重新授权后新请求成功，旧请求没有重放。该场景不计入上表。
 
 ## 插件窗口首次打开和重新打开
 
