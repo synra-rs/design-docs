@@ -6,6 +6,8 @@
 
 ## 5.1 先验证最昂贵的假设
 
+[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。已有配对测试运行于 Rust 回环。后续须在 Android 宿主执行真实组件，再验证跨物理设备的配对与授权。
+
 | 小样 | 必须观测 | 失败后的选择 |
 | --- | --- | --- |
 | Rust 绑定 | Kotlin/Swift 创建 Host，读快照，订阅，取消，重复关闭 | 优先缩小绑定面，分离生成器和平台问题 |
