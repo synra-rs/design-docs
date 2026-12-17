@@ -6,7 +6,7 @@
 
 ## 5.1 先验证最昂贵的假设
 
-[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。已有配对测试运行于 Rust 回环。后续须在 Android 宿主执行真实组件，再验证跨物理设备的配对与授权。
+[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。后续须在实体设备验证配对、授权、控制和回执。
 
 | 小样 | 必须观测 | 失败后的选择 |
 | --- | --- | --- |
@@ -19,15 +19,17 @@
 
 ## 5.2 共享 Rust 绑定
 
-建议先试 [UniFFI](https://mozilla.github.io/uniffi-rs/latest/)。`mobile-ffi` 暴露粗粒度调用，逐个验证 Kotlin 与 Swift 的对象寿命和出错路径。WIT 只用于 Wasm 边界。绑定生成器与 Rust 运行库同版本，生成代码在 CI 复核。
+已采用 [UniFFI](https://mozilla.github.io/uniffi-rs/latest/)。`mobile-ffi` 暴露粗粒度调用，逐个验证 Kotlin 与 Swift 的对象寿命和出错路径。WIT 只用于 Wasm 边界。绑定生成器与 Rust 运行库同版本，生成代码在 CI 复核。
 
 | 接口草案 | 设计要求 |
 | --- | --- |
 | `start / shutdown` | 应用拥有单一 Host，页面无权销毁全局运行时。多次 shutdown 安全 |
 | `snapshot / subscribe / cancel` | 不可变 DTO、epoch 与游标，回调只入队，界面在主线程更新 |
-| `open_view / dispatch / close_view` | 返回已校验视图，句柄和修订由 Rust 校验，旧代次请求失败 |
+| `library / decide_install / manage` | 目录修订号独立更新。审核请求一次有效，操作需匹配宿主代次、插件 ID 和权限修订 |
+| `open_panel / dispatch / changed / observe` | 返回已校验视图，Rust 校验控件与页面凭据。订阅只传变化提示，收到提示后按需重读 |
+| `hide / refresh / dismiss` | 挂起后旧输入失效，恢复时重新授权读取。退出时先取消订阅再释放页面，避免同步唤醒重入 |
 | `resolve_prompt` | 只来自可信原生确认组件，检查来源、期限与决定是否已执行 |
-| `import_document` | 使用平台提供的临时读取授权，流式读入受限暂存区，失败回收 |
+| `begin_package / append_package / review_package / cancel_package` | 系统授权读取，受限暂存，审核完成或失败即清理。附件另走独立审批 |
 | `push_samples` | P6 批量传入，固定字段与容量，无逐触点跨语言回调 |
 
 错误返回稳定代码与参数。Rust 内部错误和 panic 不跨语言边界展开。取消后可能已有回调在途，以代次再次过滤。UI 重组不创建新订阅。只对已声明线程安全的对象跨线程共享。

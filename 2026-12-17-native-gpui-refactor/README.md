@@ -24,7 +24,7 @@ Windows 已验证再次启动唤醒、隐藏和恢复主窗、销毁最后一窗
 
 [Hotkey 桌面回环](./p4-hotkey-verification.md)已验证原生网格、布局保存、独立超时、乱序回执和重复请求。按键仅写入测试记录器。生产桌面仍未开放模拟按键，Android 真机与同包签名联调待验。Touchpad 已更新 SDK，仍保留旧页面。
 
-[Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。Android 15 模拟器验证了启动、取消订阅、重新打开和 Activity 重建。真机、移动插件页面、同包联调与 Apple 平台单独验收。
+[Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。[移动插件验证](./p5-plugins-verification.md)覆盖签名包导入、逐项授权、启停、撤权与通用控件树。模拟器与 Windows 回环使用同一份测试包。真机跨端通讯和 Apple 平台单独验收。
 
 两个无窗口宿主可各自运行同一份 SDK 组件，发送定向事件并接收业务回执。宿主提供通讯和授权，测试插件从配对列表核对动作指定的目标，自行处理请求、关联响应。详见 [P3a 消息分层](./p3-plugin-protocol.md#p3a-定向事件与业务回执)。
 
