@@ -24,11 +24,11 @@ Windows 已验证再次启动唤醒、隐藏和恢复主窗、销毁最后一窗
 
 [Hotkey 桌面回环](./p4-hotkey-verification.md)已验证原生网格、布局保存、独立超时、乱序回执和重复请求。按键仅写入测试记录器。生产桌面仍未开放模拟按键，Android 真机与同包签名联调待验。Touchpad 已更新 SDK，仍保留旧页面。
 
-[Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。[移动插件验证](./p5-plugins-verification.md)覆盖签名包导入、逐项授权、启停、撤权与通用控件树。模拟器与 Windows 回环使用同一份测试包。真机跨端通讯和 Apple 平台单独验收。
+[Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。[移动插件验证](./p5-plugins-verification.md)覆盖签名包导入、逐项授权、启停、撤权与通用控件树。[跨端联调](./p5-sync-release-verification.md)已在模拟器与 Windows 测试宿主间完成签名包双向同步、拒绝与成功回执，并记录 Release 冷启动和连续操作耗时。真机跨端通讯和 Apple 平台单独验收。
 
 两个无窗口宿主可各自运行同一份 SDK 组件，发送定向事件并接收业务回执。宿主提供通讯和授权，测试插件从配对列表核对动作指定的目标，自行处理请求、关联响应。详见 [P3a 消息分层](./p3-plugin-protocol.md#p3a-定向事件与业务回执)。
 
-真实组件已验证对端五种配置状态。可从[插件详情](./p3a-peer-verification.md)选择设备，或从[插件页面](./p3b-sync-verification.md)检查对端并请求宿主确认同步。接收端分别决定收包、安装、授权与启用。当前验证限本机回环，尚缺正式插件的同步验证、设置页、跨机验证和加密传输。
+真实组件已验证对端五种配置状态。可从[插件详情](./p3a-peer-verification.md)选择设备，或从[插件页面](./p3b-sync-verification.md)检查对端并请求宿主确认同步。接收端分别决定收包、安装、授权与启用。Hotkey 已验证管理页同步，插件页内同步由 SDK 测试组件覆盖。尚缺设置页、实体设备跨机验证和加密传输。
 
 普通附件已走通[一次性句柄、传输和取消](./p3a-file-verification.md)。插件可提供目标与本地事件，GPUI 宿主接管系统选框和接收方确认。双宿主实窗已验证取消、重新确认、对端同意和刷新回执，系统选框返回值由临时文件代替。见 [P3b 文件交互验证](./p3b-file-verification.md)。
 

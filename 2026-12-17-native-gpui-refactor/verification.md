@@ -13,7 +13,7 @@
 | P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页、设备页和本地插件管理已接入，未签收 |
 | P3 | 无界面调用、原生 UI 组件与校验器 | 真实 WIT 调用、跨端事件与回执、非法树、配额、授权变化、旧句柄拒绝 | 双端回环、[设备通知](./p3a-device-verification.md)、[组件树](./p3b-view-verification.md)、[真实页面](./p3b-wasm-verification.md)、[文件确认](./p3b-file-verification.md)、[后台刷新](./p3b-refresh-verification.md)、[插件页面同步](./p3b-sync-verification.md)已验证，未签收 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 已验证[开发模板](./p4-template-verification.md)、[Starter 双端诊断](./p4-starter-verification.md)、[单行输入](./p4-text-entry-verification.md)、[回执期限](./p4-response-verification.md)和[Hotkey 桌面回环](./p4-hotkey-verification.md)。真实系统效果待测 |
-| P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | [双架构与生命周期](./p5-android-verification.md)、[签名插件和面板](./p5-plugins-verification.md)已在模拟器与回环分别验证。实体机跨端、附件与真实按键待测 |
+| P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | [双架构与生命周期](./p5-android-verification.md)、[签名插件和面板](./p5-plugins-verification.md)、[模拟器与 Windows 双向同步及 Release 回执](./p5-sync-release-verification.md)已验证。实体机跨端、附件与真实按键待测 |
 | P6 | 手机控制电脑 | 快速抬起、长按、双指、拖拽中断、撤权、租期和释放 | 待测 |
 | P7 | 干净环境的原生安装包 | 构建依赖、窗口进程、离线启动、安装升级卸载、资料保护 | 待测 |
 
@@ -152,8 +152,8 @@ Windows x86_64 MSVC，[原生 App 3f38a8d](https://github.com/synra-rs/synra/com
 | Windows 空闲进程树 | 平均 CPU 0.039%，专用工作集均值 96.89 MB | CPU < 0.5%，专用工作集 < 120 MB，另对照旧版变化 | 待测 |
 | Hotkey 桌面首次打开 | P50 213.94 ms，P95 249.92 ms | 可交互 P95 < 300 ms | 待测 |
 | Hotkey 桌面再次打开 | P50 155.77 ms，P95 191.76 ms | 分开统计冷实例和热实例 | 待测 |
-| Android 模拟器首页 | P50 2849 ms，P95 3107 ms | 真机候选 P95 < 1.5 s，模拟器单列 | 待测 |
-| 热键手机发起到手机收到回执 | 尚无同口径真机基线 | P95 < 100 ms，排除人工授权 | 待测 |
+| Android 模拟器首页 | P50 2849 ms，P95 3107 ms | 真机候选 P95 < 1.5 s，模拟器单列 | [Release 已启用 Hotkey](./p5-sync-release-verification.md) 20 次系统 P50 1272 ms、P95 1423 ms，应用内首页 P50 511 ms、P95 763 ms |
+| 热键手机发起到手机收到回执 | 尚无同口径真机基线 | P95 < 100 ms，排除人工授权 | [模拟器串行 100 次](./p5-sync-release-verification.md)界面观测 P95 652 ms，含注入和轮询，真机待测 |
 | 触点采样到执行 ACK | 尚无同口径真机基线 | P95 < 35 ms，点击与移动分列 | 待测 |
 
 来源为[Windows 记录](../2026-12-17-product-and-performance/08-windows.md)、[模拟器记录](../2026-12-17-product-and-performance/13-android.md)与[候选性能预算](../2026-12-17-product-and-performance/03-performance.md)。这里将部分预算具体化为 P95 作为建议，尚未批准为硬性发布标准。

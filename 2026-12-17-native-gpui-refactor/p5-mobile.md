@@ -6,7 +6,7 @@
 
 ## 5.1 先验证最昂贵的假设
 
-[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。后续须在实体设备验证配对、授权、控制和回执。
+[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。后续须在实体设备验证配对、授权、控制和回执。
 
 | 小样 | 必须观测 | 失败后的选择 |
 | --- | --- | --- |
@@ -26,6 +26,8 @@
 | `start / shutdown` | 应用拥有单一 Host，页面无权销毁全局运行时。多次 shutdown 安全 |
 | `snapshot / subscribe / cancel` | 不可变 DTO、epoch 与游标，回调只入队，界面在主线程更新 |
 | `library / decide_install / manage` | 目录修订号独立更新。审核请求一次有效，操作需匹配宿主代次、插件 ID 和权限修订 |
+| `prepare_sync / decide_sync` | 只读检查和发送分离。管理页与插件页分别持有一次性方案，插件页还要校验发布代次。网络操作在后台运行 |
+| `incoming_package` | 仅可操作当前宿主代次的插件收件。接收、审核、安装、授权和启用逐步确认 |
 | `open_panel / dispatch / changed / observe` | 返回已校验视图，Rust 校验控件与页面凭据。订阅只传变化提示，收到提示后按需重读 |
 | `hide / refresh / dismiss` | 挂起后旧输入失效，恢复时重新授权读取。退出时先取消订阅再释放页面，避免同步唤醒重入 |
 | `resolve_prompt` | 只来自可信原生确认组件，检查来源、期限与决定是否已执行 |
