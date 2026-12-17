@@ -74,4 +74,4 @@ synra-plugin publish --index bucket/@your-scope/hello-synra.json
 
 ## 未覆盖项
 
-模板仅验证开发路径。独立 Starter 的诊断、剪贴板和应用操作等业务仍要逐项迁移。Hotkey 与 Touchpad 的原生输入、跨机和移动端验收另计。中英文和主题已验证不同打开上下文，同一页面内实时切换语言、主题及窗口缩放仍待测。尚未验证外部注册表发布和真机下载。
+模板仅验证开发路径。后续[独立 Starter](./p4-starter-verification.md) 已移除 Web 页面，逐项记录了诊断、剪贴板和应用操作的实际结果。Hotkey 与 Touchpad 的原生输入、跨机和移动端验收另计。中英文和主题已验证不同打开上下文，同一页面内实时切换语言、主题及窗口缩放仍待测。尚未验证外部注册表发布和真机下载。

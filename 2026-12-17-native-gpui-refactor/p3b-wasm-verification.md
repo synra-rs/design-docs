@@ -77,4 +77,4 @@ try {
 
 - 后续[文件确认与异常退出验证](./p3b-file-verification.md)已覆盖视图超时、燃料耗尽、陷阱与重开。仍需验证非法变体，测量极端输入下的实际分配峰值，补测连续入队时撤权、同版本重装与会话过期。
 - 后续验证已覆盖[后台事件自动刷新](./p3b-refresh-verification.md)和[同步确认](./p3b-sync-verification.md)。仍需增加设备选择、可编辑输入及相应的焦点与无障碍回归。
-- [CLI 原生模板](./p4-template-verification.md)已完成本机签名安装、文档站清单校验和静态注册表离线检查。Starter 各项原有业务能力仍需逐项核对，P4 前检查系统能力门控。
+- [CLI 原生模板](./p4-template-verification.md)已完成本机签名安装、文档站清单校验和静态注册表离线检查。[Starter 验证记录](./p4-starter-verification.md)列出已运行的诊断和系统能力拒绝路径，仍需逐项验收平台效果。
