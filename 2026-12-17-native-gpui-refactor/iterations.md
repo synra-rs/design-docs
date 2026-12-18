@@ -49,7 +49,7 @@
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
 | Windows x64 主程序 | `9EC4B99EA83E` | Release 演示窗口启动并关闭，79 个运行模块与直接子进程采样未见网页运行时 |
-| Windows x64 安装器 | `FE3E6ABA7313` | 450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。未在用户系统安装 |
+| Windows x64 安装器 | `709C841ABAEE` | 打包修订 `99f58d3`。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。已做[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测) |
 | Android Debug APK | `6F5FBD48817D` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
 | Starter 0.2.8 | `D8925C065A56` | 18 个实际导入均由清单覆盖，Wasm 组件校验通过 |
 
