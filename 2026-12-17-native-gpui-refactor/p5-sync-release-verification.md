@@ -11,6 +11,14 @@
 - [目标检查](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/android/app/src/test/kotlin/com/synra/app/DestinationTest.kt) 2 项 JVM 测试通过。覆盖设备同名、改名、离线、解除配对、屏蔽和读取失败。
 - [API 35 模拟器](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/android/app/src/androidTest/kotlin/com/synra/app/OutgoingDialogTest.kt) 2 项通过。用注入的请求检查长文件名下的提醒和取消、改名后恢复仍禁用发送、换新请求后可重新确认。测试回调仅记录选择，未向实际设备发送。下文保留前次真实双端联调记录。
 
+## 移动插件集成检查
+
+在 App 根目录运行 [`./scripts/android-plugins.ps1`](https://github.com/synra-rs/synra/commit/c9c1713fe7d52286201d1f4851914db6d180ae15)。同级需有 Core、Starter、Hotkey、Touchpad，版本见 `scripts/native-revisions.ps1`。脚本构建 SDK 往返测试模块和三个插件，用临时密钥签署 Hotkey 的测试副本，然后串行运行依赖真实插件包的移动宿主用例。发布用插件不使用测试密钥。
+
+本机使用已有依赖缓存，离线通过 11 项，覆盖三个插件的启动检查、权限、交互中断、发布者吊销、附件和同步等。已[更新双宿主测试的解除配对流程](https://github.com/synra-rs/synra/commit/5c3d795766778bbfcd670ab86188f862226a1c62)，定向通过重启后解除配对、拒绝与拉黑、签名同步三项检查。
+
+手动触发 Android 工作流会加 `-WithHostTests`。本轮仅本机跑快速路径，跳过计时探针，未实跑远端工作流、全新系统或真机。
+
 ## 复现环境
 
 - Android API 35，Google APIs，1080 × 2400，2 vCPU，1792 MiB，SwiftShader。Windows 10 使用 WHPX。仅在本机隔离测试，传输尚未加密。

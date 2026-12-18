@@ -56,13 +56,13 @@
 
 ## 2026-12-19 本地预览
 
-本地工作区 `target/preview-0990e1c` 中，Windows 和 Android 使用 [App 0990e1c](https://github.com/synra-rs/synra/commit/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181)，均已接入[发送前核对](./p3b-file-verification.md#发送前核对)与[解除操作的二次复核](./p5-devices.md#解除操作的二次复核)。Windows 包含[插件长页面与焦点滚动](./g4-focus-lifetime.md#长页面键盘导航)及[设置与安装审核的键盘导航](./g4-focus-lifetime.md#主窗口设置与插件审核)。Android 包含[设备链接](./p5-devices.md#android-设备链接)和[建连期间失去前台的处理](./p6-foreground.md#建连期间失去前台)。两端共用 [Core bc20092](https://github.com/synra-rs/synra-core/commit/bc20092d8627b81c0e032743899ddcc605e9c9db)。已验证[回执丢失与传输途中地址变化](./p3a-file-verification.md#发送端如何处理回执丢失)。Windows 还可测试[设备链接](./p2-devices.md#windows-设备链接)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+本地工作区 `target/preview-c9c1713` 中，Windows 和 Android 使用 [App c9c1713](https://github.com/synra-rs/synra/commit/c9c1713fe7d52286201d1f4851914db6d180ae15)，均已接入[发送前核对](./p3b-file-verification.md#发送前核对)与[解除操作的二次复核](./p5-devices.md#解除操作的二次复核)。Windows 包含[插件长页面与焦点滚动](./g4-focus-lifetime.md#长页面键盘导航)及[设置与安装审核的键盘导航](./g4-focus-lifetime.md#主窗口设置与插件审核)。Android 包含[设备链接](./p5-devices.md#android-设备链接)和[建连期间失去前台的处理](./p6-foreground.md#建连期间失去前台)。两端共用 [Core bc20092](https://github.com/synra-rs/synra-core/commit/bc20092d8627b81c0e032743899ddcc605e9c9db)。已验证[回执丢失与传输途中地址变化](./p3a-file-verification.md#发送端如何处理回执丢失)。Windows 还可测试[设备链接](./p2-devices.md#windows-设备链接)。本轮修复了[已吊销插件的启用与卸载](./p2-publishers.md#拒绝启用后仍可卸载)，并通过[移动插件集成检查](./p5-sync-release-verification.md#移动插件集成检查)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
-| Windows x64 主程序 | `6571FDD1761B` | Release x64 图形程序。已复测[窗口图标、版本和 DPI 模式](./p7-cutover.md#窗口资源与安装复测)，采样 82 个运行模块 |
-| Windows x64 安装器 | `28EFE73B9EB2` | 450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。隔离安装、运行库缺失、替换与卸载复测通过 |
-| Android Debug APK | `6C52FE06F100` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
+| Windows x64 主程序 | `C378178089CB` | Release x64 图形程序。已检查版本和导入库。[窗口图标与 DPI 实测](./p7-cutover.md#窗口资源与安装复测)沿用上轮记录 |
+| Windows x64 安装器 | `4F873DCC6E24` | 450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。本轮未重复隔离安装、替换和卸载检查 |
+| Android Debug APK | `53765BA2D13B` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
 | [Starter 0.2.10](https://github.com/synra-rs/synra-plugin-starter/commit/e2793bad456ae6fad9131eedb61262acae74c291) | `3A5FC84514CC` | 18 个导入通过校验。若之前已安装 Starter，请核对此版本 |
 | [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/commit/15526fb1b8ae2fa70232b3d01a31405753081a4d) | `BCD261DA6C7F` | 11 个导入通过校验 |
 | [Touchpad 0.2.1](https://github.com/synra-rs/synra-plugin-touchpad/commit/5da5ed03e3e3fcde334a8b36c154fe78c0bdb90d) | `2B6978C7E17E` | 8 个导入通过校验 |
