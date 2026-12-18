@@ -39,6 +39,21 @@ cargo test --frozen -p synra-desktop --features smoke,gpui/leak-detection -- ren
 
 这里的尺寸是测试平台的内容区。Windows 实窗回环使用 1040 × 720，真实输入法与多屏仍需另验。
 
+## 主窗口设置与插件审核
+
+2026-12-19，主窗口与插件窗共用[滚动定位](https://github.com/synra-rs/synra/blob/fb9f40cf0a10b598eded781c3e448fe22ce61732/crates/desktop/src/viewport.rs)。设置、系统入口、插件更新、发布者密钥和插件授权页按行定位，尽量让按钮与说明同时可见。键盘经过权限项时只移动焦点。换包、从安装审核进入授权或切换设置子页时重新定位，避免从上一份内容的页尾开始阅读。
+
+- 在设置页和插件管理页用 Page Down、Page Up 翻阅，Home、End 到达首尾。输入框、已安装插件列表和运行诊断各自处理键盘输入。配对、设备操作与事件详情的确认逻辑保持独立。
+- [设置回归](https://github.com/synra-rs/synra/blob/fb9f40cf0a10b598eded781c3e448fe22ce61732/crates/desktop/src/workspace/gpui_regression/accessibility.rs)将 GPUI 测试窗口缩至 860 × 620。从页首用 Tab 到达选择程序按钮，再用 Shift+Tab 回到发布者密钥。对比控件边界和视口，检查手动滚动后重绘不抢位置。
+- [插件包回归](https://github.com/synra-rs/synra/blob/fb9f40cf0a10b598eded781c3e448fe22ce61732/crates/desktop/src/live/surface_tests/packages/keyboard.rs)用隔离宿主加载声明十项能力的测试包。翻到末尾时未安装，显式执行测试安装后从顶部开始，Tab 使末项完整可见，授权草稿仍为空。
+
+Windows 下列 11 项定向测试通过。未模拟真实读屏器或多屏缩放。
+
+```powershell
+$env:ITERATIONS = 1
+cargo test --frozen -p synra-desktop --features smoke,gpui/leak-detection -- gpui_regression::accessibility surface_tests::packages renderer::action::tests::navigation renderer::editors::tests::keyboard --test-threads=1
+```
+
 ## 复测与范围
 
 在原生仓库的 PowerShell 7 中运行。需要已缓存桌面和宿主依赖。已有与当前 SDK 匹配的测试组件时，可省略第一条命令。
