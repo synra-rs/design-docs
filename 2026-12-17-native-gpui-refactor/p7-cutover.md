@@ -33,6 +33,15 @@ Windows 已接入[插件包启动参数、二次启动交接和 GPUI 拖放](./p
 
 ### Windows x64 预览包实测
 
+**2026-12-18 回归**　[桌面 86c46a7](https://github.com/synra-rs/synra/commit/86c46a7c463d398e2221decbdc8b051fde5a32c6)在下述开发机复测。生产依赖与构建依赖合计 467 项，38 条导入记录对应 37 个 DLL（忽略大小写），安装后演示窗口采样 81 个模块。脚本未检出网页运行时。隔离安装、归属冲突、锁定更新、替换、登录项与协议归属模拟、保留外部文件并卸载均通过。未操作真实系统注册，未发布。
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| `synra-desktop.exe` | 43,267,584 | `E6ACAFE7C74F3D3718CA9A58473ABBB0E8F81B50762CF688ECFA8E5B4E57F2DA` |
+| `Synra-0.1.0-windows-x64-setup.exe` | 10,805,957 | `60B01D5E9143C287CC07E5DD75B3591050E5A392BA64B80A695CAB6A7F385C9A` |
+
+#### 初次测量
+
 2026-12-18 在开发机使用 Rust 1.100.1、Windows SDK 10.0.19041.0、GPUI 0.3.0 与 NSIS 3.13。原生仓库执行 `.\scripts\windows-package.ps1 -TestInstall`。构建入口见 `packaging/windows/README.md`。工作区与缓存已存在，未在干净虚拟机验证。
 
 | 证据 | 结果 |
