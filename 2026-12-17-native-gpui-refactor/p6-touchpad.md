@@ -4,7 +4,7 @@
 
 **目标**　Android 真机采集触点，Wasm 解释手势，Core 仍负责已授权的远端输入。Windows 作为首个接收端。任何时候失去控制资格，都必须先停止发送并让接收端释放按键和指针。
 
-**2026-12-18 进度**　已接入 Windows 接收端、通用 Rust 采样器、类型化 WIT 和原生 Touchpad 插件。见[手势回放与接收验证](./p6-gesture-verification.md)及[原生插件验证](./p6-native-plugin.md)。下一步接入宿主前台控制会话和 Android 触摸区域。
+**2026-12-18 进度**　已接入 Windows 接收端、通用 Rust 采样器、类型化 WIT、原生 Touchpad 插件和 Android 前台触摸区。见[手势回放与接收验证](./p6-gesture-verification.md)、[原生插件验证](./p6-native-plugin.md)和[前台会话验证](./p6-foreground.md)。下一步验证多指、系统取消、真机效果和性能。
 
 ## 6.1 冻结已有行为
 
