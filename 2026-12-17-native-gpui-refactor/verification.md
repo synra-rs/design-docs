@@ -8,7 +8,7 @@
 
 | 阶段 | 最小可运行成果 | 强制回归 | 状态 |
 | --- | --- | --- | --- |
-| P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
+| P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | [关窗与泄漏检测](./gpui-regression.md)通过，系统输入法、缩放和真实托盘仍待验 |
 | P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
 | P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | [首页引导和插件收藏](./p2-home.md)、[设备管理](./p2-devices.md)与[一万行列表回归](./p2-device-list.md)、插件和[本机设置](./p2-name.md)均有入口，[诊断](./p2-diagnostics.md)、[主题](./p2-theme.md)、[语言](./p2-language.md)、[异常退出恢复](./p2-recovery.md)、[Windows 系统入口](./p2-system.md)、[文件接收提醒](./p2-receipts.md)、[发布者密钥](./p2-publishers.md)、[插件更新检查与签名升级](./p2-updates.md)、[发现与首次安装](./p2-discovery.md)、[已安装插件搜索](./p2-installed.md)、[额度与审计](./p2-audit.md)和[全局搜索](./p2-search.md)已接入，跨机测试待验 |
 | P3 | 无界面调用、原生 UI 组件与校验器 | 真实 WIT 调用、跨端事件与回执、非法树、配额、授权变化、旧句柄拒绝 | 双端回环、[设备通知](./p3a-device-verification.md)、[组件树](./p3b-view-verification.md)、[真实页面](./p3b-wasm-verification.md)、[文件确认](./p3b-file-verification.md)、[后台刷新](./p3b-refresh-verification.md)、[插件页面同步](./p3b-sync-verification.md)已验证，未签收 |
@@ -48,7 +48,7 @@ Windows x86_64 MSVC，使用 [原生 App d8282ef](https://github.com/synra-rs/sy
 | --- | --- | --- |
 | 冷启动期间争用资料锁 | 建窗前多次唤醒仅积压一次，数据库尚未打开。启动任务晚于停止时不能重启宿主。 | 通过 |
 | 再次启动 | 真实子进程使用同一资料目录，主窗从隐藏变为可见，原 Host 代次保持不变。为防打断桌面操作，测试不抢前台焦点。 | 显示通过，前台焦点待验 |
-| 单独隐藏主窗 50 次 | 第 10、30、50 次各有 2 个 GPUI 窗口、513 个进程句柄、16 个 USER 对象、39 个 GDI 对象。测试插件窗保持可见。销毁全部窗口后以同一份投影重建主窗。 | 原生窗口通过，未运行 Wasm 插件 |
+| 单独隐藏主窗 50 次 | 第 10、30、50 次各有 2 个 GPUI 窗口、513 个进程句柄、16 个 USER 对象、39 个 GDI 对象。测试插件窗保持可见。本次旧实现以同一份投影重建主窗。后续改为[释放原工作区、复用宿主](./gpui-regression.md)。 | 原生窗口通过，未运行 Wasm 插件 |
 | 无恢复入口 | 故意占用 Ctrl+Shift+Space 并模拟托盘失败。父进程向唯一测试窗发送 `WM_CLOSE`。延迟停止 350 ms，GPUI 仍执行前台任务，Host 停止后才退出。 | 通过，超时和强退另测 |
 | 托盘和全局快捷键 | 快捷键注册及冲突处理通过。Explorer 托盘可用性检查返回拒绝访问，错误码 5。50 次循环直接调用窗口隐藏函数。真实托盘点击、菜单、Explorer 重启和按键均未验证。 | 部分阻塞，R01 未签收 |
 

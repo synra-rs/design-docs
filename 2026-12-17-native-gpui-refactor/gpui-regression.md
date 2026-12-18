@@ -55,21 +55,27 @@ GPUI 0.3.0 在测试依赖打开 `test-support` 后，再为专项构建开启 `
 3. 在独立的正对照里释放同类实体、任务、订阅并跑完清理，再断言没有新增泄漏。随后执行真实窗口循环。快照之前已存在的共享实体还要另外比较观察者数量。
 4. 检测构建与性能测量分离。禁用检测后重新构建用于采样的 Release。
 
-以下为补齐生命周期测试后，在新仓库根目录的独立 CI 步骤中运行的 PowerShell 示例。`gpui_regression` 是拟议测试模块，负对照由专门测试验证预期失败原因。核对实际执行数。用失败输出的种子替换示例中的 7。
+### Windows 实测 · 2026-12-18
+
+[原生 App 63abe41](https://github.com/synra-rs/synra/commit/63abe41d95f4a173f263db3fc629fcf4e25e1bd8) 使用两组独立验证。GPUI 测试调度器模拟任务时序，Windows 进程测试观察原生窗口与真实 Host。检测构建不用于帧耗时测量。
+
+在原生 App 根目录运行以下 PowerShell 命令。两项用例必须都显示 `ok`。普通测试默认忽略负对照，专项命令需要 `--include-ignored`。Windows CI 同时核对两项测试名和退出状态。
 
 ```powershell
-$env:GPUI_LEAK_DETECTION = '1'
 $env:ITERATIONS = '20'
-cargo test --locked -p synra-desktop gpui_regression -- --nocapture
+cargo test --locked -p synra-desktop --features smoke,gpui/leak-detection gpui_regression -- --include-ignored --test-threads=1
 ```
 
-复现时使用同一提交、锁文件和测试名，在新的独立步骤中只运行一个种子。
+- `retained_handle_must_be_reported` 故意保留新增实体，捕获断言，检查泄漏提示和实体类型 `HeldForDetection`。释放强引用后，对同一份基线再次检查必须通过。关闭检测开关会让专项测试失败。
+- `closing_a_window_releases_the_query_and_its_field` 每个种子先开关一个预热窗口，再循环五次。用通道确认查询已挂起，销毁窗口并排空就绪任务，检查取消标志、工作区和输入框弱引用、结果接收端及令牌引用计数。迟到的成功和失败结果均不能再投递。最后检查无新增实体泄漏。20 个种子共 100 次关窗通过。
+- 原生窗口用 `cargo build --locked -p synra-desktop --features smoke` 后运行 `.\scripts\lifecycle.ps1 -AllowMissingTray`。50 轮隐藏和恢复保留原工作区，快照订阅保持 1 个。真正销毁时工作区弱引用失效，订阅变为 0，扫描请求 ID 保持不变。唤醒后创建新工作区，复用原 Host 代次，订阅恢复为 1。Explorer 真实托盘菜单仍待验。
+
+重现调度问题时在独立 PowerShell 进程运行，使用失败输出中的种子替换 7。
 
 ```powershell
-$env:GPUI_LEAK_DETECTION = '1'
 $env:SEED = '7'
 $env:ITERATIONS = '1'
-cargo test --locked -p synra-desktop gpui_regression -- --nocapture
+cargo test --locked -p synra-desktop --features smoke,gpui/leak-detection gpui_regression -- --include-ignored --test-threads=1
 ```
 
 调度种子适用于 GPUI 测试调度器。另行记录外部回调顺序和注入点，真机窗口事件不能仅凭种子复现。
