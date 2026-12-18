@@ -25,7 +25,7 @@ cargo test --locked -p synra-host --all-features --lib -- views::signals::tests 
 
 2026-12-18 共通过 14 项。信号测试冻结读取、填满提示队列，再关闭会话，确认读取消且已就绪结果不能胜出。[真实 Wasm 用例](https://github.com/synra-rs/synra/blob/5757fb8ca4a3e0fb4478c095ba5cb098403fc1bb/crates/host/src/live/tests/plugins/roundtrip/views.rs)暂存两份相同修订的结果。撤权后第一份无法重新发布。重新授权并打开页面后，旧关闭通知、第二份结果和旧点击均无效。新计数器从 0 开始，当前按钮点击一次后为 1。
 
-移动端 Rust 测试含外部插件共 19 项通过。发布者验证使用 `scripts/android-fixture.ps1` 生成的签名 Hotkey 包。普通开发包没有发布者记录。这里验证移动绑定，真机应用仍需单独验收。
+移动端 Rust 测试含外部插件共 19 项通过。发布者验证使用 `scripts/android-fixture.ps1` 生成的签名 Hotkey 包。普通开发包没有发布者记录。[Android 15 模拟器](./p5-plugins-verification.md)另跑 18 个应用用例。物理设备仍需单独验收。
 
 ## R10 输入框如何跟随页面更新
 

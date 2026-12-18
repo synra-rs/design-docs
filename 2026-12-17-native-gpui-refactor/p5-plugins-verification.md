@@ -4,6 +4,32 @@
 
 **本轮结论**　Android 15 x86_64 模拟器已通过系统选择器导入签名 Hotkey，并由 Rust 宿主实际运行 Wasm，Compose 显示移动端控制页。同一包在 Windows 双宿主回环产生执行回执。两组实验独立运行，尚未完成手机与 Windows 之间的实机控制。
 
+## 插件页面生命周期复测
+
+2026-12-18 使用[原生应用 86c46a7](https://github.com/synra-rs/synra/commit/86c46a7c463d398e2221decbdc8b051fde5a32c6)复测[撤权与输入](./p4-page-lifetime.md)。在新的 Android 15（API 35、x86_64）模拟器上运行调试包。18 个测试均返回成功，未跳过，耗时 210.473 秒。APK 中 arm64-v8a 和 x86_64 的原生库检查通过，`:app:lintDebug` 通过。此次仅执行了 x86_64 版本。
+
+| 范围 | 通过 | 核对内容 |
+| --- | ---: | --- |
+| 宿主与设备 | 6 | 订阅、取消、Activity 重建、扫描、名称编辑、筛选及确认隔离 |
+| 插件控制页、发布者和审计 | 3 | 签名 Hotkey 的安装与逐项授权、隐藏和恢复时更换页面凭据、撤权结束订阅、密钥决定与清理历史 |
+| 外部插件包、附件和读取 | 9 | 延后读取、缺少授权、取消和超时、失效确认与迟到的流 |
+
+在原生仓库准备测试用签名包，按 [Android 说明](https://github.com/synra-rs/synra/blob/86c46a7c463d398e2221decbdc8b051fde5a32c6/android/README.md)在专用模拟器安装调试 APK 和测试 APK。指定测试类可排除依赖另一台设备的 Hotkey 和触控性能探针。以下命令要求已设置模拟器序列号 `$serial`。
+
+```powershell
+$classes = 'HostTest','PluginTest','PublisherTest','DeviceTest','ExternalPackageTest','AttachmentTest','AuditTest','DocumentReaderTest'
+$selected = ($classes | ForEach-Object { "com.synra.app.$_" }) -join ','
+$runner = 'com.synra.app.nativepreview.test/androidx.test.runner.AndroidJUnitRunner'
+$result = adb -s $serial shell am instrument -w -r -e class $selected $runner
+$result
+if ($LASTEXITCODE -or !($result -match '^OK \(18 tests\)') -or
+    @($result -match '^INSTRUMENTATION_STATUS_CODE: 0$').Count -ne 18) {
+    throw 'Expected all 18 checks to pass without skips'
+}
+```
+
+模拟器测试没有向 Windows 发送系统按键或真实鼠标输入。配对设备之间的网络波动、物理触摸与控制释放仍按 P5、P6 分项验收。
+
 ## 分工与约束
 
 - Synra 管理文件读取、校验、安装、权限、设备、配对和页面生存期。选择目标、快捷键布局、执行请求与结果文案归 Hotkey。移动端应用代码没有根据插件 ID 分支。
