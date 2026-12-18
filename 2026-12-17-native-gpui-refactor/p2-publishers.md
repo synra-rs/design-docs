@@ -40,4 +40,4 @@ cargo build --locked -p synra-desktop --features smoke
 | 影响范围 | 同一密钥签名的两个插件均停用。另测不同发布者 ID 使用相同指纹，吊销后不能通过另一条记录信任或重新启用 |
 | 远程指针 | 双宿主回环建立会话并模拟按下左键，吊销后记录到释放和会话结束，后续帧被拒绝。使用输入记录器，未操作真实鼠标 |
 | Windows GPUI | 键盘检查空列表、核对指纹、确认过期、取消、信任、卸载、吊销和重置。6 条记录通过前后翻页。英语小窗与中文常规窗口截图见 `target/lifecycle/publishers-en.png`、`publisher-stale.png`、`publishers-zh.png` |
-| 待验 | Android 管理界面、真机远程指针释放和跨设备密钥管理仍待验证。当前环境跳过 Explorer 托盘，密钥管理流程不依赖托盘 |
+| 待验 | [Android 密钥管理](./p5-publishers.md)已在模拟器验证。真机远程指针释放和跨设备密钥管理仍待验证。当前环境跳过 Explorer 托盘，密钥管理流程不依赖托盘 |
