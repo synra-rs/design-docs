@@ -56,6 +56,8 @@ Windows x86_64 MSVC，使用 [原生 App d8282ef](https://github.com/synra-rs/sy
 
 [按职责拆分后复测 cea6d3d](https://github.com/synra-rs/synra/commit/cea6d3dbf1629c459d62185307e2b154211aeca3)保留相同的托盘限制。原生窗口循环第 10、30、50 次各有 515 个进程句柄、17 个 USER 对象和 39 个 GDI 对象。关注单次运行内是否持续增长，不要求不同进程的初值相同。宿主和窗口、设备列表、输入处理、系统回调与对应测试已按职责拆分。原生仓库 47 个 Rust 文件中最长 183 行。
 
+2026-12-18 补测了[停止超时、拖动时强退和设备弹窗焦点](./gpui-regression.md)。系统托盘、中文输入法及系统读屏仍待真机复验。
+
 ### 首页与附件接收 · 2026-12-17
 
 Windows x86_64 MSVC，[原生 App fb7b1e5](https://github.com/synra-rs/synra/commit/fb7b1e5430255e26980cae1d9ecc831c2cb382d8)、[Core 898d2fb](https://github.com/synra-rs/synra-core/commit/898d2fbe4c58db6d8a7087a7a5724dfb96e7d2d1)。按 [App 验证说明](https://github.com/synra-rs/synra/blob/fb7b1e5430255e26980cae1d9ecc831c2cb382d8/README.md)运行。测试使用隔离资料与本机回环网络。

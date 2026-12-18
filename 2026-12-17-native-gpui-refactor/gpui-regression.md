@@ -26,11 +26,37 @@
 3. 让假 Host 的停止耗时超过 200 毫秒且小于应用停止期限，例如 350 毫秒。连续发两次退出。记录停止请求、控制释放、停止完成、调用 `quit`、进程结束的顺序。停止恰好一次，完成先于 `quit`，其间主循环可响应。
 4. 另测超过 Host 停止期限的任务，报告超时项。强制中断另起进程验证，检查接收端租期与重启恢复，不能将强退记作有序退出。
 
+#### Windows 回归记录 · 2026-12-18
+
+[原生 App 8ebe862](https://github.com/synra-rs/synra/commit/8ebe862a90f4e61ed6acc288509977b421ff5678) 使用临时资料、回环网络和 Touchpad Wasm。接收端仅记录输入事件。生命周期、恢复和 Touchpad 专项共 17 项通过。以下耗时为本机开发构建单次观察。
+
+| 故障 | 结果 |
+| --- | --- |
+| 后台任务阻塞，停止期限缩短到 10 ms | 错误点名 `slow-test`。超时后保留资料锁，禁止改名及写入正常退出标记。解除阻塞后再次停止成功，重复调用安全，重开资料状态为 `Clean` |
+| 拖动时强制结束发送端子进程 | 接收端已记录按下，父进程从发出终止请求到读到唯一释放事件耗时约 4.6 ms。旧会话不可再次批准。相同资料重启后设备 ID 不变，记录一次中断，不恢复控制 |
+| 两端 TCP 套接字保持打开，停止转发数据 | 发送端约 795 ms 后结束，接收端约 1.003 s 后释放并报告租期过期。与进程终止分开计时 |
+
+在原生仓库执行 `cargo test --locked -p synra-host --all-features --lib -- live::tests::lifecycle:: live::recovery:: --test-threads=1`。另运行 `.\scripts\touchpad.ps1 -HostOnly` 构建并验证独立插件。强退测试只结束它创建的发送端子进程。
+
+桌面另跑 `.\scripts\lifecycle.ps1 -AllowMissingTray`。第 10、30、50 次采样均为 813 个句柄、47 个 USER 对象、68 个 GDI 对象。350 ms 慢停止期间前台可响应，Host 停止后退出。Explorer 托盘返回 `0x80004005`，仍需在可用的系统托盘上验证真实点击和重建。
+
 ### R02 · 焦点、组合输入与可访问名称
 
 1. 在自建控件上运行键盘测试。用 Tab、Shift+Tab 从搜索进入设备行，记录每次键击后的焦点 ID。每键前进或后退一个可用项，跳过禁用项。
 2. 设备详情上打开确认弹层，在首尾双向移动。背景不可达，危险按钮不默认激活。旧层关闭完成前插入配对提示，焦点仍在新提示。关闭后来源已删除则回列表或页头。
 3. 真机中文输入时分别用 Enter 与 Esc 处理组合串。不得触发导航或同意。清空输入框占位文字后，读屏仍能获得名称、状态和动作。
+
+#### Windows 回归记录 · 2026-12-18
+
+[原生 App 5250322](https://github.com/synra-rs/synra/commit/52503229cb7dea7e980e528f8dca275bcac89521) 在 GPUI 测试窗口启用可访问性，逐帧读取语义树。中文、英文各检查一次搜索框名称、设备列表和当前选中行。解除配对弹窗必须说明设备名，默认聚焦取消，Tab 和 Shift+Tab 在两个按钮间移动，Esc 回到原选中行。
+
+故障注入复现了弹窗关闭后焦点丢失。此前设备读取报错会直接释放弹窗的焦点句柄。现在收到错误立即作废决定，绘制时根据原焦点归属决定是否移交。数据仍不可用时回搜索框，同一帧内恢复时回设备列表，两者均须重新确认。Windows CI 逐项核对这两条用例的名称和结果。
+
+```powershell
+cargo test --locked -p synra-desktop --features smoke -- gpui_regression::accessibility device_read_failure_returns --test-threads=1
+```
+
+专项泄漏检测下两项均通过 20 轮。实窗双宿主另测了键盘配对、取消与解除配对。仍需用系统读屏、中文输入法和安装后的正式窗口复验。
 
 ### R03 · 一万行和持续追加
 
@@ -59,7 +85,7 @@ GPUI 0.3.0 在测试依赖打开 `test-support` 后，再为专项构建开启 `
 
 [原生 App 63abe41](https://github.com/synra-rs/synra/commit/63abe41d95f4a173f263db3fc629fcf4e25e1bd8) 使用两组独立验证。GPUI 测试调度器模拟任务时序，Windows 进程测试观察原生窗口与真实 Host。检测构建不用于帧耗时测量。
 
-在原生 App 根目录运行以下 PowerShell 命令。两项用例必须都显示 `ok`。普通测试默认忽略负对照，专项命令需要 `--include-ignored`。Windows CI 同时核对两项测试名和退出状态。
+在原生 App 根目录运行以下 PowerShell 命令。关窗、故意泄漏和 R02 语义树用例均须显示 `ok`。普通测试默认忽略负对照，专项命令需要 `--include-ignored`。Windows CI 同时核对测试名和退出状态。
 
 ```powershell
 $env:ITERATIONS = '20'
