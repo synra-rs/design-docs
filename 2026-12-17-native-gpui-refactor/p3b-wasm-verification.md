@@ -28,6 +28,40 @@
 
 离开页面时立即使前台凭据失效，并通知工作线程清理。队列繁忙时在下一条命令前清理。撤权直接废止页面并回收实例。已返回但尚未展示的结果仍需通过当前读取凭据。普通刷新失败保留只读的旧画面，撤权不再展示内容。
 
+## 协议 1 补测
+
+2026-12-18 · [Core 测试](https://github.com/synra-rs/synra-core/commit/58a9779f1b8ea91a330033ee1f07590b8c667644) · [宿主撤权用例](https://github.com/synra-rs/synra/commit/18a59bf8d0655df98df793b825d5d2a72b1596a4) · [角色声明](./p3b-protocol-verification.md)
+
+本轮新增两个直接经过生产 WIT 和 Wasmtime 的返回值用例。测试程序只修改隔离组件的 `views.read`，用于覆盖 Rust SDK 无法直接生成的返回值。它们只检验由 Wasm 返回值生成受限 Rust 数据的过程，后面仍有树结构和角色校验。
+
+| 输入 | 预期与实测 |
+| --- | --- |
+| 控件标签 8 与 255 | 两次均拒绝，未返回部分控件。每次拒绝后用同一底层实例读取正常文字成功，覆盖嵌套提升失败后的 `post_return` |
+| 16 个控件重复引用同一段 4 KiB 文本 | 总量 64 KiB，完整读取成功 |
+| 17 个控件引用同一段文本 | 在复制第 17 段前拒绝。回到 16 段仍能读取 |
+| 已入队的计数按钮，撤权后才接收回应 | 不能发布或重放。重新授权后计数为零，新按钮能点击，旧窗口析构不影响新实例 |
+
+最后一项明确区分了排队与发布。已在撤权前执行的操作可能产生效果。宿主丢弃滞后结果，不承诺撤回已经完成的外部操作。
+
+- Core 的 8 项定向测试覆盖上述两项底层用例、实际 SDK 组件、只读阶段对系统操作的拒绝和命令作用域。另 4 项后台调用测试覆盖执行时限、指令预算、缺失导出及实例预算复位。CLI 真实组件测试 4 项通过。
+- 宿主撤权用例通过，已加入 `scripts/windows-plugin-tests.ps1` 的必过列表。前一轮窗口检查中的重装、旧读取与关窗测试沿用原用例。
+- 用 `cargo test --frozen -p synra-plugin-host --features wasm-runtime --lib wasmtime_backend::tests::views` 单独复测两项底层边界。SDK 用例从 Core 根目录复测，插件 CLI 验证使用同一份测试字节。
+
+```powershell
+cargo build --locked --manifest-path crates/synra-plugin-sdk/tests/guest/Cargo.toml --target wasm32-unknown-unknown --release --target-dir target/sdk-guest
+if ($LASTEXITCODE) { throw 'SDK 测试组件构建失败' }
+$previousGuest = $env:SYNRA_RUST_GUEST
+try {
+    $env:SYNRA_RUST_GUEST = (Resolve-Path target/sdk-guest/wasm32-unknown-unknown/release/synra_sdk_fixture.wasm).Path
+    cargo test --locked -p synra-plugin-host --features rust-guest-tests --lib rust_guest
+    if ($LASTEXITCODE) { throw '运行时验证失败' }
+    cargo test --locked -p synra-plugin-cli --features rust-guest-tests --test rust_guest
+    if ($LASTEXITCODE) { throw 'CLI 验证失败' }
+} finally {
+    $env:SYNRA_RUST_GUEST = $previousGuest
+}
+```
+
 ## 边界和回归结果
 
 | 验证 | 结果 |
@@ -40,7 +74,7 @@
 | 实窗 | `--smoke-pair` 打开插件并激活按钮，读取“已点击 1 次”。Esc 关闭后重新打开，读到“已点击 0 次”。同时回归配对、附件确认、插件同步和安装授权 |
 | 生命周期 | 50 轮，第 10、30、50 轮进程句柄、USER、GDI 计数均为 524、17、39。Explorer 托盘访问被拒绝，真实托盘跳过，快捷键及无托盘回退通过 |
 
-## 版本与复测
+## 首轮版本与复测
 
 | 仓库 | 提交 | 结果 |
 | --- | --- | --- |
@@ -75,6 +109,6 @@ try {
 
 ## 仍需验证
 
-- 后续[文件确认与异常退出验证](./p3b-file-verification.md)已覆盖视图超时、燃料耗尽、陷阱与重开。仍需验证非法变体，测量极端输入下的实际分配峰值，补测连续入队时撤权、同版本重装与会话过期。
-- 后续验证已覆盖[后台事件自动刷新](./p3b-refresh-verification.md)和[同步确认](./p3b-sync-verification.md)。仍需增加设备选择、可编辑输入及相应的焦点与无障碍回归。
+- 后续[文件确认与异常退出验证](./p3b-file-verification.md)已覆盖视图超时、燃料耗尽、陷阱与重开。非法变体与单次交互入队后的撤权见上文。同版本重装已在[页面生命周期](./p4-page-lifetime.md)覆盖。极端输入下的分配峰值和连续排队时的撤权延迟仍需单独测量。
+- 后续验证已覆盖[后台事件自动刷新](./p3b-refresh-verification.md)和[同步确认](./p3b-sync-verification.md)。设备选择与[文本输入](./p4-text-entry-verification.md)已有实窗回归。仍需覆盖读屏与系统无障碍。
 - [CLI 原生模板](./p4-template-verification.md)已完成本机签名安装、文档站清单校验和静态注册表离线检查。[Starter 验证记录](./p4-starter-verification.md)列出已运行的诊断和系统能力拒绝路径，仍需逐项验收平台效果。
