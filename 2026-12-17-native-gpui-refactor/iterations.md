@@ -40,18 +40,32 @@
 
 - **B07 文件发送**　只在发送端安装 Starter，授予 `device:list`、`device:send:*`、`file:transfer:send`、`file:transfer:read`。在选择电脑之前点「发送文件…」，可选手机或电脑。宿主保管文件，插件只收到一次性句柄。双方确认后才传内容。插件按本次任务显示进度，以接收端确认的完成状态为准。关闭页面再打开能查看本次运行的记录，停用后清空。接收普通附件不需要安装插件。
 - **B04 检查配置**　选择电脑后点「检查对端安装与权限…」。区分未安装、待授权、已停用、缺少指定权限和已启用。查询链接、剪贴板、选区或应用权限不会执行操作。6 秒未收到有效回复显示状态未知。只有对应目标和请求明确返回未安装，才显示「同步 Starter…」。发起检查 59 秒后撤下建议，重新检查或换目标淘汰旧结果。宿主仍须核对页面与凭据，收包、安装、授权、启用分别确认。
-- **修复与验证**　[宿主修复](https://github.com/synra-rs/synra/commit/c45ca267ff17a6f36ae4e6415a34b53c0cc4e392)解决同一次检查安排超时和过期两次刷新时丢失凭据的问题。需配套更新宿主。Starter 26 条单测、真实插件双宿主 3 条和移动端 Rust 接口 2 条通过，覆盖权限与取消、过期结果、同步确认不可重用和空宿主收件。GPUI 已用 0.2.7 走通发送入口和收件箱。新版真机文件选择与跨机安装仍待验。
+- **修复与验证**　[宿主修复](https://github.com/synra-rs/synra/commit/c45ca267ff17a6f36ae4e6415a34b53c0cc4e392)解决同一次检查安排超时和过期两次刷新时丢失凭据的问题。需配套更新宿主。Starter 0.2.8 的 26 条单测、真实插件双宿主 3 条和移动端 Rust 接口 2 条通过，覆盖权限与取消、过期结果、同步确认不可重用和空宿主收件。GPUI 已用 0.2.7 走通发送入口和收件箱。新版真机文件选择与跨机安装仍待验。
+
+## 三个插件共用对端检查
+
+[SDK 的可选 PeerCheck 组件](https://github.com/synra-rs/synra-core/blob/5c8688f63334c32fd4e0d24b382e875b75351b0b/crates/synra-plugin-sdk/src/peer_check.rs)统一处理检查提示、请求关联、超时和一次性同步确认。独立插件开启 `peer-check` 后，在用户选择电脑并点击检查时调用。宿主继续校验权限、目标和同步凭据。未使用此组件的插件无需引入事件解析依赖，WIT 契约不变。
+
+| 插件 | 首次检查 | 返回操作页后 |
+| --- | --- | --- |
+| Starter | 查询安装状态，可逐项检查四种权限 | 用户选择具体操作才发业务请求 |
+| Hotkey | 查询模拟按键权限。等待快捷键回执时不提供检查入口 | 还需双方消息授权、系统支持及接收方逐次确认 |
+| Touchpad | 查询指针权限。进入控制会话后不提供检查入口 | 用户必须再点「请求控制」，并在电脑确认 |
+
+[移动接口测试](https://github.com/synra-rs/synra/blob/cc0f709a95a5c310242eb72df8ce6c06a6b967db/crates/mobile-ffi/src/tests/setup.rs)只给控制端设备列表和发送权限。三个真实 Wasm 包分别验证未安装、取消同步、拒绝重复确认及安装后复查。未模拟按键、未打开指针会话。另通过四项宿主回环，覆盖 Starter 多权限、Hotkey 布局、Touchpad 两端授权隔离与切换目标。仍需真机检查操作效果。SDK 11 条单测、1 条文档测试，三个插件共 63 条单测通过，原 Starter 的超时和回执匹配测试已迁入 SDK。
 
 ## 2026-12-19 本地预览
 
-当前使用 App `c45ca26`、Core `3e4322a`、Starter `c73ac50`、Hotkey `e326f1f`、Touchpad `b2e120a`。本地工作区 `target/preview-c45ca26` 附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。上版 `preview-49effe1` 保留独立资料，不混用旧宿主与新插件。
+[联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)统一使用 Core `5c8688f` 构建插件 SDK 和 CLI。三个新插件放在本地工作区 `target/preview-cc0f709/plugins`。本轮宿主只变更测试、文档和工具配置，沿用 App `c45ca26`、Core `3e4322a` 构建的主程序和 APK，未重新打包宿主。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
 | Windows x64 主程序 | `9EC4B99EA83E` | Release 演示窗口启动并关闭，79 个运行模块与直接子进程采样未见网页运行时 |
 | Windows x64 安装器 | `709C841ABAEE` | 打包修订 `99f58d3`。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。已做[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测) |
 | Android Debug APK | `6F5FBD48817D` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
-| Starter 0.2.8 | `D8925C065A56` | 18 个实际导入均由清单覆盖，Wasm 组件校验通过 |
+| [Starter 0.2.9](https://github.com/synra-rs/synra-plugin-starter/commit/9a0f36ad5d4c79d0b5a95d181ce7d0d770aa7411) | `CF96571C84A1` | 18 个导入通过校验 |
+| [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/commit/15526fb1b8ae2fa70232b3d01a31405753081a4d) | `BCD261DA6C7F` | 11 个导入通过校验 |
+| [Touchpad 0.2.1](https://github.com/synra-rs/synra-plugin-touchpad/commit/5da5ed03e3e3fcde334a8b36c154fe78c0bdb90d) | `2B6978C7E17E` | 8 个导入通过校验 |
 
 Windows 双击 `Start-Synra.cmd` 使用独立资料。Android 同包名调试版可能复用资料。先用空宿主配对，再只给手机安装 Starter，给电脑发普通附件，然后检查电脑并请求同步。连接未加密，限可信网络和无敏感内容的样例。系统关联走默认资料，仅在干净测试环境检查。本轮没有正式发布，iOS、macOS 与 Linux 没有本轮安装产物。
 
