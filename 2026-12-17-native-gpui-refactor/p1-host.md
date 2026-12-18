@@ -48,7 +48,7 @@ Host 启动后的测试只启用设备服务即可验证基础互通。再加载
 
 附件进度按每个任务至少 100 ms 的间隔合并，复用上一版设备列表和附近地址集合。进度本身不触发 SQLite 查询。任务创建和结束独立触发通知。订阅者可以跳过中间快照，停止时先中断连接、等待接收线程回收，再发布最终快照。
 
-设备插件订阅独立于窗口。仅有订阅者时才比较两次成功快照的公开字段。数据库读取异常时，界面的错误占位不算一次清空。恢复后用上次有效快照比较，即便所有配对已移除也能触发重读。通知入队失败时保留一份比较基准，下一次设备刷新再尝试。见 [P3a 设备选择与刷新](./p3-plugin-protocol.md#p3a-设备选择与刷新)。
+设备插件订阅独立于窗口。仅有订阅者时才比较两次成功快照的公开字段。数据库读取异常时，界面的错误占位不算一次清空。恢复后用上次有效快照比较，即便所有配对已移除也能触发重读。通知入队失败时保留一份比较基准，队列满时在 5 秒内有界重试。见[设备通知故障注入](./p3a-device-verification.md)。另见 [P3a 设备选择与刷新](./p3-plugin-protocol.md#p3a-设备选择与刷新)。
 
 `live/transfers/` 以本机生成的请求 ID 绑定一次决定。最多 3 项并发，120 秒未决定则拒绝。注册请求和开始接收均检查配对与屏蔽状态，解除配对中断该设备的任务。用户同意后才在收件箱中创建独立目录，接收成功并发出校验确认后保留。正常取消、断线和失败会清理临时目录。当前仅保留本次运行最近 32 条结束记录，尚无崩溃恢复或持久化任务历史。
 
@@ -87,9 +87,32 @@ Host 启动后的测试只启用设备服务即可验证基础互通。再加载
 
 退出时停止接收新操作，撤销控制并释放输入，取消扫描和监听，结束视图与订阅，结算传输和临时文件，停止维护，等待工作线程，刷新日志并释放实例锁。超时输出未完成项，严禁静默标记成功。
 
-- [ ] 无窗口运行两个隔离 Host，以回环网络配对并观察快照，关闭其中一个后能正常重启。
-- [ ] 注入重复、缺口、慢订阅、快照期间变化和 Host 重启，最终投影与权威查询一致。
-- [ ] 无订阅者时推进时钟，过期上传和无状态实例可清理，有状态实例遵循原策略。
-- [ ] 模拟启动中途失败、重复退出、监听阻塞和插件 trap，端口、文件和任务可回收。
-- [ ] 按 [Core 跨仓库联调步骤](./core-refactor.md)核对实际检出的原生 App、Core 修订和工具链。仅检出旧 App 或缺少兄弟仓库时，联调检查不能报告成功。
-- [ ] `cargo tree -p synra-host` 在所需目标上不含 Tauri、GPUI、WRY 或 WebView 绑定。失败时退回最后一个已测子系统，保留可复现测试。
+- [x] 无窗口运行两个隔离 Host，以回环网络配对并观察快照，关闭其中一个后能正常重启。
+- [x] 注入重复、缺口、慢订阅、快照期间变化和 Host 重启，最终投影与权威查询一致。
+- [x] 无订阅者时推进时钟，过期文件发送授权和无状态实例可清理，有状态实例遵循原策略。
+- [x] 模拟启动中途失败、重复退出、监听阻塞和插件 trap，端口、文件和任务可回收。
+- [x] 按 [Core 跨仓库联调步骤](./core-refactor.md)核对实际检出的原生 App、Core 修订和工具链。仅检出旧 App 或缺少兄弟仓库时，联调检查不能报告成功。
+- [x] `cargo tree -p synra-host` 在所需目标上不含 Tauri、GPUI、WRY 或 WebView 绑定。失败时退回最后一个已测子系统，保留可复现测试。
+
+## 1.6 Windows 无窗口回归 · 2026-12-18
+
+本地检出 [App 8d7705a](https://github.com/synra-rs/synra/commit/8d7705aa1221141d8fba7ed3703813e116d665a9) 和 [Core 334b83a](https://github.com/synra-rs/synra-core/commit/334b83ad6411a5999b8cbb45576c221ef6f6af3b)。测试使用临时资料、回环网络和真实 SQLite。下表记录定向复测范围。阶段级全量矩阵与远端联调另行记录。
+
+| 范围 | 复现条件和通过标准 |
+| --- | --- |
+| 设备服务 | `two_windowless_hosts_discover_pair_restart_and_forget` 使用两个无界面 Host，验证重复决定被拒、慢订阅只保留最新快照、重启保留身份和配对但更换代次 |
+| 读取重叠 | [投影测试](https://github.com/synra-rs/synra/blob/3072155458c416b2bfc7697708c4092ba3f70dd3/crates/host/src/live/tests/projection.rs) 在读取后、发布前暂停。新订阅拿到上一个完整版本。另一连接替换配对记录并请求三次刷新。慢订阅和新订阅最终都只保留同一个最新快照，设备列表与重启后重读一致 |
+| 设备资料损坏 | 首次读取和运行中读取均注入无效 ID。首次启动原先会直接退出。现保留本机身份、运行诊断和重试入口，不展示部分配对、附近设备或可操作的配对请求。修复资料后原代次直接重读成功，无需扫描。身份初始化、数据库打开及迁移失败仍终止启动 |
+| 维护 | [插件线程](https://github.com/synra-rs/synra/blob/2166be280aa05239594897ef52ab05a0a7951de7/crates/host/src/live/plugins/maintenance.rs) 使用一个单调计时器，空闲也唤醒，持续有命令时先处理已到期限。每 60 秒检查到期选择和空闲实例，每小时按配置清理审计。唤醒后合并错过的周期。事件线程正在执行时跳过实例回收，下一轮再检查 |
+| 资源寿命 | 用脚本后端和可控时间验证空闲满 5 分钟只释放无状态实例，后续调用可重建，有状态实例不因空闲释放。原生发送使用有期限的文件授权，无旧网页分块上传缓存。真实 SDK 组件不能消费已回收的 120 秒授权。期限在使用时也检查，清理周期不延长授权 |
+| 异常退出 | [启动故障注入](https://github.com/synra-rs/synra/blob/8d7705aa1221141d8fba7ed3703813e116d665a9/crates/host/src/live/startup/tests.rs) 在最后一个工作线程启动前返回错误，立即复用 TCP 和 UDP 端口及同一资料目录。未答复的 TCP 连接可中断。后台 Wasm 陷阱后旧页面不能操作，新页面可重开，保留旧界面句柄也能释放资料锁。另见[超时和强退](./gpui-regression.md) |
+| 工具链 | Core 用 Rust 1.99.1，运行 `SYNRA_REQUIRE_NATIVE=1` 的 guards，13 项通过，其中原生子进程实际使用 Rust 1.100.1。另跑两个路径反例，缺少相邻仓库、加载远端 Core 或引入 GPUI 均会被拒绝 |
+| 依赖 | 对 Windows x64 MSVC、Android x86_64 和 arm64 分别运行 `cargo tree --frozen -p synra-host --target <目标> --prefix none -e normal,build`。三个目标均从本地路径加载同一 Core，未发现 Tauri、WRY、WebView 或 GPUI 依赖。依赖树只能证明解析结果，不能代替移动端运行验证 |
+
+在原生 App 根目录按需复测。第二组使用预先构建的 Roundtrip 组件，包含默认忽略的真实组件测试。每次核对具体用例名，不能把零匹配当作通过。
+
+```powershell
+cargo test --locked -p synra-host --all-features --lib -- live::tests::projection:: live::plugins::maintenance:: late_start_failure two_windowless_hosts_discover closing_a_host_interrupts --test-threads=1
+$env:SYNRA_ROUNDTRIP_WASM = (Resolve-Path fixtures/roundtrip/dist/plugin.wasm).Path
+cargo test --locked -p synra-host --all-features --lib -- refused_local_hint recovery_compares a_background_trap_invalidates idle_maintenance_releases --include-ignored --test-threads=1
+```
