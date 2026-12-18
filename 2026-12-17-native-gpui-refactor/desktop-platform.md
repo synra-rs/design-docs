@@ -13,7 +13,7 @@
 | `src/shell/builder.rs`、`window.rs`、`shell/runtime.rs` | GPUI 窗口登记、关闭回调、聚焦和退出 | 主窗口隐藏不影响插件窗；无法恢复时保持主窗口可见或最小化 |
 | `src/tray.rs`、`tray_menu.rs` | 保留菜单 ID 与动作映射，试验 [tray-icon](https://docs.rs/tray-icon/latest/tray_icon/) | 显示、退出、语言更新、系统托盘重启；创建失败提供窗口内退出 |
 | `src/shell/integrations.rs` | 试验 [global-hotkey](https://docs.rs/global-hotkey/latest/global_hotkey/)，保留 Cmd/Ctrl+Shift+Space 唤醒 | 冲突只禁用本次注册，不阻止启动；退出注销，注册失败说明原因 |
-| 登录启动 | 独立平台实现查询、设置、回读 | 确认真实注册、路径变化、权限失败和卸载清理；不可用时明确标识 |
+| 登录启动 | [Windows 设置页](./p2-system.md)通过平台适配器在后台查询、变更和回读当前用户的启动项 | 确认真实注册、路径变化、权限失败和卸载清理；不可用时明确标识 |
 | 系统选择器 | 先验证 GPUI `prompt_for_paths` 与 `prompt_for_new_path`，功能不足再测 [rfd](https://docs.rs/rfd/latest/rfd/) | 确认父窗、取消、中文路径、过滤条件和异步返回；取消不得创建任务 |
 | `src/instance.rs` 与 `instance/` | 复用资料目录锁和通知，发给桌面协调器 | 处理窗口尚未创建时的唤醒，补齐带载荷的第二次启动 |
 | `src/deeplink.rs`、`launch.rs`、`shell/package.rs` | 统一解析平台打开事件、命令行参数和拖放 | 只把合法事件转成类型化请求，区分唤起、分享和包处理 |

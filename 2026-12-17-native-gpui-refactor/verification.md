@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
 | P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
-| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页、设备、插件和[本机设置](./p2-name.md)均有入口，[诊断](./p2-diagnostics.md)、[主题](./p2-theme.md)、[语言](./p2-language.md)和[异常退出恢复](./p2-recovery.md)已接入，跨机测试待验 |
+| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页、设备、插件和[本机设置](./p2-name.md)均有入口，[诊断](./p2-diagnostics.md)、[主题](./p2-theme.md)、[语言](./p2-language.md)、[异常退出恢复](./p2-recovery.md)和 [Windows 系统入口](./p2-system.md)已接入，跨机测试待验 |
 | P3 | 无界面调用、原生 UI 组件与校验器 | 真实 WIT 调用、跨端事件与回执、非法树、配额、授权变化、旧句柄拒绝 | 双端回环、[设备通知](./p3a-device-verification.md)、[组件树](./p3b-view-verification.md)、[真实页面](./p3b-wasm-verification.md)、[文件确认](./p3b-file-verification.md)、[后台刷新](./p3b-refresh-verification.md)、[插件页面同步](./p3b-sync-verification.md)已验证，未签收 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 已验证[开发模板](./p4-template-verification.md)、[Starter 双端诊断](./p4-starter-verification.md)、[单行输入](./p4-text-entry-verification.md)、[回执期限](./p4-response-verification.md)和[Hotkey 桌面回环](./p4-hotkey-verification.md)。真实系统效果待测 |
 | P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | [双架构与生命周期](./p5-android-verification.md)、[签名插件和面板](./p5-plugins-verification.md)、[双向同步与 Release 回执](./p5-sync-release-verification.md)、[模拟器与 Windows 双向附件](./p5-attachments-verification.md)已验证。实体机跨端与真实按键待测 |
