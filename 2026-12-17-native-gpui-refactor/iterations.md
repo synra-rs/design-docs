@@ -56,13 +56,13 @@
 
 ## 2026-12-19 本地预览
 
-本地工作区 `target/preview-157f990` 中，Windows 使用 [App fb9f40c](https://github.com/synra-rs/synra/commit/fb9f40cf0a10b598eded781c3e448fe22ce61732)，包含[插件长页面与焦点滚动](./g4-focus-lifetime.md#长页面键盘导航)及[设置与安装审核的键盘导航](./g4-focus-lifetime.md#主窗口设置与插件审核)。Android 使用 [App 157f990](https://github.com/synra-rs/synra/commit/157f990498399eb52a38288cffaaf961b549a99b)，已接入[设备链接](./p5-devices.md#android-设备链接)。两端共用 [Core bc20092](https://github.com/synra-rs/synra-core/commit/bc20092d8627b81c0e032743899ddcc605e9c9db)。已验证[回执丢失与传输途中地址变化](./p3a-file-verification.md#发送端如何处理回执丢失)。Windows 还可测试[设备链接](./p2-devices.md#windows-设备链接)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+本地工作区 `target/preview-f303a7d` 中，Windows 使用 [App fb9f40c](https://github.com/synra-rs/synra/commit/fb9f40cf0a10b598eded781c3e448fe22ce61732)，包含[插件长页面与焦点滚动](./g4-focus-lifetime.md#长页面键盘导航)及[设置与安装审核的键盘导航](./g4-focus-lifetime.md#主窗口设置与插件审核)。Android 使用 [App f303a7d](https://github.com/synra-rs/synra/commit/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf)，包含[设备链接](./p5-devices.md#android-设备链接)和[建连期间失去前台的处理](./p6-foreground.md#建连期间失去前台)。两端共用 [Core bc20092](https://github.com/synra-rs/synra-core/commit/bc20092d8627b81c0e032743899ddcc605e9c9db)。已验证[回执丢失与传输途中地址变化](./p3a-file-verification.md#发送端如何处理回执丢失)。Windows 还可测试[设备链接](./p2-devices.md#windows-设备链接)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
 | Windows x64 主程序 | `3E4EA8DC8A06` | Release x64 图形程序，已核对导入库和依赖清单。此前版本的隔离启动与运行模块检查未重复 |
 | Windows x64 安装器 | `131B22D861B7` | 已重新打包。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。此前版本的[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测)未重复 |
-| Android Debug APK | `CCA1474A0548` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
+| Android Debug APK | `CB66F29E20F3` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
 | [Starter 0.2.10](https://github.com/synra-rs/synra-plugin-starter/commit/e2793bad456ae6fad9131eedb61262acae74c291) | `3A5FC84514CC` | 18 个导入通过校验。若之前已安装 Starter，请核对此版本 |
 | [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/commit/15526fb1b8ae2fa70232b3d01a31405753081a4d) | `BCD261DA6C7F` | 11 个导入通过校验 |
 | [Touchpad 0.2.1](https://github.com/synra-rs/synra-plugin-touchpad/commit/5da5ed03e3e3fcde334a8b36c154fe78c0bdb90d) | `2B6978C7E17E` | 8 个导入通过校验 |
@@ -76,5 +76,5 @@ Windows 双击 `Start-Synra.cmd` 使用独立资料，与 fb9f40c 预览共用 W
 | Windows 桌面 | 检查设备链接从复制到调起的完整过程、中文组合输入、跨屏缩放、托盘隐藏与唤醒。检查确认提示是否可见，失焦后敏感内容是否收起。设置和插件窗口内用 Tab 和 Shift+Tab 遍历长页面。安装审核时用 Page Down、Home 和 End 读完权限与警告，核对未自动确认。 |
 | 两台隔离设备 | 无插件发现、配对、重启、屏蔽、解除配对。分别测试同意、拒收、传输途中切换地址和接收完成时断网。回执不明先查对方接收记录。重启后查找已保存的普通附件。 |
 | 插件与系统动作 | 逐项授权，核对选区、剪贴板、链接、应用和按键。拒绝或超时无副作用，网络中断不自动重发。停用、卸载后无残余入口。 |
-| Android 真机与 Windows | 双向分享设备链接，核对仅按 ID 定位且不自动配对。两台目标间切换，重开 Hotkey 重新选，Touchpad 只恢复候选。拖动中切后台、锁屏、断线与撤权，确认按键和指针释放。 |
+| Android 真机与 Windows | 双向分享设备链接，核对仅按 ID 定位且不自动配对。两台目标间切换，重开 Hotkey 重新选，Touchpad 只恢复候选。手机确认后立即切后台，核对恢复时没有自动连接。再测拖动中失焦、锁屏、断线与撤权，确认按键和指针释放。 |
 | 干净系统 | 安装、更新、协议关联、卸载和用户资料保留。按[切换条件](./p7-cutover.md)另列平台缺口，不把 Windows 结果外推到其他平台。 |

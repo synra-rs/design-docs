@@ -22,6 +22,16 @@
 
 失焦、切后台、用户停止、区域尺寸变化、第三指、系统取消、撤权或页面失效时，宿主直接关闭会话并停止采样。停止路径不等待插件返回。回到前台只能重新发起。连接未加密，ID 与配对记录不能提供密码学身份认证，仅限可信局域网。
 
+## 建连期间失去前台
+
+2026-12-19 · [App f303a7d](https://github.com/synra-rs/synra/blob/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf/android/peer.md#单独验证前台控制的取消时机)，Touchpad 0.2.1，Core bc20092。此前停止操作依赖手机界面持有的连接对象。若工作线程还没有返回连接，失焦只能等线程交还对象后再清理。Activity 暂停且仍有窗口焦点时也需要停止。
+
+- [宿主提议](https://github.com/synra-rs/synra/blob/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf/crates/host/src/live/plugins/views/input/mod.rs)和实际连接共用停止标记。提议仅能绑定一次。取消后不能再建连或续租，旧提议上的取消不会影响新控制会话。[移动绑定](https://github.com/synra-rs/synra/blob/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf/crates/mobile-ffi/src/panel/touch.rs)提供 `TouchOffer.cancel()`，不必等待 `connect()` 返回。
+- [Android 触摸页](https://github.com/synra-rs/synra/blob/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf/android/app/src/main/kotlin/com/synra/app/GestureArea.kt)监听窗口焦点和生命周期。暂停、停止、失焦、离开或用户取消均撤销本轮提议。只有窗口聚焦且生命周期为 RESUMED 才能确认和续租。迟到的连接会被关闭。已发出的请求可能先到达对端，仍需核对接收端最终结束。
+- [双宿主回环](https://github.com/synra-rs/synra/blob/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf/crates/host/src/live/tests/touchpad/control.rs)用实际 Touchpad 包与指针记录器覆盖建连前取消、等待同意时取消、后续会话不受旧取消影响和拖拽释放。3 项宿主测试与 1 项移动接口测试通过。没有驱动真实系统鼠标。
+- [API 35 x86_64 模拟器](https://github.com/synra-rs/synra/blob/f303a7d90bbc72b0dbb428dad4fa71a9e0244cbf/android/app/src/androidTest/kotlin/com/synra/app/GestureForegroundTest.kt)上 2 项通过。对实际 Compose 控件注入可延迟返回的连接和可独立暂停的生命周期。窗口仍聚焦时暂停并立即恢复，工作线程返回前已收到取消，返回后续租次数为零。另在生命周期保持前台时打开系统对话框，未确认的提议只取消一次。
+- 调试 APK 重建两种 ABI，Kotlin 与 Swift 绑定重新生成。真机分屏、锁屏、厂商后台回收和跨机释放延时仍待验证。
+
 ## 验证结果
 
 应用仓库 `android/peer.md` 的“触控板前台控制”记录了复验命令。测试包由本地独立仓库构建，未签名，仅在一次性资料中导入。Android 通过文件选择器安装并仅选择上述三项权限。电脑只授权控制指针。使用 adb 双向转发 TCP 和本地发现转发，结束后清除转发并删除临时模拟器。
