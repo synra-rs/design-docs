@@ -38,4 +38,4 @@
 
 - Android arm64 实体机与 Windows 同网发现、配对、双方授权和真实按键回执。当前生产宿主未开放模拟按键，回环仅使用测试记录器。
 - 进程回收、离线恢复、API 24 和 37、优化包冷编译、燃料与超时、前后台耗电。调试包结果不外推至真机。
-- 发布者密钥管理和完整设置页仍待完成。后续已验证模拟器与 Windows 间的[插件同步](./p5-sync-release-verification.md)及[普通附件](./p5-attachments-verification.md)。Swift 绑定已重新生成，Apple 目标尚未验证。
+- [发布者密钥](./p2-publishers.md)已接入桌面。Android 端的密钥管理和完整设置页仍待完成。后续已验证模拟器与 Windows 间的[插件同步](./p5-sync-release-verification.md)及[普通附件](./p5-attachments-verification.md)。Swift 绑定已重新生成，Apple 目标尚未验证。
