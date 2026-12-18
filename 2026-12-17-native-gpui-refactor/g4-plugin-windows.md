@@ -44,6 +44,8 @@ cargo run --frozen -p synra-desktop --features smoke -- --smoke-pair
 
 对照截图 `view-detail.png`、`view-clicked.png`、`view-file.png`、`view-closed.png` 和 `hotkey-board.png`。隐藏窗口先等待布局就绪，键盘与截图跟随当前插件窗，关闭后切回主窗。
 
+后续复测在同一流程中加入[插件停用、设备离线和改名](./p3b-sync-verification.md#桌面端何时取消确认)。确认失效时释放对应计划或文件选择，不能通过恢复原状态继续发送。
+
 ## 未覆盖
 
 - 隐藏实窗通过测试触发激活和失焦回调，不会抢占真实桌面焦点。仍需验证系统前置、最小化恢复、多屏、真实输入法和多个不同插件窗同时操作。
