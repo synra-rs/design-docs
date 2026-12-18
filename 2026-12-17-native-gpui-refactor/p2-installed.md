@@ -23,6 +23,23 @@
 
 [Host 清单投影](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/host/src/live/plugins/catalog.rs)提供描述与当前权限状态。[桌面订阅](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/live.rs)比较共享的插件目录快照，同一目录下的设备和传输更新不会重建搜索索引。[索引模型](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/model/installed.rs)保存规范化的检索文本和匹配行索引，查询改变时扫描本地集合。[列表视图](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/screen/plugins/installed.rs)通过 GPUI 的 `uniform_list` 按可见范围构建行，使用统一的列表焦点和滚动句柄。[交互层](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/workspace/installed.rs)处理输入、组合状态、快捷键、滚动和点击时的身份复核。
 
+## 插件页面重复打开
+
+[原生应用 62e83a8](https://github.com/synra-rs/synra/commit/62e83a817e3718486b9ce2840bcfb4151998506b) 的首页收藏和插件详情共用同一个打开入口。切换焦点、释放编辑状态之前，先核对当前页面、所选插件修订、运行状态和页面声明。打开请求在途时不重复排队。已有会话时，迟到的点击不重建页面。首帧到达时再核对选择和会话，离开页面会撤回加载请求。无界面插件继续在后台处理获准的事件。
+
+这一步验证主窗口内的插件页面。[G4](./desktop-plugin-renderer.md) 的独立窗口登记、再次打开时唤醒已有窗口及系统窗口销毁时序仍需另验。
+
+在原生应用仓库使用已构建的 SDK 组件。缺少组件时先运行 `./scripts/roundtrip.ps1 -GuestOnly`。
+
+```powershell
+$env:SYNRA_ROUNDTRIP_WASM = (Resolve-Path fixtures/roundtrip/dist/plugin.wasm).Path
+cargo test --frozen -p synra-desktop --features smoke -- live::surface_tests live::settings_tests --include-ignored --test-threads=1
+cargo test --frozen -p synra-host --features registry --lib -- plugins::roundtrip::views:: --include-ignored --test-threads=1
+```
+
+- GPUI 共 5 项通过，含 3 项共用测试窗口的设置回归。真实 Wasm 计数器点击一次后，将已返回的页面交给测试工作区。重复打开不会重置计数，原控件仍可用。另测首帧前连续打开后离页、旧点击和无界面插件。
+- 宿主 4 项通过。真实插件线程独立验证拒绝重复会话、撤权、组件陷阱、无效绑定与旧回调。GPUI 确定性调度器不接受插件线程跨线程唤醒，因此两层分别验证。
+
 ## 验收记录
 
 - `cargo test --locked -p synra-desktop --all-features model::installed` 覆盖大小写、中文检索、空结果、循环选择、刷新重排、状态变化和删除后重新选择。
