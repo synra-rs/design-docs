@@ -26,7 +26,7 @@ Windows 已验证再次启动唤醒、[外部插件包交接与审核](./p7-laun
 
 插件可读取获准的设备信息，按需订阅本机变化并主动刷新。原生宿主提供平台和在线状态，插件自行维护目标选择。见 [P3a 设备契约验证](./p3a-device-verification.md)。[独立 Starter](./p4-starter-verification.md) 已移除 Web 页面并接入原生设备选择、双端诊断、[单行输入](./p4-text-entry-verification.md)和[回执期限](./p4-response-verification.md)。
 
-[Hotkey 桌面回环](./p4-hotkey-verification.md)已验证原生网格、布局保存、独立超时、乱序回执和重复请求。按键仅写入测试记录器。生产桌面仍未开放模拟按键，Android 真机与同包签名联调待验。
+[Hotkey 桌面回环](./p4-hotkey-verification.md)已验证原生网格、布局保存、独立超时、乱序回执和重复请求。回环按键只写入测试记录器。Windows 局域网模式已接入[逐次确认与窗口核对](./p4-key-approval.md)，真实系统按键与 Android 真机仍待验。
 
 [Touchpad 首轮验证](./p6-gesture-verification.md)已覆盖原生采样、真实 Wasm 手势回放、GPUI 逐次确认和 TCP 回环拖拽中断。[原生插件与类型化手势](./p6-native-plugin.md)已替换旧页面和动作入口。[Android 前台控制](./p6-foreground.md)和[多指与回执测量](./p6-android-timing.md)已覆盖模拟器到 Windows 记录器的多指、取消、旋转、进程中断与慢回执。[双宿主并发附件与断流](./p6-load.md)已验证慢回执和拖拽中的独立释放。真机、系统指针和实际网络拥塞仍待验证。
 
@@ -34,7 +34,7 @@ Windows 已验证再次启动唤醒、[外部插件包交接与审核](./p7-laun
 
 两个无窗口宿主可各自运行同一份 SDK 组件，发送定向事件并接收业务回执。宿主提供通讯和授权，测试插件从配对列表核对动作指定的目标，自行处理请求、关联响应。详见 [P3a 消息分层](./p3-plugin-protocol.md#p3a-定向事件与业务回执)。
 
-真实组件已验证对端五种配置状态。可从[插件详情](./p3a-peer-verification.md)选择设备，或从[插件页面](./p3b-sync-verification.md)检查对端并请求宿主确认同步。接收端分别决定收包、安装、授权与启用。Hotkey 已验证管理页同步，插件页内同步由 SDK 测试组件覆盖。尚缺设置页、实体设备跨机验证和加密传输。
+真实组件已验证对端五种配置状态。可从[插件详情](./p3a-peer-verification.md)选择设备，或从[插件页面](./p3b-sync-verification.md)检查对端并请求宿主确认同步。接收端分别决定收包、安装、授权与启用。Starter、Hotkey、Touchpad 已接入[共用对端检查](./iterations.md#三个插件共用对端检查)。[发送结果](./p3b-sync-verification.md#发送结果)由宿主判定。局域网连接未加密，物理设备跨机验证待做。
 
 普通附件已走通[一次性句柄、传输和取消](./p3a-file-verification.md)。插件可提供目标与本地事件，GPUI 宿主接管系统选框和接收方确认。[桌面实窗](./p3b-file-verification.md)已验证取消、重新确认、对端同意和刷新回执，系统选框返回值由临时文件代替。[Android 模拟器](./p5-attachments-verification.md)使用真实系统选择器，已验证双向收发、重启另存与删除私有副本。
 

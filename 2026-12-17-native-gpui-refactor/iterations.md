@@ -7,7 +7,7 @@
 | 顺序 | 范围 | 交付条件 |
 | --- | --- | --- |
 | 1 · 桌面日常操作 | P0–P2、P4 | 已接入选区预览、授权剩余时间和后台提醒。[安装和启停](./p2-installed.md#安装审核与启停确认)已验证取消和失败恢复。桌面收件箱已支持重启后查看与定位，收到新任务时自动回到接收列表。 |
-| 2 · 跨端协作 | P1、P3–P6 | 已对齐桌面和 Android 的收件分页、未加密提醒和校验状态。已覆盖 B03 指定设备授权、B04 配置查询、B05 目标切换和 B07 文件发送的本地场景。沿 B01–B08 继续检查无插件通讯、错误反馈和失联释放，优先修复会误报成功或误执行的路径。 |
+| 2 · 跨端协作 | P1、P3–P6 | 已对齐桌面和 Android 的收件分页、未加密提醒和校验状态。已覆盖 B03 指定设备授权、B04 配置查询、B05 目标切换和 B07 文件发送的本地场景。已接入[扫描广播失败](./p2-devices.md)和[同步结果分类](./p3b-sync-verification.md#发送结果)。实机重点核对失联释放、真实系统操作和回执丢失。 |
 | 3 · 交付准备 | P0、P5、P7 | 已生成 Windows x64 Release、安装器与 Android 双架构调试包，附版本和校验值。干净环境、其他平台和实际系统集成仍待验。 |
 | 4 · 统一验收 | P0–P7 | 用同一组候选版本完成下表。按平台记录通过、失败和缺环境的项目，验收后再更新 CURRENT-STATE 和 ADR，不自动发布。 |
 
@@ -56,13 +56,13 @@
 
 ## 2026-12-19 本地预览
 
-本地工作区 `target/preview-e92712c` 使用 [Windows 版本](https://github.com/synra-rs/synra/commit/e92712c4e70e6e7e05c28b5c8dae832951728325)和 Core `5c8688f`。Android 仍使用 App `c45ca26`、Core `3e4322a` 的调试包。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+本地工作区 `target/preview-ceb07d1` 中，Windows 和 Android 均使用 [App ceb07d1](https://github.com/synra-rs/synra/commit/ceb07d1b3e29897431fba3e4d9c2ccb9e92e0935) 和 [Core 9dbaa07](https://github.com/synra-rs/synra-core/commit/9dbaa07e53434adb4b739a6371748c7e43248054)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
-| Windows x64 主程序 | `882644EA6E7C` | 隔离安装后启动、关闭 Release 演示窗口，81 个运行模块与直接子进程采样未见网页运行时 |
-| Windows x64 安装器 | `8552438ADBA5` | 已重新打包并复测隔离安装、替换和卸载。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。已做[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测) |
-| Android Debug APK | `6F5FBD48817D` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
+| Windows x64 主程序 | `E90C866E44B2` | Release x64 图形程序，已核对导入库和依赖清单。上版的隔离启动与运行模块检查未重复 |
+| Windows x64 安装器 | `BF79F5DE7B1A` | 已重新打包。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。此前版本的[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测)未重复 |
+| Android Debug APK | `E3330AB00BF8` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
 | [Starter 0.2.9](https://github.com/synra-rs/synra-plugin-starter/commit/9a0f36ad5d4c79d0b5a95d181ce7d0d770aa7411) | `CF96571C84A1` | 18 个导入通过校验 |
 | [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/commit/15526fb1b8ae2fa70232b3d01a31405753081a4d) | `BCD261DA6C7F` | 11 个导入通过校验 |
 | [Touchpad 0.2.1](https://github.com/synra-rs/synra-plugin-touchpad/commit/5da5ed03e3e3fcde334a8b36c154fe78c0bdb90d) | `2B6978C7E17E` | 8 个导入通过校验 |
@@ -74,7 +74,7 @@ Windows 双击 `Start-Synra.cmd` 使用独立资料。Android 同包名调试版
 | 环境 | 操作与观察 |
 | --- | --- |
 | Windows 桌面 | 中文组合输入、跨屏缩放、托盘隐藏与唤醒。检查确认提示是否可见，失焦后敏感内容是否收起。 |
-| 两台隔离设备 | 无插件发现、配对、重启、屏蔽、解除配对。传输分别接受、取消、断网，重启后找到已保存文件。 |
+| 两台隔离设备 | 无插件发现、配对、重启、屏蔽、解除配对。分别测试同意、拒收、传输途中切换地址和接收完成时断网。回执不明先查对方接收记录。重启后查找已保存的普通附件。 |
 | 插件与系统动作 | 逐项授权，核对选区、剪贴板、链接、应用和按键。拒绝或超时无副作用，网络中断不自动重发。停用、卸载后无残余入口。 |
 | Android 真机与 Windows | 两台目标间切换，重开 Hotkey 重新选，Touchpad 只恢复候选。拖动中切后台、锁屏、断线与撤权，确认按键和指针释放。 |
 | 干净系统 | 安装、更新、协议关联、卸载和用户资料保留。按[切换条件](./p7-cutover.md)另列平台缺口，不把 Windows 结果外推到其他平台。 |

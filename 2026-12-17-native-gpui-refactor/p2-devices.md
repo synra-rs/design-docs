@@ -5,7 +5,7 @@
 ## 从发现到配对
 
 1. 两台设备分别启动 Synra。测试时使用可信局域网，在设备页点击「扫描设备」。新版宿主复用当前发现线程，在 Core 的 `SCAN_PASSIVE` 时段内提高查询频率，当前为 1.2 秒。
-2. 点击「取消扫描」结束本轮额外查询。后台发现、已在途的回复和设备记录都会保留。无回复时本轮也会结束。启动失败和取消失败分别提示，检查当前按钮后可重试。扫描结束只说明本轮查询时间已到。
+2. 点击「取消扫描」结束本轮额外查询。后台发现、已在途的回复和设备记录都会保留。无回复时本轮也会结束。启动失败和取消失败分别提示，检查当前按钮后可重试。所有广播尝试都失败时提示「未能发送扫描广播，请检查网络后重试」。只要有一次本机发送成功，即使没有回复也按期结束。结束不保证对方在线或已收到查询。
 3. 从「附近」选择设备，点击「发起配对」。双方核对六位数字，接收方确认、拒绝或拒绝并屏蔽，发起方在等待期间可撤回。配对码供人工核对。当前连接仍使用明文，配对记录不提供密码学身份验证。
 4. 已配对设备可解除配对，本机会中断相关传输并移除本地关系。另一台设备仍保留自己的记录，重新配对前也需移除。解除屏蔽后对方可重新发起请求，仍需双方核对。配对和插件权限分别管理。
 
@@ -61,9 +61,10 @@ cargo test --locked -p synra-desktop --features smoke -- model::tests live::comm
 
 | 路径 | 验证方法与范围 |
 | --- | --- |
-| [扫描状态](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/host/src/live/scan.rs)与[宿主投影](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/host/src/live/projection.rs) | `cargo test --locked -p synra-host only_the_visible_scan` 核验旧请求被拒、重复取消、安静网络到期、再次发现与停机清理 |
+| [Core 广播结果](https://github.com/synra-rs/synra-core/blob/9dbaa07e53434adb4b739a6371748c7e43248054/crates/synra-core/src/worker/tests/ticks.rs) | 以无效端口使查询编码失败，再恢复合法端口。验证本轮出现一次成功即可恢复，以及上一轮的结果不影响下一轮。未关闭网卡 |
+| [扫描状态](https://github.com/synra-rs/synra/blob/ceb07d1b3e29897431fba3e4d9c2ccb9e92e0935/crates/host/src/live/scan.rs)与[宿主投影](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/host/src/live/projection.rs) | `cargo test --locked -p synra-host --lib -- visible_scan failed_broadcasts` 核验失败后可重试、旧结果不覆盖新扫描或配对提示、旧请求被拒、重复取消、安静网络到期、再次发现与停机清理 |
 | [分组与选择](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/model.rs) | `cargo test --locked -p synra-desktop --all-features model::tests` 覆盖分组互斥、设备记录不变时近期地址变化、同一 ID 重排与清空后重新填充 |
 | [弹窗](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/screen/device_dialog.rs)与[决策处理](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/workspace/device.rs) | [GPUI 键盘测试](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/smoke/device.rs)验证默认取消、焦点循环、旧点击、解除屏蔽、解除配对、撤回及重新配对。通过重放捕获的配对请求，在窗口内验证旧弹窗让出焦点 |
 | [搜索到设备](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/smoke/pairing.rs) | 两个本机宿主通过 UDP 发现并核对配对码。宿主会保留曾见记录，因此在窗口模型内注入同名替换与空列表，验证退出详情时的焦点和选择 |
 
-在应用仓库按 README 准备测试包，以 `smoke` 特性运行 `--smoke-pair`。本轮实测 Windows 中文浅色和英文深色界面，检查了 `blocked.png`、`unblock.png`、`forget.png` 等临时截图。跨机器网络、广播发送失败注入、系统读屏以及首次加载期间带设备 ID 的外部跳转仍待验收。
+在应用仓库按 README 准备测试包，以 `smoke` 特性运行 `--smoke-pair`。本轮实测 Windows 中文浅色和英文深色界面，检查了 `blocked.png`、`unblock.png`、`forget.png` 等临时截图。跨机器网络、系统拒绝 UDP 广播、系统读屏以及首次加载期间带设备 ID 的外部跳转仍待验收。
