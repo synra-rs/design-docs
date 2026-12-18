@@ -33,6 +33,16 @@ Windows 已接入[插件包启动参数、二次启动交接和 GPUI 拖放](./p
 
 ### Windows x64 预览包实测
 
+#### 窗口资源与安装复测
+
+2026-12-19 · [App cd52c77](https://github.com/synra-rs/synra/blob/cd52c77c46c0bb454817f1133d821c11033944be/packaging/windows/README.md) · Windows x64，版本 0.1.0。使用开发机缓存，在中文和空格路径运行 `windows-package.ps1 -TestInstall`。安装测试使用禁用真实注册的独立安装器，安装的主程序与预览包逐字节核对摘要。
+
+- [桌面资源](https://github.com/synra-rs/synra/blob/cd52c77c46c0bb454817f1133d821c11033944be/crates/desktop/windows/synra.rc)和 [NSIS](https://github.com/synra-rs/synra/blob/cd52c77c46c0bb454817f1133d821c11033944be/packaging/windows/setup.nsi) 共用已有的十尺寸 Synra 图标。安装器和主程序提取出的 32 像素图标一致。文件和产品版本均为 0.1.0，数字文件版本为 0.1.0.0。托盘从应用内读取图标组 1 的单测通过。
+- [隔离启动](https://github.com/synra-rs/synra/blob/cd52c77c46c0bb454817f1133d821c11033944be/scripts/windows-install-check.ps1)检查了已安装程序的 GPUI 演示窗口。窗口类有图标，DPI 感知模式为 PerMonitorV2。采样 82 个运行模块，未检出网页运行时。托盘实际显示、跨屏缩放、文字和点击位置仍需实机核对。
+- 复测了缺少两种运行库、外部目录保护、文件占用时更新失败、替换模拟旧程序、卸载保留外部文件以及登录项和协议归属模拟。未注册系统关联，未做不同发行版本间的真实升级和回退。产物见[本地预览](./iterations.md#2026-12-19-本地预览)。
+
+#### 运行库检查
+
 **2026-12-19**　[安装器修订](https://github.com/synra-rs/synra/commit/99f58d3f73ec021436b1dee789311adac487e62a)按本次 Release 实际导入，写入前检查 64 位系统目录中的 `VCRUNTIME140.dll` 与 `icuuc.dll`。本地隔离安装器分别模拟两种文件缺失，新装未创建应用目录，升级保留旧程序。正常安装后演示窗口可启动和关闭，外部目录拒绝、占用时更新失败、替换与卸载保留测试文件均通过。生产安装器不包含缺失模拟入口。检查只判断文件存在，不验证版本，也不下载或随包分发运行库。[当前预览版本与摘要](./iterations.md#2026-12-19-本地预览)。
 
 新一轮[宿主与插件隔离验证](./p7-host-isolation.md)补充随机插件身份、实际可执行文件和 APK 内容检查。下表保留各轮对应的构建记录。
