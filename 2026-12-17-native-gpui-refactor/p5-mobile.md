@@ -6,7 +6,7 @@
 
 ## 5.1 先验证最昂贵的假设
 
-[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。首页已接入[本机改名、扫描与设备筛选](./p5-devices.md)。插件管理已增加[外部插件包导入](./p5-external-packages.md)、[审计与保留期](./p5-audit.md)和[发布者密钥](./p5-publishers.md)。后续须在实体设备验证配对、授权、控制和回执。
+[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。首页已接入[本机改名、扫描与设备筛选](./p5-devices.md)和[设备链接](./p5-devices.md#android-设备链接)。插件管理已增加[外部插件包导入](./p5-external-packages.md)、[审计与保留期](./p5-audit.md)和[发布者密钥](./p5-publishers.md)。后续须在实体设备验证配对、授权、控制和回执。
 
 | 小样 | 必须观测 | 失败后的选择 |
 | --- | --- | --- |

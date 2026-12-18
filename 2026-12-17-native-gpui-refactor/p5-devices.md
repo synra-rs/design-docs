@@ -10,6 +10,17 @@
 4. 配对弹窗显示对端名称、完整设备 ID 和六位配对码。先当面核对两台屏幕，确认认识对方且数字相同。配对码不能验证设备身份，配对不会自动授予插件权限。详见[一次配对的边界](./p2-devices.md)。可以确认、拒绝本次或选择「拒绝并屏蔽」。屏蔽前需再次确认设备名称和完整 ID。「返回核对」只退出二次确认。发起方仍可撤回等待中的请求。
 5. 解除屏蔽允许后续配对请求，双方仍需重新确认。解除配对会中断相关传输，移除本机关系。对端保留自己的记录。当前传输为明文，只在可信网络使用非敏感数据测试。
 
+## Android 设备链接
+
+在「本机设置」复制本机设备链接。与 [Windows](./p2-devices.md#windows-设备链接) 使用相同的 `synra://device?id=<设备 UUID>`。链接包含长期设备标识，剪贴板和转发应用可能留存，只向可信对象分享。
+
+- 系统调起后回到设备页点「查看链接」，先核对完整 ID。已知设备可点「查看设备」，回到全部分组并按 ID 精确筛选。名称或平台即使与完整 ID 相同也不会命中。屏蔽、历史和离线状态沿用现有设备操作规则。
+- 未知设备可手动「扫描查找」，然后再次查看。链接指向本机时不能扫描或配对。收到链接不会自动扫描、建立连接、解除屏蔽或替用户确认配对。
+- [接收与校验](https://github.com/synra-rs/synra/blob/157f990498399eb52a38288cffaaf961b549a99b/android/app/src/main/kotlin/com/synra/app/DeviceLinks.kt)只保留最近一个有效 ID。重复链接合并，新请求使旧提示上的操作失效。全零 ID、额外参数、片段、编码变体、混入文件或文本内容的请求均不能定位设备。文件分享仍走[插件包导入](./p5-external-packages.md)。
+- [提示与操作](https://github.com/synra-rs/synra/blob/157f990498399eb52a38288cffaaf961b549a99b/android/app/src/main/kotlin/com/synra/app/DeviceLinkControls.kt)只在设备页空闲时显示，保留改名草稿和当前页面。Activity 重建后仍可查看，进程被回收后需重新打开链接。
+
+2026-12-19，[App 157f990](https://github.com/synra-rs/synra/blob/157f990498399eb52a38288cffaaf961b549a99b/android/README.md#用设备链接定位) 使用已有的双架构调试库和 UniFFI 绑定，未改动 Host 与移动端 Rust 接口。3 项 JVM 测试通过。API 35 x86_64 独立模拟器上通过 [4 项入口测试](https://github.com/synra-rs/synra/blob/157f990498399eb52a38288cffaaf961b549a99b/android/app/src/androidTest/kotlin/com/synra/app/DeviceLinkIntentTest.kt)和 2 项改名、外部插件包回归。系统解析到 MainActivity。冷启动、重建、主动扫描与取消、热启动保留草稿使用隔离宿主。匹配后定位使用注入的设备行。APK 已检查入口隔离、两种 ABI 及对齐。真机剪贴板、浏览器调起及 Android 与 Windows 互发仍待验。
+
 ## 实现约束
 
 - [移动端设备接口](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/crates/mobile-ffi/src/devices.rs)接收页面看到的会话代次。绑定校验会话，宿主复核原名称、扫描编号或配对请求编号。名称写入由 Rust 串行处理，发现线程和配对沿用同一身份，无须重新创建宿主。扫描编号和名称字节上限随首页快照返回。

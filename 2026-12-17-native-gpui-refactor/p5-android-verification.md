@@ -22,7 +22,7 @@
 | WebView、Wry、TauriActivity 与构建插件 | 新工程无网页入口，原生绑定从 Rust 动态库生成 | 检查每次发布的依赖与包内容 |
 | PluginActivity | 旧实现含独立返回栏及暂停时的页面通知 | 接入原生插件导航与交互租约，失焦时撤销控制，确认层优先处理返回 |
 | 局域网 | 保留网络、Wi-Fi 和组播声明，前台持有组播锁。目标 API 37 按 [Android 局域网权限说明](https://developer.android.com/privacy-and-security/local-network-permission)申请访问 | 模拟器 API 35 不触发该权限。需在 API 37 测试拒绝、重试、撤权和后台切换 |
-| 文件、分享与深链 | 旧清单包含 `application/x-synra` 的 SEND、SEND_MULTIPLE、VIEW 和 FileProvider。深链占位区为空 | 后续已接入[打开与分享插件包](./p5-external-packages.md)，验证了跨应用临时授权、逐包审核与取消清理。未接入通用文件分享、深链和旧电视入口 |
+| 文件、分享与深链 | 旧清单包含 `application/x-synra` 的 SEND、SEND_MULTIPLE、VIEW 和 FileProvider。深链占位区为空 | 后续已接入[打开与分享插件包](./p5-external-packages.md)，验证了跨应用临时授权、逐包审核与取消清理。后续支持[设备链接](./p5-devices.md#android-设备链接)，未接入通用文件分享和旧电视入口 |
 
 ## 构建与复测
 
