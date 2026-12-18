@@ -70,6 +70,21 @@ Windows 已接入[插件包启动参数、二次启动交接和 GPUI 拖放](./p
 - 35 个 crates.io 包在扫描范围内没有找到许可文本，其中 32 个在普通依赖图中，3 个仅构建时使用。另有 17 个本地包未扫描，其中 synra-desktop、synra-host、synra-ui 缺少 Cargo 许可声明。
 - 发布前按包和版本继续核对缺失文件、正文及署名，另查嵌入资源、安装器和运行库。本次没有判断许可适用性，未覆盖其他平台。
 
+### 补查上游文件
+
+2026-12-19，用 [App 320c3b1 的脚本](https://github.com/synra-rs/synra/blob/320c3b1bd90a18b0c05ec31f1e881a000a74d87c/scripts/windows-notices.ps1)复核同一份 fb9f40c 预览。只更新交付工具，没有更换预览版主程序、安装器或依赖。
+
+```powershell
+./scripts/windows-notices-check.ps1
+./scripts/windows-notices.ps1 -Upstream Fetch
+./scripts/windows-notices.ps1 -Upstream Cache
+```
+
+- [固定清单](https://github.com/synra-rs/synra/blob/320c3b1bd90a18b0c05ec31f1e881a000a74d87c/packaging/windows/notice-pins.json)记录 14 个源码提交的 25 条文件引用。收集时按上游 Git 树核对文件大小和对象 ID。脚本核对当前包名、版本、Cargo 记录的提交和文件 SHA-256，拒绝版本串用、源码标记为 dirty、摘要不符或来源不匹配。未声明仓库的两个 Cranelift 包按同一 Wasmtime 提交定位。
+- 在缺少文件的 35 个第三方包中，31 个普通依赖和 3 个仅构建依赖找到候选文件。剩余的 [seahash 4.1.0](https://docs.rs/crate/seahash/4.1.0/source/Cargo.toml) 由 GPUI 0.3.0 引入，声明 MIT。请求上游对应提交的 LICENSE 返回 HTTP 403，暂未核实正文。17 个本地包仍单列，其中 14 个声明 MIT，3 个未声明。
+- 扩展报告 `target/windows/Synra-0.1.0-windows-x64-notices-upstream.json` 的 `packages[].upstream` 单列候选文件，`missingRegistryTexts` 只剩 seahash。原始 52 项复核标记保留。清空本次缓存后下载与离线重跑的报告 SHA-256 均为 `9F00AFAA63F8968236BA8AF4F32E06638A29209851215AA3817B71F03D7ACA0A`。已逐一核对 283 份文本摘要，默认离线报告未变。
+- [复测与维护说明](https://github.com/synra-rs/synra/blob/320c3b1bd90a18b0c05ec31f1e881a000a74d87c/packaging/windows/README.md#补查上游许可文件)。报告留在本地。发布前仍需核对各包许可适用范围和最终随附的文件。
+
 ## 7.3 移除顺序
 
 每一步先列出生产读取方、写入方和测试，再删除旧路径。原有回归覆盖必须迁到对应行为测试，不能只删除失败的 Web 测试。
