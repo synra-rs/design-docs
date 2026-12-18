@@ -26,7 +26,7 @@
 | 打开链接 | 接收端 `platform:open-url` | 本轮两个预设链接均返回 `unavailable`。后续[网址核对与回执](./p4-link-verification.md)已覆盖授权路径 |
 | 写剪贴板 | 接收端 `platform:write-clipboard` | 本轮返回 `unavailable`。后续[接收端核对与回执](./p4-clipboard-verification.md)已覆盖授权路径 |
 | 获取所选文本 | 缺少接收方批准的选区服务 | 返回 `unsupported`。不调用路径接口，不申请整块剪贴板读取权限 |
-| 列举与打开应用 | 接收端 `platform:open-path` 及允许列表 | 列表与后台打开动作均返回 `unavailable`。没有真实应用启动记录 |
+| 列举与打开应用 | 接收端 `platform:open-path` 及允许列表 | 本轮均返回 `unavailable`。后续[本机登记和启动回执](./p4-app-verification.md)已覆盖授权路径，真实进程启动待验 |
 | `starter.response-poll` | 先前的后台请求 | 区分入队、待处理、成功和失败。重复查询已消费的回执被拒绝 |
 
 实际前台测试驱动 6 组请求。关闭页面后又经动作入口发起 6 组后台请求。两端分别断言 12 次业务事件交付，随后再测试解绑。无窗口接收与页面更新均使用真实组件。

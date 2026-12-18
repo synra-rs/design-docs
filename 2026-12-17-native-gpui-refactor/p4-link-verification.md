@@ -26,6 +26,8 @@
 
 ## 当前回执契约
 
+后续[应用启动](./p4-app-verification.md)也使用相同的待确认位置、期限和私有回执，查询应用名单仍是普通请求。
+
 平台调用返回的 `approval` 只是本地请求编号。Core 用私有事件 `_synra.action.completed` 返回原设备、请求编号和包含 `action`、`status` 的载荷。Starter 同时匹配设备、编号和能力名。以下表格替代初版剪贴板回调。
 
 | Core 结果 | 链接 | 剪贴板 |
