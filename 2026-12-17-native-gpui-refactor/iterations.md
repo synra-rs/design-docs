@@ -7,8 +7,8 @@
 | 顺序 | 范围 | 交付条件 |
 | --- | --- | --- |
 | 1 · 桌面日常操作 | P0–P2、P4 | 已接入选区预览、授权剩余时间和后台提醒。桌面收件箱已支持重启后查看与定位，收到新任务时自动回到接收列表。 |
-| 2 · 跨端协作 | P1、P3–P6 | 已对齐桌面和 Android 的收件分页、未加密提醒和校验状态。继续核对权限及错误反馈。沿 B01–B08 检查无插件通讯、授权隔离、目标切换和失联释放，优先修复会误报成功或误执行的路径。 |
-| 3 · 交付准备 | P0、P5、P7 | 固定 Core、桌面、Android 和插件版本，核对构建入口与原生依赖，整理隔离资料的启动和清理方法。列明本机可交付的平台和其他平台所需工具链。 |
+| 2 · 跨端协作 | P1、P3–P6 | 已对齐桌面和 Android 的收件分页、未加密提醒和校验状态。已覆盖 B03 的指定设备授权和 B05 的目标切换。沿 B01–B08 继续检查无插件通讯、错误反馈和失联释放，优先修复会误报成功或误执行的路径。 |
+| 3 · 交付准备 | P0、P5、P7 | 已生成 Windows x64 Release、安装器与 Android 双架构调试包，附版本和校验值。干净环境、其他平台和实际系统集成仍待验。 |
 | 4 · 统一验收 | P0–P7 | 用同一组候选版本完成下表。按平台记录通过、失败和缺环境的项目，验收后再更新 CURRENT-STATE 和 ADR，不自动发布。 |
 
 ## Windows 选区分享
@@ -24,6 +24,27 @@
 - 桌面首页在没有活动传输时可打开「收件箱」。按 Esc 返回任务。点击「在文件夹中显示」时，宿主按本地请求编号重新定位，核对文件名和大小，再交给系统文件管理器定位。不会执行附件。此处不复核文件内容。
 - Android 仍通过系统文件选择器导出，允许删除应用内的副本。两端共用同一份宿主查询，每页最多 50 项，额外检查一项来判断是否还有下一页。普通附件即使扩展名是 `.synra` 也不提供安装入口。
 - 隔离目录和双宿主定向验证覆盖整页边界、异常目录、文件消失、关闭后丢弃查询、接收后重启和分块导出。Windows 文件管理器实际选中效果、Android 系统选择器留到真机检查。
+
+## 插件权限与目标切换
+
+桌面和 Android 在安装审核和运行授权中共用[宿主说明](https://github.com/synra-rs/synra/blob/49effe16afbba46f143a1c8f8cd88ff58eb3725f/crates/host/src/live/plugins/capabilities/description.rs)。插件自述单独标注。`device:send:*` 包括今后配对的设备。清单声明单设备权限时，宿主按原始标识限定范围。用户在插件页面选中一个目标不会自动收窄通配权限。
+
+| 场景 | 本地隔离结果 |
+| --- | --- |
+| [B03 指定设备](https://github.com/synra-rs/synra/blob/49effe16afbba46f143a1c8f8cd88ff58eb3725f/crates/host/src/live/tests/plugins/roundtrip/scope.rs) | 三宿主，两台目标均已配对并在线。Wasm 组件只获准向第一台发送，向第二台发送未入队，第一台收到消息。 |
+| [B05 目标切换](https://github.com/synra-rs/synra/blob/49effe16afbba46f143a1c8f8cd88ff58eb3725f/crates/host/src/live/tests/targets.rs) | 实际加载 Touchpad 和 Hotkey，用记录器代替系统输入。拖动结束后释放按键。改选目标后等原设备的回执到达，当前面板未显示旧结果。重开 Hotkey 需要重选，Touchpad 只标记上次使用的电脑。 |
+
+## 2026-12-19 本地预览
+
+本轮使用 App `49effe1`、Core `3e4322a`、Starter `0cba7bf`、Hotkey `e326f1f`、Touchpad `b2e120a`。App 的后续提交 `2ca73a2` 只调整 Windows 测试脚本。预览目录 `target/preview-49effe1` 位于本地多仓库工作区，包含 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+
+| 产物 | SHA-256 前 12 位 | 本机检查 |
+| --- | --- | --- |
+| Windows x64 主程序 | `0D49C05CCD90` | 450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。独立程序演示窗口正常启动和关闭，采样 79 个运行模块与直接子进程，未见网页运行时 |
+| Windows x64 安装器 | `7997ECFE58EF` | 与本次打包报告一致。本轮未在用户系统执行安装 |
+| Android Debug APK | `568F31BBEB01` | `com.synra.app.nativepreview`，已检查 arm64-v8a、x86_64、16 KiB 对齐和插件隔离 |
+
+Windows 双击 `Start-Synra.cmd` 使用独立资料。正式系统关联走默认资料，仅在干净测试环境检查。普通附件用 `fixtures/roundtrip.synra` 发起，三个独立插件放在 `plugins` 下。没有正式发布。iOS 需要 Apple 工具链，macOS、Linux 的桌面验证另列，均无本轮可安装产物。
 
 ## 最终一次人工验收
 
