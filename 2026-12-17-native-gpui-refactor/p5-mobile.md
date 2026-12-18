@@ -6,7 +6,7 @@
 
 ## 5.1 先验证最昂贵的假设
 
-[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。插件管理已增加[审计与保留期](./p5-audit.md)和[发布者密钥](./p5-publishers.md)。后续须在实体设备验证配对、授权、控制和回执。
+[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。首页已接入[本机改名、扫描与设备筛选](./p5-devices.md)。插件管理已增加[审计与保留期](./p5-audit.md)和[发布者密钥](./p5-publishers.md)。后续须在实体设备验证配对、授权、控制和回执。
 
 | 小样 | 必须观测 | 失败后的选择 |
 | --- | --- | --- |
@@ -43,6 +43,8 @@
 | `hide / refresh / dismiss` | 挂起后旧输入失效，恢复时重新授权读取。退出时先取消订阅再释放页面，避免同步唤醒重入 |
 | `resolve_prompt` | 只来自可信原生确认组件，检查来源、期限与决定是否已执行 |
 | `begin_package / append_package / review_package / cancel_package` | 系统授权读取，受限暂存，审核完成或失败即清理。附件另走独立审批 |
+| `rename_device` | 校验会话和编辑时的原名，保存后由宿主通知发现服务 |
+| `start_scan / cancel_scan` | 启动短时发现，通过首页快照中的请求编号取消当前轮次 |
 | `decide_publisher` | 对照本次目录请求、发布者、指纹和原决定提交信任、吊销或重置，宿主串行复核 |
 | `push_samples` | P6 批量传入，固定字段与容量，无逐触点跨语言回调 |
 

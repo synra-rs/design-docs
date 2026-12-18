@@ -1,6 +1,6 @@
 # P5 · Android 共享宿主与 Compose 首页
 
-2026-12-18，Windows x86_64。[应用与复测命令](https://github.com/synra-rs/synra/tree/3ab5afa6dbcec27a9ddb1dbcea4cb9f9fd52cf84/android) · [Core](https://github.com/synra-rs/synra-core/commit/d5b620937b511ee54af12a5117c8e1c3cd8e328a) · [阶段计划](./p5-mobile.md)
+2026-12-18，Windows x86_64。[应用与复测命令](https://github.com/synra-rs/synra/tree/3ab5afa6dbcec27a9ddb1dbcea4cb9f9fd52cf84/android) · [Core](https://github.com/synra-rs/synra-core/commit/d5b620937b511ee54af12a5117c8e1c3cd8e328a) · [阶段计划](./p5-mobile.md) · [后续本机设置与设备管理](./p5-devices.md)
 
 **首轮通过的是 Android 调试包、x86_64 模拟器与 Rust 双端回环。** 还没有 Android 实体机与 Windows 的签名插件联调证据。iOS 本轮只生成绑定。
 

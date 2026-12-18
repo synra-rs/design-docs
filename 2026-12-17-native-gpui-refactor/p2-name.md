@@ -1,6 +1,6 @@
 # P2 · 本机名称与设置页
 
-[桌面实现](./p2-desktop.md) · [验收表](./verification.md) · [Windows 安装验证](./p7-cutover.md)
+[桌面实现](./p2-desktop.md) · [验收表](./verification.md) · [Windows 安装验证](./p7-cutover.md) · [Android 本机设置](./p5-devices.md)
 
 2026-12-18 在 Windows x64 验证原生应用 `c36b293`。原生应用的 Windows 和 Android 构建均指向 Core `f2c668b`。三个独立插件的 SDK 和独立构建 CLI 继续使用 `e439ca2`。这次 Core 修改限于发现服务和回归测试，WIT 与插件 SDK 保持不变。
 

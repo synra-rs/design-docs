@@ -1,0 +1,33 @@
+# P5 · Android 本机设置与设备管理
+
+2026-12-18 · [移动端计划](./p5-mobile.md) · [共享宿主与 Compose 首页](./p5-android-verification.md) · [桌面设备管理](./p2-devices.md) · [桌面本机名称](./p2-name.md)
+
+## 用户操作
+
+1. 打开首页的「本机设置」，核对完整设备 ID。设备名称可以包含中文和表情符号，限 64 个 UTF-8 字节，不能全为空白或包含换行。保存时移除首尾空白。修改名称不改变设备 ID 和已有配对。对端在后续发现或配对时看到新名称。
+2. 点「扫描设备」可短时提高发现频率。点「取消扫描」只结束当前轮次的额外查询。后台发现、已在途的回复和历史记录保留。扫描到期不代表网络中所有设备都已响应。
+3. 有设备记录时，在分组中按名称、平台或设备 ID 搜索。优先显示屏蔽状态，其次判断是否配对，再按近期地址分为附近和曾见。离线的已配对设备仍在「已配对」中。仅有历史记录的设备需重新发现后才能发起配对。
+4. 收到请求时先核对双方的六位配对码。可以确认、拒绝本次或选择「拒绝并屏蔽」。屏蔽前需再次确认设备名称和完整 ID。「返回核对」只退出二次确认。发起方仍可撤回等待中的请求。
+5. 解除屏蔽允许后续配对请求，双方仍需重新确认。解除配对会中断相关传输，移除本机关系。对端保留自己的记录。当前传输为明文，只在可信网络使用非敏感数据测试。
+
+## 实现约束
+
+- [移动端设备接口](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/crates/mobile-ffi/src/devices.rs)接收页面看到的会话代次。绑定校验会话，宿主复核原名称、扫描编号或配对请求编号。名称写入由 Rust 串行处理，发现线程和配对沿用同一身份，无须重新创建宿主。扫描编号和名称字节上限随首页快照返回。
+- [名称编辑](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/android/app/src/main/kotlin/com/synra/app/DeviceNameDialog.kt)使用单行输入和 UTF-8 字节提示。输入法仍在合成、没有实质更改或名称无效时禁用保存。取消时可以继续编辑或放弃。已有草稿与当前名称冲突时，保留输入并要求重新核对。
+- [首页状态](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/android/app/src/main/kotlin/com/synra/app/HomeViewModel.kt)由 ViewModel 管理。Activity 重建复用草稿。未编辑的名称跟随宿主变化。异步保存失败保留输入，过期会话回调无法覆盖新会话。进程结束后重新读取已保存名称。
+- [设备列表](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/android/app/src/main/kotlin/com/synra/app/DeviceScreen.kt)按设备 ID 使用懒加载列表，按设备记录、筛选条件、搜索文字缓存结果。配对请求优先于名称编辑弹窗。收到不同编号的请求时，[确认弹窗](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/android/app/src/main/kotlin/com/synra/app/DeviceRow.kt)从核对配对码重新开始。
+
+## 验收记录
+
+按 [Android 构建与模拟器步骤](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/android/README.md)运行。下表分别列出真实网络回环、测试数据与原生界面验证的范围。
+
+| 环境 | 证据 |
+| --- | --- |
+| [Rust 移动宿主](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/crates/mobile-ffi/src/tests/devices.rs) | 双资料回环，改名后对端再次发现并读取新名称，建立配对后重启保留设备 ID、名称和配对。验证越界名称、过期编辑、跨会话操作、替换扫描、错误请求、取消和无回复到期。另测拒绝并屏蔽、拒绝重放及解除屏蔽 |
+| [Android 仪器测试](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/android/app/src/androidTest/kotlin/com/synra/app/DeviceTest.kt) | Android 15、API 35、x86_64。隔离资料下启动扫描并等待结束。真实 Compose 输入验证空白、超长、64 字节边界、重建后保留草稿、外部改名冲突、载入、放弃和保存回读 |
+| Android 测试数据 | 在可控的扫描状态下核验取消按钮准确返回当前编号。用构造的设备记录检查筛选优先级和搜索匹配。用连续两个测试配对请求操作实际弹窗，确认第一次的选择不会传给第二次 |
+| 构建 | 检查调试包和未签名 Release 的 arm64-v8a、x86_64 原生库与 16 KiB 对齐。模拟器运行调试包 |
+
+扫描加速只持续约 1.2 秒，繁忙模拟器的无障碍轮询曾错过取消按钮。回归拆为真实扫描到期、固定请求下的按钮回调与 Rust 端拒绝过期取消三个检查，保留生产扫描时长。
+
+尚需验证 Android 真机与 Windows 之间的组播发现、断网恢复、真实配对和改名传播，另需覆盖 API 37 局域网权限变化与进程回收。
