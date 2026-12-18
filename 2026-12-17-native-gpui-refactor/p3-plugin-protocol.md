@@ -25,6 +25,7 @@ P3 拆成两个可独立测试的交付。P3a 用无页面夹具走完选择目�
 | `platform:write-clipboard` | Windows 在同插件直接入站事件中申请一次[接收端核对](./p4-clipboard-verification.md)。返回本地请求编号，最终状态只交给请求实例。 |
 | `platform:open-url` | Windows 接收端单独授权，逐次[核对 HTTPS 网站和完整地址](./p4-link-verification.md)。与剪贴板共用一个待确认位置，操作类型和权限独立。 |
 | `platform:open-path` | Windows 只支持[登记的本机应用](./p4-app-verification.md)。在直接事件中按权限返回名称和编号，启动前逐次核对。拒绝任意路径、参数和未登记编号。 |
+| `platform:simulate-keys` | Windows 按[原窗口和固定按键逐次核对](./p4-key-approval.md)。只有当前资料存在接收适配器才可授权。待确认回执不能表示已发送。 |
 | `platform:control-pointer` | 受支持的桌面平台还要逐会话批准。控制期间禁止编辑应用名单和批准本机操作。 |
 | 广播、通用网络、密钥存储、动态声明或跨插件动作调用 | 当前适配器返回不支持。不能在权限面板勾选尚未实现的能力。 |
 
