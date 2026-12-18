@@ -31,7 +31,7 @@
 
 - [宿主偏好](https://github.com/synra-rs/synra/blob/3246b2178de007ca69ffda7a9f362b9e0934163a/crates/host/src/live/plugins/favorites.rs)按当前资料的 `ui.favoritePlugins` 保存插件 ID 集合。插件没有写入该偏好的接口。偏好内容无法解析时按无收藏处理。
 - 仅带界面的已安装插件可收藏。收藏与信任、权限和启用互相独立。重启或停用保留收藏。卸载时清理，首次安装也清理同 ID 的残留，防止上次卸载被中断。
-- [首页操作](https://github.com/synra-rs/synra/blob/3246b2178de007ca69ffda7a9f362b9e0934163a/crates/desktop/src/workspace/home.rs)重新核对宿主会话、目录版本、插件 ID 和修订号。审批、启用、运行状态都满足时才打开插件。未授权、已停用或处于安全模式时进入管理。配对、审核或插件操作进行中不抢占现有流程。
+- [首页操作](https://github.com/synra-rs/synra/blob/3246b2178de007ca69ffda7a9f362b9e0934163a/crates/desktop/src/workspace/home.rs)重新核对宿主会话、目录版本、插件 ID 和修订号。审批、启用、运行状态都满足时才打开[独立插件窗](./g4-plugin-windows.md)。主窗定位到插件详情，切换主窗页面不销毁已经打开的插件窗。未授权、已停用或处于安全模式时进入管理。配对、审核或插件操作进行中不抢占现有流程。
 - 收藏入口随目录更新。首页只为当前页构建控件，窗口高度低于 706 逻辑像素时每页一项，其他情况每页两项。调整高度时按当前页首项的位置重新分页，最后一页清空时回退。传输进度单独变化不重建收藏索引。
 
 ## 就绪事件与复测

@@ -1,0 +1,51 @@
+# G4 · 独立插件窗口验证
+
+[原生渲染器](./desktop-plugin-renderer.md) · [首页收藏](./p2-home.md) · [已安装列表](./p2-installed.md) · [窗口回归](./gpui-regression.md)
+
+2026-12-18，Windows，GPUI 0.3.0。[原生应用提交](https://github.com/synra-rs/synra/commit/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd)。使用两份临时资料、回环网络和隐藏的 GPUI 窗口。旧版主窗内嵌页面的记录保留为历史结果。
+
+## 拆分后的职责
+
+| 归属 | 持有的状态 | 释放或更新时机 |
+| --- | --- | --- |
+| [主窗](https://github.com/synra-rs/synra/blob/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd/crates/desktop/src/workspace/plugins/surface.rs) | 当前选择、管理命令、等待打开的任务 | 离开当前详情会撤回未完成的请求。收到首份页面时复核选择、插件修订与有效会话 |
+| [应用级登记](https://github.com/synra-rs/synra/blob/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd/crates/desktop/src/guest/registry.rs) | 宿主代次、插件 ID、修订和窗口句柄的弱引用 | 同一代次和 ID 只预留一次。重复请求复用已有窗口。打开失败释放预留，真实关闭按窗口 ID 清理，旧通知不会删除替代窗口 |
+| [插件窗](https://github.com/synra-rs/synra/blob/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd/crates/desktop/src/guest.rs) | 独立的控件、页面会话、草稿、确认与订阅 | 绑定失效、宿主换代或订阅结束时撤掉页面并关闭窗口。关窗不停止获准的后台事件 |
+| [宿主](https://github.com/synra-rs/synra/blob/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd/crates/host/src/live/plugins/views/mod.rs) | 插件实例、权限、交互凭据及前台控制 | 失焦暂停交互，恢复须重新读取。撤权立即使旧页面和待确认操作失效 |
+
+主窗和插件窗共享一个运行中的宿主。插件窗接收快照时只追踪自身绑定、设备与待确认操作，设备变化只在确认界面触发相应重绘。插件内容仍由自身的页面订阅驱动。配对提示、接收提醒和更新调度留在主窗。首页、窗口校验和更新任务共用按 ID 二分查找的目录接口。
+
+普通失焦会遮住内容、撤销旧控件、清空草稿与确认。系统选取文件是一个特例。打开选取框前宿主已消费单次交互并停止前台输入。选好文件仍须在窗口内确认目标和文件。关闭、撤权、过期或目标失效后不能发送。Esc 优先取消确认，再关闭插件窗。
+
+## 本轮复测
+
+| 范围 | 观测 |
+| --- | --- |
+| [GPUI 定向测试](https://github.com/synra-rs/synra/blob/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd/crates/desktop/src/live/surface_tests.rs) | 8 项通过，含登记隔离、无页面插件、首帧前取消、重复点击、直接移除窗口、设置和宿主生命周期。模拟平台窗口直接移除后，即使仍有旧登记引用也能再次预留 |
+| [往返组件](https://github.com/synra-rs/synra/blob/a1b9cea5be70c24ddfedc0f778783c4c3bf673cd/crates/desktop/src/smoke/plugins/surface.rs) | 首页与详情都打开独立窗口。点击后计数为 1，重复打开窗口 ID 不变。切换主窗可见状态不重置计数。暂停后树清空，恢复后计数仍为 1，旧按钮失效。Esc 后旧句柄不可读，再开计数为 0 |
+| 文件和同步 | 宿主另跑 3 个文件定向用例。回环实窗验证取消、旧确认失效、发送后逐字节比对、缺包重试和只收包不安装。解除配对后目标从页面消失 |
+| Starter | 组合输入、拒绝非法粘贴、旧提交失效、切换设备、收到对端答复与无应答超时恢复 |
+| Hotkey | 选择目标、编辑布局、执行后收到回执。模拟接收端只记录一次按键。主窗撤权后，卸载前验证插件窗口登记消失且旧句柄不可读 |
+
+## 在原生应用仓库复现
+
+准备好匹配当前 SDK 的组件和两个独立仓库的本地包。缺少往返组件时运行 `./scripts/roundtrip.ps1 -GuestOnly`。在新的 PowerShell 会话执行，省略 Starter 或 Hotkey 环境变量会跳过相应样例。
+
+```powershell
+$env:SYNRA_ROUNDTRIP_WASM = (Resolve-Path fixtures/roundtrip/dist/plugin.wasm).Path
+cargo test --frozen -p synra-desktop --features smoke -- live::surface_tests live::settings_tests host_slot::tests guest::registry --include-ignored --test-threads=1
+cargo test --frozen -p synra-host -- roundtrip::files::views --ignored --test-threads=1
+
+$env:SYNRA_STARTER_PACKAGE = (Resolve-Path ../synra-plugin-starter/dist/starter.synra).Path
+$env:SYNRA_HOTKEY_PACKAGE = (Resolve-Path ../synra-plugin-hotkey/dist/hotkey.synra).Path
+$env:SYNRA_SMOKE_DIR = "$PWD\target\guest-windows"
+cargo run --frozen -p synra-desktop --features smoke -- --smoke-pair
+```
+
+对照截图 `view-detail.png`、`view-clicked.png`、`view-file.png`、`view-closed.png` 和 `hotkey-board.png`。隐藏窗口先等待布局就绪，键盘与截图跟随当前插件窗，关闭后切回主窗。
+
+## 未覆盖
+
+- 隐藏实窗通过测试触发激活和失焦回调，不会抢占真实桌面焦点。仍需验证系统前置、最小化恢复、多屏、真实输入法和多个不同插件窗同时操作。
+- 文件选取注入临时路径，仍需用系统对话框实测失焦、取消和关窗。主窗可见状态通过回调切换，托盘与插件窗同时使用另验。
+- 本轮没有重建独立 CLI 模板，没有执行 50 次开关循环或大规模性能测试。首帧、交互延迟和资源回收仍按 [G4 清单](./desktop-plugin-renderer.md)验收。

@@ -38,7 +38,7 @@ Windows 已验证再次启动唤醒、[外部插件包交接与审核](./p7-laun
 
 普通附件已走通[一次性句柄、传输和取消](./p3a-file-verification.md)。插件可提供目标与本地事件，GPUI 宿主接管系统选框和接收方确认。[桌面实窗](./p3b-file-verification.md)已验证取消、重新确认、对端同意和刷新回执，系统选框返回值由临时文件代替。[Android 模拟器](./p5-attachments-verification.md)使用真实系统选择器，已验证双向收发、重启另存与删除私有副本。
 
-P3b 已将[原生组件树和校验](./p3b-view-verification.md)集中到 Core。真实 Wasm 测试组件已通过 WIT 提供页面。按 Ctrl+3 打开启用的插件，在详情页选择“打开插件”，通过键盘触发按钮并重读状态。见 [P3b 实窗验证](./p3b-wasm-verification.md)。
+P3b 已将[原生组件树和校验](./p3b-view-verification.md)集中到 Core。真实 Wasm 测试组件已通过 WIT 提供页面。桌面端从首页收藏或 Ctrl+3 详情进入[独立 GPUI 插件窗](./g4-plugin-windows.md)。重复打开复用同一窗口，失焦暂停交互，撤权关闭该窗。首版树和按钮验证见 [P3b 实窗验证](./p3b-wasm-verification.md)。
 
 插件页面现已支持[后台通知与自动刷新](./p3b-refresh-verification.md)。GPUI 实窗已验证回执自动出现、解除配对后移除文件按钮、暂停后重新读取同一组件。后台调用丢弃实例时，旧页面和未确认的文件选择失效。托盘隐藏路径仍需在 Explorer 权限正常的环境复测。
 

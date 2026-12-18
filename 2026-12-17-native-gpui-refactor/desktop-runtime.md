@@ -82,7 +82,7 @@ t5  用户拒绝 C，恢复前重新检查 A 的可见性和可执行动作
 | 启动时重复显示 | Absent → Opening → Visible | 只建一个主窗，失败回 Absent 并显示原因 |
 | 点击主窗关闭 | Visible → Hidden 或回到可恢复的最小化状态 | 托盘或其他恢复路径已实测，后台任务不丢 |
 | 主窗真正销毁 | Visible → Absent | 清理句柄，再次唤起用当前模型重建 |
-| 插件窗失焦 | Active → Suspended | 立即停止前台控制，按 [G4](./desktop-plugin-renderer.md) 恢复 |
+| 插件窗失焦 | Active → Suspended | 停止前台控制并废弃旧交互，按 [G4](./g4-plugin-windows.md) 重读页面。系统选取文件时只保留本次选择，不能自动发送 |
 | 显式退出 | Running → Stopping → Stopped | 拒绝新入口，解除控制，停止 Host，释放系统注册与锁 |
 
 不要把 `App::hide` 当作任意平台上单个窗口的隐藏接口。首个窗口试验必须覆盖主窗和插件窗同时打开的情况。`on_window_should_close` 决定用户关闭请求，真正销毁后的清理由窗口关闭通知核实。普通退出先完成可等待的收尾，再调用 `quit`；系统强制退出依靠接收端租期和重启恢复兜底。
