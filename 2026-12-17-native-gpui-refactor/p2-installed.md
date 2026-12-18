@@ -19,9 +19,28 @@
 | 首次读取或用户主动改变条件 | 如果当前 ID 仍可见就继续选中，否则可以显示首个匹配项。 |
 | 列表重排、标题相同 | 以完整 ID 识别插件，行内同时显示标题、ID 和状态。 |
 | 宿主刷新时卸载当前项，或状态变化使其离开结果 | 清除当前详情，保留输入和筛选。旧行点击和此时的 Enter 都不能打开相邻项。使用方向键或点击重新选择。 |
-| 授权、更新、撤销或卸载 | 界面请求携带插件 ID 和权限修订号。宿主再次校验，拒绝过期请求。包审核另有一次性请求 ID。 |
+| 授权、重载、更新、撤销或卸载 | 界面请求携带插件 ID 和权限修订号。宿主再次校验，拒绝过期请求。包审核另有一次性请求 ID。 |
 
 [Host 清单投影](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/host/src/live/plugins/catalog.rs)提供描述与当前权限状态。[桌面订阅](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/live.rs)比较共享的插件目录快照，同一目录下的设备和传输更新不会重建搜索索引。[索引模型](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/model/installed.rs)保存规范化的检索文本和匹配行索引，查询改变时扫描本地集合。[列表视图](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/screen/plugins/installed.rs)通过 GPUI 的 `uniform_list` 按可见范围构建行，使用统一的列表焦点和滚动句柄。[交互层](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/workspace/installed.rs)处理输入、组合状态、快捷键、滚动和点击时的身份复核。
+
+## 重载已启用插件
+
+在「插件 → 已安装」选择已授权且已启用的插件，点击「重载」。[确认区](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/desktop/src/screen/plugins/decisions.rs)提示未保存的内容会丢失。直接按 Enter 不会执行，Esc 或「取消」保留当前会话。安全模式下禁用重载。已停用的插件仍需走启用流程。
+
+[宿主](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/host/src/live/plugins/runtime.rs)先核对插件 ID 和授权修订号。在排除并发派发的情况下推进修订号，写入失败保留原会话。写入成功后释放旧页面和实例，结束该插件的指针控制，再通过与冷启动相同的 Core 入口校验本地清单、授权、组件摘要和吊销状态。过程不访问更新源，不改变安装版本，不自动重开窗口。
+
+| 情况 | 可见结果 |
+| --- | --- |
+| 成功 | 显示「插件已重载」，保留本地数据、授权与收藏。重新打开时创建新会话，旧点击和迟到的读取结果失效。 |
+| 组件摘要不符 | 显示加载失败，旧实例不可调用。在「全部」中可看到错误。恢复已审核的原文件后可重试，不接受新文件替换已批准的版本。 |
+| 版本已吊销 | Core 会停用该版本。重载不能绕过吊销，也不会重新授权。 |
+| 确认期间发生其他管理操作 | 所选插件修订变化时关闭过期确认。延迟送达的旧命令仍由宿主拒绝。 |
+
+**2026-12-18 定向验证**。在原生应用仓库构建真实 SDK 测试组件，运行 [Windows 定向脚本](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/scripts/windows-plugin-tests.ps1)，桌面 12 项和宿主 7 项通过。另用 `cargo test --frozen -p synra-host recovery_preserves_consent` 检查安全模式。无需全量测试。
+
+- [宿主测试](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/host/src/live/tests/plugins/roundtrip/views.rs)同时打开两个插件，重载其中一个，另一个原有按钮仍可操作。另测篡改组件、拒绝加载、恢复和重试。
+- [GPUI 测试](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/desktop/src/live/surface_tests/lifecycle.rs)在首次轮询前排入变更，验证旧窗和订阅释放、过期确认失效及重新打开。确定性调度器不接收外部 Wasm 线程唤醒。
+- [双宿主运行](./g4-plugin-windows.md#在原生应用仓库复现)使用 Windows 隐藏原生窗口。[窗口用例](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/desktop/src/smoke/plugins/surface.rs)在完成绘制后从主窗重载，验证独立插件窗通过订阅关闭。随后用键盘验证取消和确认，检查 `reload-confirm.png` 和 `reloaded.png`。可见桌面的系统焦点仍需实测。
 
 ## 插件页面重复打开
 
