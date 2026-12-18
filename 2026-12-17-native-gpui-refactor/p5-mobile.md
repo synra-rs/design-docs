@@ -37,7 +37,7 @@
 | `prepare_sync / decide_sync` | 只读检查和发送分离。管理页与插件页分别持有一次性方案，插件页还要校验发布代次。网络操作在后台运行 |
 | `incoming_package` | 仅可操作当前宿主代次的插件收件。接收、审核、安装、授权和启用逐步确认 |
 | `begin_file / append_file / finish_file / decide_file` | 点击凭据只消费一次。系统选取、分块暂存和独立确认共享期限，插件不接触系统 URI |
-| `incoming_file / saved_files` | 收件动作校验宿主代次和传输类型。已保存项脱离短期流水，按请求编号倒序分页 |
+| `incoming_file / saved_files` | 收件动作校验宿主代次和传输类型。已保存项脱离短期流水，按请求编号倒序分页。[收件箱](./iterations.md#附件收件箱)返回 `SavedPage { files, more }`，界面按 `more` 显示翻页入口 |
 | `open_saved_file / next_chunk / remove_saved_file` | 只接受宿主编号，流式导出，删除仅作用于明确确认的私有副本 |
 | `open_panel / dispatch / changed / observe` | 返回已校验视图，Rust 校验控件与页面凭据。订阅只传变化提示，收到提示后按需重读 |
 | `hide / refresh / dismiss` | 挂起后旧输入失效，恢复时重新授权读取。退出时先取消订阅再释放页面，避免同步唤醒重入 |
