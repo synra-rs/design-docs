@@ -4,6 +4,15 @@
 
 2026-12-18，在 Windows 上运行真实 Wasm 组件和两个隔离资料的 Synra 宿主。通过 GPUI 操作插件页面，接收端批准后保存文件，再从插件页面读取已确认字节数。网络限本机回环，当前明文连接不能证明远端身份。仅可在可信环境用测试文件复测。
 
+## 发送前核对
+
+2026-12-19 · [App 0990e1c](https://github.com/synra-rs/synra/commit/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181)。桌面附件和插件包采用[同一套宿主确认界面](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/crates/desktop/src/screen/plugins/outgoing.rs)。展示设备名和完整 ID，普通附件还展示请求插件、文件名和大小，插件包展示插件 ID 和版本。详情可以滚动，未加密提醒与决定按钮留在可见区域。设备不可用时隐藏发送按钮。确认内容由宿主填写，插件不能修改。
+
+- 在主窗口插件管理页和独立插件窗口中，用 Page Down、Page Up、Home、End 阅读详情。每次确认单独保存滚动位置，翻页不触发发送。先取消，再从插件页重新发起，确认详情从头显示。
+- [350 × 330 的 GPUI 布局测试](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/crates/desktop/src/screen/plugins/outgoing/tests.rs)用英文和长详情复核可见范围。与旧确认重放和安装审核回归合计 3 项通过。该尺寸用于组件，不代表应用窗口最小尺寸。
+- 运行 [G4 双宿主场景](./g4-plugin-windows.md#在原生应用仓库复现)。真实 Wasm 插件使用临时文件。翻页后直接按 Enter 没有发送，取消、目标变更和旧按钮重放未产生新任务。重新确认后接收端同意，附件逐字节一致，插件包接收后未自动安装。本轮未重复系统选框操作。
+- [Android 复测](./p5-sync-release-verification.md#移动端发送确认)另列。两端仍通过明文连接传输，限可信网络与非敏感内容。
+
 ## 独立窗口补测
 
 [独立插件窗](./g4-plugin-windows.md)和[同步确认](./p3b-sync-verification.md#桌面端何时取消确认)共用收件方复核。设备离线、改名、配对或屏蔽状态变化导致原目标不再匹配时，窗口丢弃文件选择并重读页面。测试仅修改窗口收到的设备名称，恢复原名再点击旧确认不能发送。重新选取后收件端明确同意，逐字节比对通过。上述改名回归注入临时路径。真实 Windows 选框另测如下。

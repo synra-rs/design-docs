@@ -4,6 +4,13 @@
 
 2026-12-18。Android 15 x86_64 模拟器已与 Windows 测试宿主配对，双向传输同一份签名 Hotkey，验证独立授权、拒绝及成功回执。Windows 示例只向内存记录器写入按键。实体机、GPUI 生产桌面执行和真实局域网仍待验收。
 
+## 移动端发送确认
+
+2026-12-19 · [App 0990e1c](https://github.com/synra-rs/synra/commit/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181) · Android Debug。[附件与插件包确认框](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/android/app/src/main/kotlin/com/synra/app/OutgoingDialog.kt)把接收方、发送内容和授权范围放入可滚动区域，单独显示未加密提醒。发送前检查对应设备 ID、名称、配对、屏蔽和可达状态。界面一旦观察到目标变化或设备读取失败，即便设备随后恢复原状态，也需取消并重新发起。
+
+- [目标检查](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/android/app/src/test/kotlin/com/synra/app/DestinationTest.kt) 2 项 JVM 测试通过。覆盖设备同名、改名、离线、解除配对、屏蔽和读取失败。
+- [API 35 模拟器](https://github.com/synra-rs/synra/blob/0990e1c971b85fb2e9bc4b7cc5e26b995a0ad181/android/app/src/androidTest/kotlin/com/synra/app/OutgoingDialogTest.kt) 2 项通过。用注入的请求检查长文件名下的提醒和取消、改名后恢复仍禁用发送、换新请求后可重新确认。测试回调仅记录选择，未向实际设备发送。下文保留前次真实双端联调记录。
+
 ## 复现环境
 
 - Android API 35，Google APIs，1080 × 2400，2 vCPU，1792 MiB，SwiftShader。Windows 10 使用 WHPX。仅在本机隔离测试，传输尚未加密。
@@ -16,7 +23,7 @@
 | 入口 | 约束与结果 |
 | --- | --- |
 | 插件管理 | 用户选择设备。共享宿主检查当前插件和目标，只在对端缺少插件时给出限时方案。原生确认框展示目标、插件 ID 和版本。Rust 持有实际方案，确认或取消均消费一次性凭据，网络等待不持有队列锁 |
-| 插件页面 | 插件可以提出请求，宿主独立绘制确认。页面更新、隐藏、关闭后不能使用旧确认。由 SDK 测试组件验证。当前 Hotkey 使用管理页入口，尚未提供控制页内的缺包同步操作 |
+| 插件页面 | 插件可以提出请求，宿主独立绘制确认。页面更新、隐藏、关闭后不能使用旧确认。由 SDK 测试组件验证。本次联调的 Hotkey 0.1.0 使用管理页入口。后续 [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/blob/15526fb1b8ae2fa70232b3d01a31405753081a4d/README.md) 已支持在检查后请求同步 |
 | 接收 | 首页投影当前进程的插件传输。接受、拒绝、取消与审核都要匹配宿主代次和传输 ID。收完后还要主动审核包、决定安装、授权和启用。普通附件另行处理 |
 | 业务动作 | Hotkey 负责选择目标、命令、等待和展示回执。宿主检查能力。Compose 和绑定不根据 Hotkey ID 特判 |
 

@@ -4,6 +4,8 @@
 
 2026-12-18，Windows x86_64，两个独立资料通过回环网络配对。发送端运行 `@acme/roundtrip`。接收端没有这个插件。当前范围只涉及向一台设备发送已安装的同一个插件包。
 
+管理页和插件窗口已共用[发送前核对界面](./p3b-file-verification.md#发送前核对)，确认区域的未加密提醒和操作按钮保持可见。
+
 ## 桌面端何时取消确认
 
 [桌面端复核](https://github.com/synra-rs/synra/blob/b6c8f9cb53f153d834d50a62e4a5df565fb966d4/crates/desktop/src/workspace/plugins/review.rs)同时服务管理页和[独立插件窗](./g4-plugin-windows.md)。管理页按当前选中插件和目标设备生成计划，插件窗只允许当前页面提交已经指定目标的计划。两处都检查运行状态、插件 ID、授权修订、包版本、目标 ID、设备名称和当前可达性。管理页等待查询结果期间也跟踪所选设备。
