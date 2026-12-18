@@ -54,7 +54,7 @@ cargo build --locked -p synra-desktop --features smoke
 - [宿主用例](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/tests/plugins/updates.rs)覆盖四种策略与来源重启回读、拒绝过期草稿、镜像回退、1.9.0 到 1.10.0 的比较、权限差异、错包和错清单、响应途中换源及关机后重新打开资料。
 - [Windows 键盘用例](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/desktop/src/resident/checks/updates.rs)在 860 × 620 英文窗口中完成外部变更、草稿冲突、错误来源定位、关闭后台策略后手动查询、清空并离开。先检查已安装的 1.0.0，下载并审核 1.2.0，再次检查使审核失效，取消后仍是 1.0.0。重新下载并确认后，1.2.0 处于待授权状态，`device:list` 未授予。截图见 `target/lifecycle/` 下的 `updates-en.png`、`upgrade-en.png`、`upgrade-stale.png` 和 `upgraded-en.png`。
 - [签名升级回归](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/tests/plugins/updates/download.rs)使用真实的签名组件和临时 npm、静态 HTTP 来源。覆盖取消、重新授权、重放确认、下载期间换源、审核后换源、缺少或损坏摘要、无效签名、错误插件和版本、同一主机不同端口。重启后回读真实来源。
-- 后续工作包括桌面后台调度和安装写入中断恢复。外部 HTTPS 镜像、代理环境和 Android 管理界面待验证。
+- 后续工作包括桌面后台调度和异常关机实测。外部 HTTPS 镜像、代理环境和 Android 管理界面待验证。
 
 ## 下载中取消
 
@@ -70,4 +70,26 @@ cargo build --locked -p synra-desktop --features smoke
 cargo test --locked -p synra-fetch --lib -- tests::limits tests::response_shapes
 cargo test --locked -p synra-host --features registry --lib -- plugins::updates:: download::ticket
 cargo test --locked -p synra-desktop --features smoke -- escape_and_window_close_withdraw
+```
+
+## 安装中断恢复
+
+[Core 6097a67](https://github.com/synra-rs/synra-core/commit/6097a67aef9a5d276c56b12f293ee9f0024f0466) 在启动时处理安装目录和 SQLite 记录之间的中断。[原生宿主 38b473a](https://github.com/synra-rs/synra/commit/38b473a6cc37f1614020e88daa87140bccbdbb8b) 持有资料锁，先核对再加载。守护进程在清理孤立目录之前处理。恢复不新增权限，也不改变[安全模式](./p2-recovery.md)。
+
+| 中断位置 | 下次启动的处理 |
+| --- | --- |
+| 首次安装目录已经就位，数据库还没有记录 | 与 `.install-staging/install-*.json` 中的清单逐字核对。匹配才隔离未提交目录，允许重新选包审核。遇到不一致保留现场，目录发现不会替它建档 |
+| 首次安装已入库，临时清单还在 | 只清理临时清单，保留正式目录 |
+| 升级时旧目录已移走，或新目录刚就位 | 用已提交的清单及 Wasm 摘要核对旧版备份。必要时先隔离尚未提交的同 ID 目录，再恢复旧版 |
+| 升级已入库，备份还在 | 核对正式目录与当前记录，匹配才移除同一插件的备份。若无法确认，保留备份并报告失败 |
+
+隔离目录位于资料目录下的 `.install-staging/uncommitted-*/package`，不参与插件扫描，保留供排查。没有自动清理这些隔离文件。重试不会覆盖或删除待恢复的备份。
+
+在临时资料中先复现旧实现重试时删掉唯一组件的故障，再验证修复。Core 13 项安装与校验测试、宿主 4 项启动与安全模式测试通过。重启用例验证授权版本按原身份恢复，首次安装重试仍需授权。另测了备份损坏和无关记录损坏。守护进程通过编译检查。测试通过构造中断现场验证，尚未实际断电或强制结束进程。
+
+```powershell
+# Core
+cargo test --locked -p synra-core --lib -- install::tests::recovery install::tests::installation install::contract_tests::native_view plugin::tests::outcomes::both_hosts
+# 原生应用
+cargo test --locked -p synra-host --features registry --lib -- plugins::recovery::
 ```
