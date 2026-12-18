@@ -40,6 +40,10 @@ Windows 已接入[插件包启动参数、二次启动交接和 GPUI 拖放](./p
 | `synra-desktop.exe` | 43,267,584 | `E6ACAFE7C74F3D3718CA9A58473ABBB0E8F81B50762CF688ECFA8E5B4E57F2DA` |
 | `Synra-0.1.0-windows-x64-setup.exe` | 10,805,957 | `60B01D5E9143C287CC07E5DD75B3591050E5A392BA64B80A695CAB6A7F385C9A` |
 
+[打包清单 3b20007](https://github.com/synra-rs/synra/commit/3b20007cd260f9e1090b38b5bcc83402d4837a94)在同一环境再次构建。应用与安装包的摘要均与上表相同。普通依赖图有 445 项，包含应用自身。加入构建依赖后新增 22 项。467 项中有 450 项来自 crates.io，17 项来自本地工作区。报告中未声明许可证的 3 项是 `synra-desktop`、`synra-host`、`synra-ui`，本轮未替项目选择许可证。
+
+报告中的 DLL 已按不区分大小写去重。元数据缺失或同名同版本有多个来源时拒绝生成清单。报告不含本机路径。该清单没有覆盖嵌入资源、系统组件或 NSIS 自身，发行前仍需做许可审查。
+
 #### 初次测量
 
 2026-12-18 在开发机使用 Rust 1.100.1、Windows SDK 10.0.19041.0、GPUI 0.3.0 与 NSIS 3.13。原生仓库执行 `.\scripts\windows-package.ps1 -TestInstall`。构建入口见 `packaging/windows/README.md`。工作区与缓存已存在，未在干净虚拟机验证。
