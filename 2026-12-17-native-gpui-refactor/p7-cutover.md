@@ -64,9 +64,9 @@ Windows 已接入[插件包启动参数、二次启动交接和 GPUI 拖放](./p
 
 ### Windows 许可文件复核
 
-2026-12-19 使用[离线收集脚本](https://github.com/synra-rs/synra/blob/2dbd1451210b04673dfc3f77b264e7e60d09885b/scripts/windows-notices.ps1)核对 [App 1b83e81 预览](./iterations.md#2026-12-19-本地预览)的主程序、安装器和冻结依赖图。可在打包后运行 `./scripts/windows-notices.ps1`，查看 `target/windows/Synra-0.1.0-windows-x64-notices.json` 的 `review` 与 `packages[].issues`。文件供本地核对，未加入安装器。
+2026-12-19 使用[离线收集脚本](https://github.com/synra-rs/synra/blob/2dbd1451210b04673dfc3f77b264e7e60d09885b/scripts/windows-notices.ps1)核对 App 1b83e81 和 [App ec5fe38 预览](./iterations.md#2026-12-19-本地预览)的主程序、安装器和冻结依赖图。可在打包后运行 `./scripts/windows-notices.ps1`，查看 `target/windows/Synra-0.1.0-windows-x64-notices.json` 的 `review` 与 `packages[].issues`。文件供本地核对，未加入安装器。
 
-- 共 472 个 Rust 包。420 个 crates.io 包找到候选许可文件。共核对 767 条文件引用、273 份去重后的文本摘要。连续两次生成的 JSON 摘要一致。
+- 共 472 个 Rust 包。420 个 crates.io 包找到候选许可文件。共核对 767 条文件引用、273 份去重后的文本摘要。App 1b83e81 连续两次生成的 JSON 摘要一致。App ec5fe38 重建时仍为 273 份文本和 52 项待复核。
 - 35 个 crates.io 包在扫描范围内没有找到许可文本，其中 32 个在普通依赖图中，3 个仅构建时使用。另有 17 个本地包未扫描，其中 synra-desktop、synra-host、synra-ui 缺少 Cargo 许可声明。
 - 发布前按包和版本继续核对缺失文件、正文及署名，另查嵌入资源、安装器和运行库。本次没有判断许可适用性，未覆盖其他平台。
 

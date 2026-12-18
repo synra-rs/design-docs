@@ -27,13 +27,31 @@
 | `transfer-status` | `file:transfer:read` | `state`、`acknowledged`、`total`，后两项是字节数 |
 | `transfer-cancel` | `file:transfer:send` | 接受取消请求，需另查终态 |
 
-`queued` 包括摘要准备和拨号。`transferring` 包括等待对端决定、发送和校验。`cancelling` 表示已请求取消。终态为 `completed`、`failed` 或 `cancelled`。零字节文件仍要等待同意及完整收据。任务读取不暴露路径、设备地址、远端任务 ID 或原始错误字符串。
+`queued` 包括摘要准备和拨号。`transferring` 包括等待对端决定、发送和校验。`cancelling` 表示已请求取消。终态为 `completed`、`failed`、`cancelled` 或 `unconfirmed`。零字节文件仍要等待同意及完整收据。任务读取不暴露路径、设备地址、远端任务 ID 或原始错误字符串。
 
 别的插件即使获得同样的能力并猜中 ID，也不能消费该选择、查看状态或取消任务。重新启用后旧修订的任务同样不可访问。任务在宿主进程内保留，重开视图需提供原 ID。跨进程重启及断点续传不在此次验证范围内。
 
+## 发送端如何处理回执丢失
+
+2026-12-19，[Core 发送状态](https://github.com/synra-rs/synra-core/blob/bc20092d8627b81c0e032743899ddcc605e9c9db/crates/synra-core/src/session/send/prepared.rs)以完成消息是否已经发出划分结果。普通文件和插件同步共用该判断。传输进度仍然只反映对方已确认的分块。
+
+| 触发时机 | 发送端结果 |
+| --- | --- |
+| 最后一块已经确认，完成消息尚未发出，本机用户取消 | `cancelled`。接收方尚不能提交文件 |
+| 完成消息已发出，对方明确中止 | 按匹配的中止原因报告取消或失败，保存失败仍为 `failed` |
+| 完成消息已发出，本机取消等待、丢失回复、超时、摘要或任务编号不匹配 | `unconfirmed`。先核对对方收件箱，避免重复发送 |
+| 最终回执中的任务编号和摘要均匹配 | `completed` |
+
+[宿主发送任务](https://github.com/synra-rs/synra/blob/ec5fe38d1853dbb4a21973397044f079853caae5/crates/host/src/live/attachments/worker.rs)在摘要准备、等待同意、发送和等待回执期间定期核对绑定设备的发现地址、配对和插件修订。地址过期或改变时不重拨，不继承旧授权。若完成消息已经发出，按表中规则处理。不会向插件暴露路径或网络错误详情。
+
+[Starter 0.2.10](https://github.com/synra-rs/synra-plugin-starter/commit/e2793bad456ae6fad9131eedb61262acae74c291)把 `unconfirmed` 作为终态，在文件发送记录提示核对收件箱。已用[双宿主与 TCP 中继](https://github.com/synra-rs/synra/blob/ec5fe38d1853dbb4a21973397044f079853caae5/crates/host/src/live/tests/starter/files/receipts.rs)分别验证以下情形，未使用真实网卡切换。
+
+- 空文件已保存，中继暂扣最终回执，保持发送方连接打开。此时点取消，再打开插件页面仍显示「未确认送达」，接收方只有一份文件。
+- 两块文件的首个非零进度被暂扣。重新发现对端的不同监听端口后，原发送任务失败。断开中继后对端无可用文件，旧接收请求无法再次批准。
+
 ## 保存和回执顺序
 
-2026-12-19，修正了原生接收端在文件移入收件箱之前就回复成功的问题。发送端和接收端使用同一组协议消息，插件无需修改。
+2026-12-19，修正了原生接收端在文件移入收件箱之前就回复成功的问题。接收顺序调整沿用原协议消息。上文的新增发送终态需要插件更新展示。
 
 1. 接收方同意后，宿主在收件箱内分配私有临时目录。收件箱已有同名普通文件或符号链接时停止，不沿链接写入。没有批准就不创建临时文件。
 2. [Core 接收流程](https://github.com/synra-rs/synra-core/blob/ce008a2aa733902973651676240e208eea9322a7/crates/synra-core/src/listener/attachment.rs)验证分块和整体摘要。最后同步一次文件数据，捕获延迟写入错误。关闭文件句柄后才交给宿主处理。分块进度达到 100% 时仍可能失败。
