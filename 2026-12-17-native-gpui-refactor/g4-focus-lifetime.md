@@ -22,6 +22,23 @@
 | 4 · 同版本重装 | [宿主测试](https://github.com/synra-rs/synra/blob/939fe3592fb573ae226c17555857f783b8ccae8f/crates/host/src/live/tests/plugins/roundtrip/views.rs)发起读取后撤权，卸载并从同一包重新安装。先确认新安装默认未授权、未启用。再次授权打开后，旧读取、旧点击和旧订阅无效。最后释放旧页面，新页面按钮仍可使用 |
 | 5 · 多窗与释放 | [窗口测试](https://github.com/synra-rs/synra/blob/939fe3592fb573ae226c17555857f783b8ccae8f/crates/desktop/src/live/surface_tests/lifecycle.rs)在同一临时宿主安装两个 ID 的同一 Wasm 组件，保留第二窗，第一窗循环 50 次。交替通过页面关闭和 GPUI 直接移除。每轮都核对主窗与第二窗仍存在、旧根实体和焦点弱句柄释放、登记只剩第二窗、第二窗按钮凭据仍有效。订阅数相对初始值依次为 +2、+1，关闭最后一个插件窗后回到初始值 |
 
+## 长页面键盘导航
+
+2026-12-19，[桌面修复](https://github.com/synra-rs/synra/commit/7a5aac8571a106ef790e03f9ec141958cb004622)。用四组输入框和提交按钮复现了两个问题。内容区只有 140 个逻辑像素高时，Tab 已聚焦第三个输入框，滚动偏移仍为 0。把测试容器换成独立插件窗使用的纵向弹性布局后，连手动滚动都无法到达页尾。原因是内容根节点被压到一屏高，超出部分被裁掉。
+
+- 内容树保留自然高度，外层滚动，标题和关闭按钮固定。每个插件窗口独立保存滚动位置。
+- [焦点定位](https://github.com/synra-rs/synra/blob/7a5aac8571a106ef790e03f9ec141958cb004622/crates/desktop/src/renderer/viewport.rs)仅在焦点切换时读取目标实际边界。已经完整可见就不移动。滚动前复核焦点和原偏移，避免干扰刚发生的手动滚动。
+- 普通按钮保持原有的绑定规则。文件选择还核对接收设备，提交按钮还核对输入框标签和长度上限。更换控件类型或绑定时释放焦点。刷新前按下的 Enter 不能触发新发布中的操作。
+
+启用 GPUI 泄漏检测，单次调度运行 8 项定向测试通过。新增[网格与接收方切换](https://github.com/synra-rs/synra/blob/7a5aac8571a106ef790e03f9ec141958cb004622/crates/desktop/src/renderer/action/tests/navigation.rs)和[表单测试](https://github.com/synra-rs/synra/blob/7a5aac8571a106ef790e03f9ec141958cb004622/crates/desktop/src/renderer/editors/tests/keyboard.rs)覆盖 360 × 140 内容区。16 个网格按钮从第一行遍历到最后一行，再反向回到顶部。跨输入框与提交按钮移动焦点后，手动滚回顶部并刷新，滚动位置保持不变。文件按钮指向另一台设备后，焦点回到根节点。
+
+```powershell
+$env:ITERATIONS = 1
+cargo test --frozen -p synra-desktop --features smoke,gpui/leak-detection -- renderer::action:: renderer::editors::tests::keyboard renderer::editors::tests::scrolling --test-threads=1
+```
+
+这里的尺寸是测试平台的内容区。Windows 实窗回环使用 1040 × 720，真实输入法与多屏仍需另验。
+
 ## 复测与范围
 
 在原生仓库的 PowerShell 7 中运行。需要已缓存桌面和宿主依赖。已有与当前 SDK 匹配的测试组件时，可省略第一条命令。

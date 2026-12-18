@@ -152,8 +152,8 @@ Windows x86_64 MSVC，[原生 App 3f38a8d](https://github.com/synra-rs/synra/com
 | --- | --- | --- | --- |
 | Windows 进程到首页 | P50 893.94 ms，P95 1176.82 ms | P95 尝试低于 1 s | [首页就绪事件](./p2-home.md)已接入，进程启动到可见首帧仍待测 |
 | Windows 空闲进程树 | 平均 CPU 0.039%，专用工作集均值 96.89 MB | CPU < 0.5%，专用工作集 < 120 MB，另对照旧版变化 | 待测 |
-| Hotkey 桌面首次打开 | P50 213.94 ms，P95 249.92 ms | 可交互 P95 < 300 ms | 待测 |
-| Hotkey 桌面再次打开 | P50 155.77 ms，P95 191.76 ms | 分开统计冷实例和热实例 | 待测 |
+| Hotkey 桌面首次打开 | P50 213.94 ms，P95 249.92 ms | 可交互 P95 < 300 ms | [隐藏调试窗单次绘制记录](./g4-plugin-windows.md#hotkey-窗口分段计时)，Release P95 待测 |
+| Hotkey 桌面再次打开 | P50 155.77 ms，P95 191.76 ms | 分开统计冷实例和热实例 | [已验证关闭重开](./g4-plugin-windows.md#hotkey-窗口分段计时)，正式采样待测 |
 | Android 模拟器首页 | P50 2849 ms，P95 3107 ms | 真机候选 P95 < 1.5 s，模拟器单列 | [Release 已启用 Hotkey](./p5-sync-release-verification.md) 20 次系统 P50 1272 ms、P95 1423 ms，应用内首页 P50 511 ms、P95 763 ms |
 | 热键手机发起到手机收到回执 | 尚无同口径真机基线 | P95 < 100 ms，排除人工授权 | [无障碍探针](./p5-sync-release-verification.md)观测 P95 652 ms。[分段测试](./p5-hotkey-latency.md)提交到页面更新 P95 530 ms，adb 双向转发下 P95 56 ms。真机待测 |
 | 触点采样到执行 ACK | 尚无同口径真机基线 | P95 < 35 ms，点击与移动分列 | [Release 模拟器回环](./p6-android-timing.md)单击 13.3 ms，移动两轮 15.4 和 9.5 ms。真机待测 |
