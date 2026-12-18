@@ -4,7 +4,7 @@
 
 ## 分工与协议
 
-- 插件声明 `ViewNode::edit_text(id, label, binding, max_bytes)`。每页最多 8 个输入框，每个允许 1 至 4,096 个 UTF-8 字节。绑定必须在清单中声明，标签同样参与控件树文本预算。
+- 插件声明 `ViewNode::edit_text(id, label, binding, max_bytes)`。每页最多 8 个输入框，每个允许 1 至 4,096 个 UTF-8 字节。后续 Starter 将[剪贴板文本](./p4-clipboard-verification.md)收紧到 1,024 字节。绑定必须在清单中声明，标签同样参与控件树文本预算。
 - 宿主复用设备搜索使用的 `TextField`，区分实时搜索与显式提交。插件收不到按键、组合文本、选区、撤销历史或被拒绝的粘贴内容。宿主按钮统一显示“提交给插件”。
 - 页面只向插件提交当前字段。宿主检查会话、树修订、节点和输入类型，拒绝空白、控制字符、换行和超限内容。类型和长度均符合要求才消费交互。业务校验仍由插件处理，例如拒绝本地文件链接。
 - `Interaction.input` 区分 `Press`、`Attachment` 和 `Submitted`，替换旧的可选附件字段。现存组件重新构建。CLI 模板引用 [SDK 8ddd489](https://github.com/synra-rs/synra-core/commit/8ddd489fae07f26e04220c748295f6011df08f9c)，三个独立插件固定到 Core 0f607e3，两者使用相同的 WIT。
