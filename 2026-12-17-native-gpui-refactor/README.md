@@ -24,7 +24,7 @@ Windows 已验证再次启动唤醒、隐藏和恢复主窗、销毁最后一窗
 
 [Hotkey 桌面回环](./p4-hotkey-verification.md)已验证原生网格、布局保存、独立超时、乱序回执和重复请求。按键仅写入测试记录器。生产桌面仍未开放模拟按键，Android 真机与同包签名联调待验。
 
-[Touchpad 首轮验证](./p6-gesture-verification.md)已覆盖原生采样、真实 Wasm 手势回放、GPUI 逐次确认和 TCP 回环拖拽中断。Windows 接收端已接入，测试使用指针记录器。Touchpad 仍保留旧页面，Android 采集和真机控制待接入。
+[Touchpad 首轮验证](./p6-gesture-verification.md)已覆盖原生采样、真实 Wasm 手势回放、GPUI 逐次确认和 TCP 回环拖拽中断。[原生插件与类型化手势](./p6-native-plugin.md)已替换旧页面和动作入口。Windows 接收端已接入，测试使用指针记录器。Android 前台采集、发送和真机控制仍待验证。
 
 [Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。[移动插件验证](./p5-plugins-verification.md)覆盖签名包导入、逐项授权、启停、撤权与通用控件树。[跨端联调](./p5-sync-release-verification.md)已在模拟器与 Windows 测试宿主间完成签名包双向同步、拒绝与成功回执，并记录 Release 冷启动和连续操作耗时。真机跨端通讯和 Apple 平台单独验收。
 

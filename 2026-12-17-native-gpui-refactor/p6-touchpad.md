@@ -4,11 +4,11 @@
 
 **目标**　Android 真机采集触点，Wasm 解释手势，Core 仍负责已授权的远端输入。Windows 作为首个接收端。任何时候失去控制资格，都必须先停止发送并让接收端释放按键和指针。
 
-**2026-12-18 进度**　已接入 Windows 接收端和通用 Rust 采样器。见[手势回放与接收验证](./p6-gesture-verification.md)。下一步接入类型化手势、前台控制会话和 Android 触摸区域。
+**2026-12-18 进度**　已接入 Windows 接收端、通用 Rust 采样器、类型化 WIT 和原生 Touchpad 插件。见[手势回放与接收验证](./p6-gesture-verification.md)及[原生插件验证](./p6-native-plugin.md)。下一步接入宿主前台控制会话和 Android 触摸区域。
 
 ## 6.1 冻结已有行为
 
-先读 Touchpad 的 `ui/src/surface.ts`、`session.ts`、Rust 手势代码和 Core 的 `src/input/controller.rs`、`controller/transport.rs`。以当前代码和[优化实施记录](../2026-12-17-product-and-performance/05-implementation.md)为准。
+旧版采集和续租逻辑见 Touchpad `517bfe3` 的 `ui/src/surface.ts`、`session.ts`。新版使用插件 Rust 手势代码、宿主 `surface` 和 Core 的 `src/input/controller.rs`、`controller/transport.rs`。历史测量见[优化实施记录](../2026-12-17-product-and-performance/05-implementation.md)。
 
 | 现行行为 | 迁移约束 |
 | --- | --- |
@@ -39,14 +39,14 @@
 
 **控制通道**处理连接、拒绝、同意、取消、状态和错误。**采样通道**只接受当前已激活的 GestureSurface 事件。视图树只在状态改变时更新，不用页面重绘推进拖拽。
 
-建议新增类型化 WIT 导出。首版保持原有 `input-session` 导入，若其 JSON 解析仍是瓶颈，另做对照后再改。跨 FFI 与 Wasm 的内存复制和排队时间要分别测量。
+已新增类型化导出 `gestures.sample`，首版保持原有 `input-session` 导入，若其 JSON 解析仍是瓶颈，另做对照后再改。跨 FFI 与 Wasm 的内存复制和排队时间要分别测量。
 
 | 字段 | 语义 |
 | --- | --- |
-| view / generation / surface | 由 Host 绑定当前视图和控件实例，组件不能用其指定另一插件或目标 |
-| sample-id / time-us | 会话内递增，使用采集端单调时钟。转给旧手势算法时明确毫秒转换和舍入 |
-| kind / contacts | down、move、up、cancel、hold，稳定的触点 ID 与当前触点集合 |
-| geometry | 以区域左上角为原点的逻辑坐标、边界和缩放。旋转或几何突变触发取消 |
+| view-id / generation / node | 宿主绑定当前视图、控制代次和控件实例，组件不能用其指定另一插件或目标 |
+| first-id / id / time-us | ID 覆盖被合并的移动，时间来自采集端单调时钟。Touchpad 在识别前向下取整为毫秒 |
+| kind / points | down、move、final-position、up、hold。取消由宿主独立处理，不依赖插件接收最后一帧 |
+| width / height / scale | 逻辑宽高和每逻辑单位的物理像素数。以区域左上角为原点，旋转或几何突变触发取消 |
 
 ### 队列与背压
 

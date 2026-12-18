@@ -4,7 +4,7 @@
 
 **目标**　一个插件包在多端使用同一个 Wasm Component。先打通无界面的动作、事件和受控能力。需要界面的插件再输出有限的描述，由宿主验证后渲染。第三方不能持有 GPUI Entity、移动端 View 或系统窗口。
 
-**本章是接口草案。** 现有 `synra:plugin@1.0.0` 的 guest world 导出 lifecycle、share、actions。当前没有下述 views 接口。未发布阶段直接更新契约及所有调用者，版本标记用于精确协商。
+**本章保留接口设计草案。** 当前 `synra:plugin@1.0.0` 的 guest world 已导出 lifecycle、share、actions、views 和 gestures。实现以 Core 的 `wit/source` 和[类型化手势验证](./p6-native-plugin.md)为准。SDK 为不使用界面或手势的插件生成默认拒绝实现。旧包需重新构建。
 
 ## 3.0 先验收无界面的插件契约
 
