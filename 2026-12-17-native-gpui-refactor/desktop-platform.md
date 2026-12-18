@@ -34,6 +34,12 @@
 
 ### 托盘菜单重建和迟到事件
 
+**R08 自动化记录 · 2026-12-18**　[菜单工厂与事件路由](https://github.com/synra-rs/synra/blob/7e2a1a28811c1b6509d656f77bc733eccdeb7343/crates/desktop/src/resident/integrations.rs)共用同一份菜单与 ID 映射。切换语言只更换菜单，重建托盘还要替换图标 ID。检查 ID 和发送唤醒意图期间保持同一份映射。接受退出会关闭唤醒通道，后续重新绑定不能将其打开。
+
+- `cargo test --locked -p synra-desktop resident::integrations` 使用[实际构造的中文、英文菜单](https://github.com/synra-rs/synra/blob/7e2a1a28811c1b6509d656f77bc733eccdeb7343/crates/desktop/src/resident/integrations/callbacks/tests.rs)回放事件。旧菜单的显示和退出均无效，旧图标无效，当前入口合并成一次唤醒。退出受理后重建仍保持关闭。
+- 以 `smoke` 特性构建并运行 [Windows 生命周期脚本](https://github.com/synra-rs/synra/blob/7e2a1a28811c1b6509d656f77bc733eccdeb7343/scripts/lifecycle.ps1)。本次第一个进程成功注册快捷键，待它完全退出，第二个进程成功注册同一个 Ctrl+Shift+Space。若该键起初已被外部应用占用，记录跳过，不能据此宣布通过。
+- 本机 Explorer 托盘探测返回 `0x80004005`，本次使用 `-AllowMissingTray`。菜单回放与快捷键注册已测，实际托盘点击、系统按键唤醒、Explorer 重启及发行包复测仍待完成。
+
 先接好回调再发布托盘入口。每次重建记录托盘实例代次和菜单代次，回调携带创建时绑定的身份。后端若只返回菜单 ID，为新菜单分配进程内不复用的 ID，映射到稳定的语义动作。禁止收到旧事件后才填入当前代次。
 
 切换语言或系统托盘重启时，先使旧映射失效。旧菜单的迟到点击无效果。已验证并受理的退出意图独立保存，重建不能撤销它。回调只投递意图，关闭时先断开入口，再按平台线程要求释放句柄。失败时恢复主窗，按 [G1](./desktop-runtime.md) 处理退出模式。参考[托盘源码对照](./gpui-source-review.md)。
