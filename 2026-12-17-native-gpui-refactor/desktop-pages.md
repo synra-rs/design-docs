@@ -2,7 +2,7 @@
 
 [总览](./README.md) · [桌面状态所有权](./desktop-runtime.md) · [P2](./p2-desktop.md) · [系统入口](./desktop-platform.md)
 
-按 [App 927bb13 的前端源码](https://github.com/synra-rs/synra-app/tree/927bb132fb2cb3dd15011ca1ec234e4bd8daa690/src) 与[测试目录](https://github.com/synra-rs/synra-app/tree/927bb132fb2cb3dd15011ca1ec234e4bd8daa690/tests) 逐项核对。下文路径以 App 仓库为根。原生类型均为建议命名，状态均待移植。
+按 [App 927bb13 的前端源码](https://github.com/synra-rs/synra-app/tree/927bb132fb2cb3dd15011ca1ec234e4bd8daa690/src) 与[测试目录](https://github.com/synra-rs/synra-app/tree/927bb132fb2cb3dd15011ca1ec234e4bd8daa690/tests) 逐项核对。下文路径以 App 仓库为根。表中原生类型为建议命名。已接入部分以对应的实现记录和[验收表](./verification.md)为准。
 
 ## 1. 先迁移跨页行为
 
@@ -13,7 +13,7 @@
 | `src/app/router.ts`、AppNavigation | `Route` 枚举，携带设备、插件、类别和来源 | 四页互切，带目标跳转可恢复，退回时不重复打开详情 |
 | `src/app/viewport.ts` | `NavigationMode` 由窗口可用宽度派生 | 边界缩放不销毁输入框、草稿或模态请求 |
 | `src/stores/dialogs.ts`、AppDialog | `OverlayCoordinator` 管理请求、优先级、父子、焦点 | 关闭最上层，恢复仍有效的原流程，过期请求不复活 |
-| SearchPalette 与 `use-search-palette.ts` | `OpenSearch` 与窗口级搜索实体 | 页面、设备、插件、设置四组。插件读取失败可重试，其他结果仍能使用 |
+| SearchPalette 与 `use-search-palette.ts` | [窗口级搜索](./p2-search.md)与带类型的导航目标 | 页面、设备、插件、设置四组。插件读取失败可重试，其他结果仍能使用 |
 | PairingPrompt、InputPrompt、TransferPrompt、PluginSyncPrompt | 可信确认组件，绑定 Host 请求 ID | 关闭或超时不等于批准，设备失效后不能提交 |
 | NoticeHost、CrashNotice、DebugConsole | 有界通知、崩溃摘要、诊断窗口 | 断网、异常和待处理状态能区分，查看日志不打断原任务 |
 
@@ -30,7 +30,7 @@
 
 ### 防止搜索和详情指错设备
 
-- 查询改变或重新打开搜索面板时更新代次。结果附带面板代次、查询代次与设备投影修订。等待期间允许显示旧结果，但旧行不可确认。首版在新结果可用后要求重新按 Enter，不缓存可能产生副作用的按键。IME 组合确认由输入框消费。
+- 查询改变或重新打开搜索面板时更新代次。当前实现为面板打开、输入变化和设备或插件快照更新分配新的结果代次。等待期间允许显示旧结果，但旧行不可确认。首版在新结果可用后要求重新按 Enter，不缓存可能产生副作用的按键。IME 组合确认由输入框消费。
 - 确认时按稳定 ID 读取当前目标。离线、屏蔽、删除分别按当前状态处理，不自动选相邻行。搜索只导航，不能直接同意配对或向设备发送动作。
 - 从 A 切换到 B 时立即清掉 A 的详情和操作，显示 B 的加载态。B 读取失败只显示 B 的错误。仅刷新同一对象且仍有权查看时，才可保留带刷新标记的旧内容。旧请求返回的错误也要核对代次。
 - 关闭前记录焦点是否还在当前弹层内。异步关闭完成时复查顶层和窗口是否仍相同。若焦点已进入新配对提示，旧层只清理资源。恢复时重新按 ID 找触发项，不能使用已被复用的行号。

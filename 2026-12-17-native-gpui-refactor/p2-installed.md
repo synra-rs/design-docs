@@ -28,4 +28,4 @@
 - `cargo test --locked -p synra-desktop --all-features model::installed` 覆盖大小写、中文检索、空结果、循环选择、刷新重排、状态变化和删除后重新选择。
 - Windows 使用 `cargo build --locked -p synra-desktop --features smoke` 和 `./scripts/lifecycle.ps1`。[键盘回归](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/resident/checks/installed.rs)在临时资料安装两个标题同为 Notes 的签名包，模拟输入法组合，检查筛选、发现页往返、刷新、卸载与旧点击。860 × 620 窗口截图保存在 `target/lifecycle/installed-filter.png`、`installed-empty.png` 和 `installed-removed.png`。无 Explorer 时可添加 `-AllowMissingTray`，托盘功能另验。
 - [插件回环测试](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/smoke/plugins.rs)通过实际 Tab 导航到列表焦点，再从详情区依次定位控件。Starter、Hotkey、往返示例和独立 CLI 模板都走此路径。Hotkey 在模拟系统接口上记录按键，不向真实前台应用发送快捷键。
-- 真实系统输入法、读屏软件和超大插件目录下的延迟还需实测。这里验证的是插件页内的搜索，窗口级全局搜索另行验收。
+- 真实系统输入法、读屏软件和超大插件目录下的延迟还需实测。这里验证的是插件页内的搜索，从其他页面定位插件的验证见[窗口级全局搜索](./p2-search.md)。
