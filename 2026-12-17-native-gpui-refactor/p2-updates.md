@@ -54,4 +54,20 @@ cargo build --locked -p synra-desktop --features smoke
 - [宿主用例](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/tests/plugins/updates.rs)覆盖四种策略与来源重启回读、拒绝过期草稿、镜像回退、1.9.0 到 1.10.0 的比较、权限差异、错包和错清单、响应途中换源及关机后重新打开资料。
 - [Windows 键盘用例](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/desktop/src/resident/checks/updates.rs)在 860 × 620 英文窗口中完成外部变更、草稿冲突、错误来源定位、关闭后台策略后手动查询、清空并离开。先检查已安装的 1.0.0，下载并审核 1.2.0，再次检查使审核失效，取消后仍是 1.0.0。重新下载并确认后，1.2.0 处于待授权状态，`device:list` 未授予。截图见 `target/lifecycle/` 下的 `updates-en.png`、`upgrade-en.png`、`upgrade-stale.png` 和 `upgraded-en.png`。
 - [签名升级回归](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/tests/plugins/updates/download.rs)使用真实的签名组件和临时 npm、静态 HTTP 来源。覆盖取消、重新授权、重放确认、下载期间换源、审核后换源、缺少或损坏摘要、无效签名、错误插件和版本、同一主机不同端口。重启后回读真实来源。
-- 后续工作包括桌面后台调度、注册表发现与首次安装、主动取消下载和安装写入中断恢复。外部 HTTPS 镜像、代理环境和 Android 管理界面待验证。
+- 后续工作包括桌面后台调度和安装写入中断恢复。外部 HTTPS 镜像、代理环境和 Android 管理界面待验证。
+
+## 下载中取消
+
+[App 1f9b177](https://github.com/synra-rs/synra/commit/1f9b177c5635868f141c341b63f1dfd98db88b7f) 的[首次安装](./p2-discovery.md)与升级使用同一流程。插件页显示正在下载的插件 ID，点击「取消下载」或按 Esc 后等待任务退出。切换页面保留下载，销毁工作区撤回请求。若已经进入安装审核，使用审核页的取消操作。
+
+1. [Core aa74399](https://github.com/synra-rs/synra-core/commit/aa743999c81cbfbffdda1125d6e5b27f4cf2ca12) 在网络请求前和读取响应的各块之间检查取消。已有的单次阻塞调用仍须返回或超时，解包和编译中的取消在阶段交界处生效。等待期间保留并发名额，避免重复操作堆积。
+2. 每次下载都持有独立的 `DownloadTicket`。插件工作线程接纳审核和前台撤回只有一个可以成功。下载中取消不会新增安装审核，也不改变旧版本或授权。重试使用新票据。
+3. 本次定向测试通过。Core 的 14 项覆盖读取上限、取消和重试等行为，宿主的 14 项覆盖首次安装读取元数据时取消、升级包请求途中取消、来源变化、关机和签名校验等场景。GPUI 测试窗口验证 Esc、旧回调隔离和销毁窗口。未重跑完整 Windows 生命周期或外部网络测试。
+
+第一条命令在 Core 仓库运行，后两条在应用仓库运行。
+
+```powershell
+cargo test --locked -p synra-fetch --lib -- tests::limits tests::response_shapes
+cargo test --locked -p synra-host --features registry --lib -- plugins::updates:: download::ticket
+cargo test --locked -p synra-desktop --features smoke -- escape_and_window_close_withdraw
+```
