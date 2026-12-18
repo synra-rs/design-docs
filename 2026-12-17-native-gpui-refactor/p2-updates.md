@@ -4,7 +4,7 @@
 
 ## 用户可见行为
 
-实时模式下按 Ctrl+4 → 插件更新。检查更新时会把选定的插件 ID 发送给已配置的来源。查询元数据、下载审核和确认安装是三次独立操作。安全模式只读。
+实时模式下按 Ctrl+4 → 插件更新。手动检查时会把选定的插件 ID 发送给已配置的来源。查询元数据、下载审核和确认安装是三次独立操作。安全模式只读。
 
 1. 打开「编辑来源」，按优先级用空格分隔多个地址。npm 使用站点根地址，静态索引使用 `static:` 前缀和目录地址。例如 `https://registry.example.org static:https://cdn.example.org/plugins`。仅显式指定的回环来源允许 HTTP。地址不能携带凭据、查询或片段。
 2. Ctrl+S 保存。清空后保存会移除 `plugins.registry`，不会自动连到公共注册表。整组输入与规范化后的文本均限制在 4096 个 UTF-8 字节以内。任一项无效就保留原配置，提示从 1 开始的错误位置。
@@ -15,16 +15,25 @@
 6. 桌面切到插件页，下载和验证成功后显示目标版本、当前版本、实际来源、发布者、签名指纹与包内能力。取消会丢弃候选包并保留原授权。确认后原版本被替换，新版本保持停用，必须重新审核权限并启用。
 7. 审核期间重新检查、切换来源或吊销密钥时，失效的审核只保留取消入口。即使新检查仍返回同一版本，旧决定也不会自动转移。取消后用最新结果重新下载。
 
-## 保存的后台策略
+## 桌面后台策略
 
-选择后立即写入当前资料的 `plugins.auto_update` 并从宿主回读。原生桌面不启动守护进程。后续用同一资料运行 [Core 守护进程](https://github.com/synra-rs/synra-core/blob/ecd22c4ba69975d45d710bfa33ed9d84364bacd6/apps/synra-daemon/src/runtime/updates/mod.rs) 时，该策略会影响实际后台行为。手动检查成功的时间也参与 [Core 调度](https://github.com/synra-rs/synra-core/blob/ecd22c4ba69975d45d710bfa33ed9d84364bacd6/crates/synra-core/src/plugin_updates.rs)。
+选择后立即写入当前资料的 `plugins.auto_update` 并从宿主回读。桌面宿主直接执行策略，无须另启守护进程。配置来源即允许按当前策略向来源发送已安装插件 ID。只想手动检查时先选「关闭」。默认来源为空，安全模式跳过后台任务。
 
-| 选择 | 配置值 | 守护进程行为 |
+[GPUI 计时任务](https://github.com/synra-rs/synra/blob/96b2e2ac94048439a1d7e9786bd761552ffe9aca/crates/desktop/src/live/host_slot.rs)随资料运行。首次插件列表就绪后开始一轮，每轮结束再等待 5 分钟。隐藏到托盘时继续，重开窗口不重复创建，退出时取消。每轮使用 [Core 调度](https://github.com/synra-rs/synra-core/blob/4814702035a095b9fa9b7fc7831f334679821265/crates/synra-core/src/plugin_updates.rs)选择到期插件。手动和后台检查成功后通常 24 小时内不再查询同一版本和来源。保存新来源后等下轮判断，也可立即手动查询。
+
+| 选择 | 配置值 | 桌面行为 |
 | --- | --- | --- |
 | 关闭 | `never` | 跳过后台检查，仍可手动查询 |
-| 仅通知 | `notify-only` | 默认选项，检查后保留可用更新 |
+| 仅通知 | `notify-only` | 默认选项。仅获取元数据，设置入口显示「插件有更新」，不下载包体 |
 | 自动小版本 | `auto-minor` | 允许通过安全审核的补丁和次版本更新 |
 | 自动全部 | `auto-all` | 允许的版本范围扩展到主版本。发布者信任、签名、吊销和能力审核仍适用 |
+
+### 自动升级
+
+1. [宿主调度](https://github.com/synra-rs/synra/blob/96b2e2ac94048439a1d7e9786bd761552ffe9aca/crates/host/src/live/plugins/scheduled.rs)按插件顺序检查，同一资料只允许一轮。手动检查和下载优先。有待审核的候选包时跳过后台任务。中途关闭、换源或修改插件后，旧请求不能继续切换镜像、写回结果或安装。
+2. 自动策略仅为已信任发布者且元数据未声明新增权限的插件尝试下载。下载与手动审核复用同源检查、大小限制、摘要和签名验证。[Core 准入](https://github.com/synra-rs/synra-core/commit/4814702035a095b9fa9b7fc7831f334679821265)比较已安装清单与数据库原文，核对原签名指纹、实际包内权限与更新幅度。即使来源未提供清单也不能静默扩大授权。
+3. [实例替换](https://github.com/synra-rs/synra/blob/96b2e2ac94048439a1d7e9786bd761552ffe9aca/crates/host/src/live/plugins/scheduled/replacement.rs)由插件管理线程串行处理。更新运行中的插件时，先迁移、关闭旧页面和指针会话，再停用旧组件。提交前再次核对策略、吊销、授权与检查序号。按实际提交的版本和授权恢复运行，写入失败时尝试重新运行旧版。原先停用的插件不自动启动。
+4. 同一候选自动安装失败，前两次分别在 30、60 分钟后到期，第三次后回到日常检查。取消、策略变化或新检查取代旧检查时不为旧任务追加重试。索引请求失败保留上次成功记录，下轮仍到期时再试。
 
 ## 职责与并发
 
@@ -34,7 +43,7 @@
 - npm 查询路径为 `/@acme%2Fnote`，静态目录下为 `/@acme/note.json`。请求失败、响应无法解析、404、408、429 或 5xx 时可按序尝试下一个来源。可解析文档的包名或候选清单身份不符时终止，不用其他来源掩盖错误。版本判断使用 `Packument::latest_upgrade`。
 - 每次请求前重新检查来源及插件状态。返回后由插件线程核对插件修订，存储层按安装版本、来源原文和请求序号决定是否写入。关机后仍在等待的 HTTP 响应不能写回。离开页面不保证中断已经发出的网络请求。
 
-## 从候选到安装
+## 从手动候选到安装
 
 1. [下载任务](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/plugins/download.rs)核对插件修订、已停用状态、密钥、检查序号和目标版本。重新获取元数据，只接受仍指向该版本的最新记录。首次检查保留版本与权限提示，下载时以新取回的摘要为准。签名及包内清单决定实际审核内容。
 2. npm 包通过来源的同源规则解析。静态包以索引文件为基准解析相对地址。两种格式均拒绝跨协议、跨主机或跨端口下载，不跟随重定向。包体上限 64 MiB。镜像回退仅用于查找元数据，包下载失败或摘要不符后终止。
@@ -54,7 +63,12 @@ cargo build --locked -p synra-desktop --features smoke
 - [宿主用例](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/tests/plugins/updates.rs)覆盖四种策略与来源重启回读、拒绝过期草稿、镜像回退、1.9.0 到 1.10.0 的比较、权限差异、错包和错清单、响应途中换源及关机后重新打开资料。
 - [Windows 键盘用例](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/desktop/src/resident/checks/updates.rs)在 860 × 620 英文窗口中完成外部变更、草稿冲突、错误来源定位、关闭后台策略后手动查询、清空并离开。先检查已安装的 1.0.0，下载并审核 1.2.0，再次检查使审核失效，取消后仍是 1.0.0。重新下载并确认后，1.2.0 处于待授权状态，`device:list` 未授予。截图见 `target/lifecycle/` 下的 `updates-en.png`、`upgrade-en.png`、`upgrade-stale.png` 和 `upgraded-en.png`。
 - [签名升级回归](https://github.com/synra-rs/synra/blob/b66444071d85593cd2da3f9f20f8c0f148559a12/crates/host/src/live/tests/plugins/updates/download.rs)使用真实的签名组件和临时 npm、静态 HTTP 来源。覆盖取消、重新授权、重放确认、下载期间换源、审核后换源、缺少或损坏摘要、无效签名、错误插件和版本、同一主机不同端口。重启后回读真实来源。
-- 后续工作包括桌面后台调度和异常关机实测。外部 HTTPS 镜像、代理环境和 Android 管理界面待验证。
+- [后台更新回归](https://github.com/synra-rs/synra/commit/96b2e2ac94048439a1d7e9786bd761552ffe9aca)使用 GPUI 虚拟时钟、临时资料和回环来源。覆盖计时任务唯一性和退出、关闭后不访问备用源、手动检查优先、仅通知跨重启、运行中升级、未声明的新增权限、提交失败恢复和重试。外部 HTTPS 镜像、代理环境及 Android 管理界面待验证。
+
+```powershell
+cargo test --frozen -p synra-host --features registry --lib -- 'plugins::updates::' download::ticket --test-threads=2
+cargo test --frozen -p synra-desktop --features smoke -- host_slot::tests --test-threads=1
+```
 
 ## 下载中取消
 
@@ -85,11 +99,19 @@ cargo test --locked -p synra-desktop --features smoke -- escape_and_window_close
 
 隔离目录位于资料目录下的 `.install-staging/uncommitted-*/package`，不参与插件扫描，保留供排查。没有自动清理这些隔离文件。重试不会覆盖或删除待恢复的备份。
 
-在临时资料中先复现旧实现重试时删掉唯一组件的故障，再验证修复。Core 13 项安装与校验测试、宿主 4 项启动与安全模式测试通过。重启用例验证授权版本按原身份恢复，首次安装重试仍需授权。另测了备份损坏和无关记录损坏。守护进程通过编译检查。测试通过构造中断现场验证，尚未实际断电或强制结束进程。
+在临时资料中先复现旧实现重试时删掉唯一组件的故障，再验证修复。Core 13 项安装与校验测试、宿主 4 项启动与安全模式测试通过。重启用例验证授权版本按原身份恢复，首次安装重试仍需授权。另测了备份损坏和无关记录损坏。守护进程通过编译检查。以上测试通过构造中断现场验证。
+
+[Core 718cd3b](https://github.com/synra-rs/synra-core/commit/718cd3b70acf391b8cdd2232b149d4ebb5fde4a1) 新增磁盘 SQLite 与真实子进程回归。首次安装在新目录就位、事务提交后分别强制结束进程。升级在旧目录移走、新目录就位和事务提交后三处强制结束。每次重启后连续恢复两遍，核对版本、组件摘要、发布者记录和授权状态。
+
+测试复现了首次安装已提交却缺失发布者的故障。现在安装、升级和签名目录发现共用版本写入。版本、签名密钥的首次记录与授权变更在同一事务内提交。首次出现的密钥仅记为已见，已有决定不变。若写入密钥失败，首次安装与升级均回滚。[原生应用 d6b720b](https://github.com/synra-rs/synra/commit/d6b720bcbb81c2dc76a7049e7847c9fb8f42f042) 已同步 Core 版本。
+
+本轮验证通过存储 15 项、Core 32 项、宿主 30 项和 GPUI 2 项定向测试。写入权限拒绝和部分写入后磁盘已满由仅测试构建启用的故障注入复现，验证清除残缺文件并允许原包重试。进程强制终止不涵盖突然断电。真实限额卷、受限账户仍待验证。
 
 ```powershell
 # Core
 cargo test --locked -p synra-core --lib -- install::tests::recovery install::tests::installation install::contract_tests::native_view plugin::tests::outcomes::both_hosts
+cargo test --frozen -p synra-store --lib -- sqlite::versions:: sqlite::replacement:: sqlite::publishers::
+cargo test --frozen -p synra-core --lib -- install::automatic::tests:: install::tests::recovery install::tests::installation plugin::tests::discovery plugin::tests::outcomes::both_hosts --test-threads=2
 # 原生应用
-cargo test --locked -p synra-host --features registry --lib -- plugins::recovery::
+cargo test --frozen -p synra-host --features registry --lib -- plugins::updates:: plugins::recovery:: plugins::publishers:: download::ticket --test-threads=2
 ```
