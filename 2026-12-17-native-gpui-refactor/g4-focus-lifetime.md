@@ -24,14 +24,17 @@
 
 ## 复测与范围
 
-在原生仓库运行。缺少组件时先执行 `./scripts/roundtrip.ps1 -GuestOnly`。
+在原生仓库的 PowerShell 7 中运行。需要已缓存桌面和宿主依赖。已有与当前 SDK 匹配的测试组件时，可省略第一条命令。
 
 ```powershell
-$env:SYNRA_ROUNDTRIP_WASM = (Resolve-Path fixtures/roundtrip/dist/plugin.wasm).Path
-cargo test --frozen -p synra-desktop --features smoke -- live::surface_tests guest::registry renderer::action renderer::editors::tests::scrolling --include-ignored --test-threads=1
-cargo test --frozen -p synra-host -- roundtrip::views:: --ignored --test-threads=1
+./scripts/roundtrip.ps1 -GuestOnly
+./scripts/windows-plugin-tests.ps1
 ```
 
-本次桌面 10 项、宿主 5 项通过。实窗路径按[双宿主命令](./g4-plugin-windows.md#在原生应用仓库复现)运行，重点检查 `view-clicked.png` 中的计数和按钮焦点。Starter 验证输入法组合和草稿，Hotkey 仅向模拟接收端提交。
+[定向检查脚本](https://github.com/synra-rs/synra/blob/5545b7cb2c1b40df5cf0598256900bb205c77e0a/scripts/windows-plugin-tests.ps1)启用 GPUI 泄漏检测并将调度器迭代数设为 1，避免将内部 50 次循环再乘以全局迭代数，退出时恢复原环境。本机运行桌面 11 项、宿主 5 项通过。桌面用例包含故意持有实体的负对照，确认检测器确实能识别遗漏释放。脚本要求关键用例输出成功，筛选为空会报错。
 
-50 次循环使用 GPUI 测试窗口。以显式弱引用、订阅数和窗口列表作为证据，普通构建中 GPUI 自带泄漏检测可能未启用。仍需单独测可见桌面的系统焦点、多屏、原生句柄数量及进程内存，也未在本轮强制打断底层 Wasm 调用。
+[Windows 工作流](https://github.com/synra-rs/synra/blob/5545b7cb2c1b40df5cf0598256900bb205c77e0a/.github/workflows/windows.yml)在匹配路径的 PR 和手动运行中先构建测试组件，再执行同一脚本。本次仅在本地执行脚本，未手动触发远端打包。
+
+实窗路径按[双宿主命令](./g4-plugin-windows.md#在原生应用仓库复现)运行，重点检查 `view-clicked.png` 中的计数和按钮焦点。Starter 验证输入法组合和草稿，Hotkey 仅向模拟接收端提交。
+
+50 次循环使用 GPUI 测试窗口。除启用泄漏检测的专项运行外，还在普通构建下核对了显式弱引用、订阅数和窗口列表。仍需单独测可见桌面的系统焦点、多屏、原生句柄数量及进程内存，也未在本轮强制打断底层 Wasm 调用。

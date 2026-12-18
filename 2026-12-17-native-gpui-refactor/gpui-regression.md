@@ -76,6 +76,8 @@ Windows 的变高事件列表已完成[逐帧构建数量、阅读位置与截�
 
 ## 3. 如何证明泄漏检测正在工作
 
+[插件窗口专项目标](./g4-focus-lifetime.md#复测与范围)使用 `./scripts/windows-plugin-tests.ps1`。本地与 Windows CI 使用同一套过滤条件和负对照。该组检查使用真实组件和两种插件 ID，独立于下文的调度器重复测试。
+
 GPUI 0.3.0 在测试依赖打开 `test-support` 后，再为专项构建开启 `gpui/leak-detection` 特性或设置非空 `GPUI_LEAK_DETECTION` 环境变量。选一种即可。环境变量在**编译时**读取，关闭时要移除，字符串 `0` 仍是非空值。见[开关与空实现](./gpui-source-review.md)。
 
 1. 预热应用级模型与共享资源，调用 `leak_detector_snapshot()`。只在快照之后创建本轮测试对象。
