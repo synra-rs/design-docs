@@ -21,6 +21,14 @@
 
 2026-12-19，[App 157f990](https://github.com/synra-rs/synra/blob/157f990498399eb52a38288cffaaf961b549a99b/android/README.md#用设备链接定位) 使用已有的双架构调试库和 UniFFI 绑定，未改动 Host 与移动端 Rust 接口。3 项 JVM 测试通过。API 35 x86_64 独立模拟器上通过 [4 项入口测试](https://github.com/synra-rs/synra/blob/157f990498399eb52a38288cffaaf961b549a99b/android/app/src/androidTest/kotlin/com/synra/app/DeviceLinkIntentTest.kt)和 2 项改名、外部插件包回归。系统解析到 MainActivity。冷启动、重建、主动扫描与取消、热启动保留草稿使用隔离宿主。匹配后定位使用注入的设备行。APK 已检查入口隔离、两种 ABI 及对齐。真机剪贴板、浏览器调起及 Android 与 Windows 互发仍待验。
 
+## 解除操作的二次复核
+
+2026-12-19 · [App f8784b0](https://github.com/synra-rs/synra/commit/f8784b04abd60ff429d5f18fea42795bfacab72e)。Android 和 GPUI 共用[解除入口](https://github.com/synra-rs/synra/blob/f8784b04abd60ff429d5f18fea42795bfacab72e/crates/host/src/live/actions.rs)。配对、请求响应和移除设备关系各自使用对应的数据。移除操作已经不能只传设备 ID。
+
+- [Android](https://github.com/synra-rs/synra/blob/f8784b04abd60ff429d5f18fea42795bfacab72e/android/app/src/main/kotlin/com/synra/app/DeviceRow.kt) 在宿主代次、设备 ID、名称、关系或可操作状态变化时关闭旧确认。[移动接口](https://github.com/synra-rs/synra/blob/f8784b04abd60ff429d5f18fea42795bfacab72e/crates/mobile-ffi/src/devices.rs)接收确认过的设备行，按当时的配对和屏蔽标记确定操作，不从刷新后的行推断用户意图。
+- [桌面](https://github.com/synra-rs/synra/blob/f8784b04abd60ff429d5f18fea42795bfacab72e/crates/desktop/src/workspace/device.rs)保留焦点、选择与会话复核。两端进入宿主后，如有待处理配对，或数据库中找不到同 ID、同名、同关系的记录，操作失败，不中断原传输。成功时仍仅移除本机记录。这里没有为删除后以相同名称重新配对的记录分配独立版本号。
+- [移动宿主测试](https://github.com/synra-rs/synra/blob/f8784b04abd60ff429d5f18fea42795bfacab72e/crates/mobile-ffi/src/tests/devices.rs) 4 项通过。包含旧名称、代次不符、错误关系、第三台设备发起配对、重复解除及对端记录保留。GPUI 通过设备读取失败时的确认失效和焦点恢复测试。[API 35 模拟器](https://github.com/synra-rs/synra/blob/f8784b04abd60ff429d5f18fea42795bfacab72e/android/app/src/androidTest/kotlin/com/synra/app/DeviceTest.kt) 2 项通过，分别验证改名与关系变化需重新确认、替换配对请求不会沿用屏蔽确认。窗口交互使用注入设备行，配对使用隔离宿主回环。
+
 ## 实现约束
 
 - [移动端设备接口](https://github.com/synra-rs/synra/blob/049ee3c5aba4446eeb38ff81289d30de0c86308d/crates/mobile-ffi/src/devices.rs)接收页面看到的会话代次。绑定校验会话，宿主复核原名称、扫描编号或配对请求编号。名称写入由 Rust 串行处理，发现线程和配对沿用同一身份，无须重新创建宿主。扫描编号和名称字节上限随首页快照返回。
