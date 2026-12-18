@@ -6,7 +6,7 @@
 
 ## 5.1 先验证最昂贵的假设
 
-[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。首页已接入[本机改名、扫描与设备筛选](./p5-devices.md)。插件管理已增加[审计与保留期](./p5-audit.md)和[发布者密钥](./p5-publishers.md)。后续须在实体设备验证配对、授权、控制和回执。
+[第一轮验证记录](./p5-android-verification.md)覆盖 UniFFI、Compose、两个 Android ABI 和模拟器应用生命周期。[第二轮验证记录](./p5-plugins-verification.md)覆盖签名 Hotkey 在 Android 模拟器的实际执行和 Windows 双端回环。[第三轮验证记录](./p5-sync-release-verification.md)覆盖模拟器与 Windows 测试宿主双向同步、权限变化、Release 加载与连续热键回执。首页已接入[本机改名、扫描与设备筛选](./p5-devices.md)。插件管理已增加[外部插件包导入](./p5-external-packages.md)、[审计与保留期](./p5-audit.md)和[发布者密钥](./p5-publishers.md)。后续须在实体设备验证配对、授权、控制和回执。
 
 | 小样 | 必须观测 | 失败后的选择 |
 | --- | --- | --- |
@@ -73,5 +73,6 @@
 3. 随后模拟误选目标、网络断开、快速旋转、后台切换、撤权和进程重建。验证设备状态、服务数量、回执归属与执行次数。另测“已启用但系统拒绝执行”，确保配置检查没有被当作业务执行结果。
 
 4. 从真机系统选择器分别选择本地与云端文件，检查返回、慢读、取消、授权失效和独立发送确认。与 GPUI 宿主双向传输并比对摘要。覆盖同名附件、空间不足、弱网、进程重建后另存和删除私有副本。
+5. 从文件管理器直接打开签名包，再分享一组含损坏包和有效包的文件。检查待导入提示、名称草稿、当前审核和进程重建。记录提供方返回的 MIME、读授权有效期、打开计数与取消延迟。忽略后不能打开文件，完成审核前不能安装。
 
 完整记录机型、ABI、包摘要、耗时、崩溃和取消后残留订阅。P5 以 Android 真机完成主流程为准。iOS 状态独立登记，不能从 Android 推断。
