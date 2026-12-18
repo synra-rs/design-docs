@@ -15,7 +15,7 @@
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 已验证[开发模板](./p4-template-verification.md)、[Starter 双端诊断](./p4-starter-verification.md)、[单行输入](./p4-text-entry-verification.md)、[回执期限](./p4-response-verification.md)和[Hotkey 桌面回环](./p4-hotkey-verification.md)。真实系统效果待测 |
 | P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | [双架构与生命周期](./p5-android-verification.md)、[签名插件和面板](./p5-plugins-verification.md)、[双向同步与 Release 回执](./p5-sync-release-verification.md)、[模拟器与 Windows 双向附件](./p5-attachments-verification.md)已验证。实体机跨端与真实按键待测 |
 | P6 | 手机控制电脑 | 快速抬起、长按、双指、拖拽中断、撤权、租期和释放 | [GPUI 逐次确认](./p6-gesture-verification.md)、[类型化手势](./p6-native-plugin.md)、[前台会话](./p6-foreground.md)、[模拟器多指与取消](./p6-android-timing.md)已验证。真机、真实指针和并发传输待测 |
-| P7 | 干净环境的原生安装包 | 构建依赖、窗口进程、离线启动、安装升级卸载、资料保护 | 待测 |
+| P7 | 干净环境的原生安装包 | 构建依赖、窗口进程、离线启动、安装升级卸载、资料保护 | [Windows 插件包交接](./p7-launch.md)已联调，安装包待测 |
 
 桌面部分按 [GPUI 回归 R01–R10](./gpui-regression.md)附证据。P0 做 R01–R04，P2 接入真实 Host 后复测并完成 R05–R08，P3/P4 做 R09–R10，P7 在安装包复测 R01、R02、R08。未覆盖的平台和跳过的用例分别标注。
 
