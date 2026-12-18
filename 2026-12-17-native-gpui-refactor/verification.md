@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | P0 | Windows GPUI Release | 中文组合输入、缩放、托盘恢复、后台任务销毁 | 已开始，未签收 |
 | P1 | 无界面的双 Host | 启动失败、端口释放、事件缺口、慢订阅者、维护任务 | 已开始，未签收 |
-| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页、设备页和本地插件管理已接入，未签收 |
+| P2 | 接入真实 Host 的桌面应用 | 四个页面、配对、任务终态、超时拒绝、系统唤醒 | 首页、设备、插件和[本机设置](./p2-name.md)均有入口，诊断与跨机测试待验 |
 | P3 | 无界面调用、原生 UI 组件与校验器 | 真实 WIT 调用、跨端事件与回执、非法树、配额、授权变化、旧句柄拒绝 | 双端回环、[设备通知](./p3a-device-verification.md)、[组件树](./p3b-view-verification.md)、[真实页面](./p3b-wasm-verification.md)、[文件确认](./p3b-file-verification.md)、[后台刷新](./p3b-refresh-verification.md)、[插件页面同步](./p3b-sync-verification.md)已验证，未签收 |
 | P4 | Starter 与 Hotkey 回环 | 同包双实例、乱序、重放、回执丢失、模拟按键次数 | 已验证[开发模板](./p4-template-verification.md)、[Starter 双端诊断](./p4-starter-verification.md)、[单行输入](./p4-text-entry-verification.md)、[回执期限](./p4-response-verification.md)和[Hotkey 桌面回环](./p4-hotkey-verification.md)。真实系统效果待测 |
 | P5 | Android 实体机和 Windows | 同包安装、双端授权、生命周期、文件选择和真实回执 | [双架构与生命周期](./p5-android-verification.md)、[签名插件和面板](./p5-plugins-verification.md)、[双向同步与 Release 回执](./p5-sync-release-verification.md)、[模拟器与 Windows 双向附件](./p5-attachments-verification.md)已验证。实体机跨端与真实按键待测 |
@@ -69,7 +69,7 @@ Windows x86_64 MSVC，[原生 App fb7b1e5](https://github.com/synra-rs/synra/com
 | GPUI | `--demo 10000` 通过。`--smoke-pair` 完成发现和配对，Ctrl+1 回到首页，直接 Enter 不能接受。用 Tab 和 Enter 先拒绝、再接受同名附件。拒绝后无收件目录，接受后 176 KiB 文件逐字节一致。新增 `home.png`、`attention.png`、`attachment.png`、`received.png` 四张图，共 7 张。 |
 | Windows | `lifecycle.ps1 -AllowMissingTray` 验证隐藏时配对和附件请求分别唤醒主窗，恢复后仍需确认。第 10、30、50 次循环各有 522 个进程句柄、17 个 USER 对象、39 个 GDI 对象。Explorer 返回错误码 5，真实托盘仍为 `SKIP`。 |
 
-该用例用测试发送端驱动真实协议，普通构建尚无发送入口。设备 ID 由对端声明，链路为明文。待验证跨机互通、长期传输、异常退出恢复和插件授权。首页只展示本次运行的有限历史，插件管理与设置页待接入。
+该用例用测试发送端驱动真实协议，普通构建尚无发送入口。设备 ID 由对端声明，链路为明文。待验证跨机互通、长期传输、异常退出恢复和插件授权。首页只展示本次运行的有限历史，此轮记录早于插件管理与[本机设置](./p2-name.md)接入。
 
 本机 Release 的 SHA-256 为 `2F57F307AF0886A9DEB882B9870E06A2DDE55DB1E0C01F428631A7D3886FD66C`。Core 的 `checks` 由发布工作流调用，本次推送 `main` 未触发远端 CI。
 
