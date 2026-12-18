@@ -14,7 +14,7 @@
 
 ## 2. 原有主题怎样接手
 
-当前源位于 [synra-js 主题目录](https://github.com/synra-rs/synra-js/tree/2a65faf38bc2ae91e6712b68992a2a957d412786/packages/theme/src/tokens)。以现有深色值作为视觉对照。下表列出现有值和原生映射建议，不代表已生成主题文件。
+当前源位于 [synra-js 主题目录](https://github.com/synra-rs/synra-js/tree/2a65faf38bc2ae91e6712b68992a2a957d412786/packages/theme/src/tokens)。以现有深色值作为视觉对照。原生应用已经在 `crates/ui/src/palette.rs` 集中定义浅色与深色语义值，见[主题验证](./p2-theme.md)。下表保留原深色值用于比对。
 
 | 语义 | 现有值 | 原生使用规则 |
 | --- | --- | --- |
