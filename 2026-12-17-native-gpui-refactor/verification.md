@@ -126,7 +126,7 @@ Windows x86_64 MSVC，[原生 App 3f38a8d](https://github.com/synra-rs/synra/com
 
 ### 跨阶段角色验收
 
-按[宿主与插件分工](./roles.md)补充行为验收。每条使用隔离资料，记录实际调用次数和状态变化。B01、B02、B03、B04、B06、B07 和 B08 已有部分回环证据。B07 的[文件任务隔离与取消](./p3a-file-verification.md)使用真实 Wasm 与临时资料，前台选择器和跨机场景仍待验。
+按[宿主与插件分工](./roles.md)补充行为验收。每条使用隔离资料，记录实际调用次数和状态变化。B01–B08 都有部分本地证据，见[指定设备与目标切换](./iterations.md#插件权限与目标切换)及 [Starter 文件发送与对端检查](./iterations.md#starter-文件发送与对端检查)。B07 的[文件任务隔离与取消](./p3a-file-verification.md)使用真实 Wasm 与临时资料，前台选择器和跨机场景仍待验。
 
 | 用例与阶段 | 操作 | 合格条件 |
 | --- | --- | --- |

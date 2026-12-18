@@ -7,7 +7,7 @@
 | 顺序 | 范围 | 交付条件 |
 | --- | --- | --- |
 | 1 · 桌面日常操作 | P0–P2、P4 | 已接入选区预览、授权剩余时间和后台提醒。桌面收件箱已支持重启后查看与定位，收到新任务时自动回到接收列表。 |
-| 2 · 跨端协作 | P1、P3–P6 | 已对齐桌面和 Android 的收件分页、未加密提醒和校验状态。已覆盖 B03 的指定设备授权和 B05 的目标切换。沿 B01–B08 继续检查无插件通讯、错误反馈和失联释放，优先修复会误报成功或误执行的路径。 |
+| 2 · 跨端协作 | P1、P3–P6 | 已对齐桌面和 Android 的收件分页、未加密提醒和校验状态。已覆盖 B03 指定设备授权、B04 配置查询、B05 目标切换和 B07 文件发送的本地场景。沿 B01–B08 继续检查无插件通讯、错误反馈和失联释放，优先修复会误报成功或误执行的路径。 |
 | 3 · 交付准备 | P0、P5、P7 | 已生成 Windows x64 Release、安装器与 Android 双架构调试包，附版本和校验值。干净环境、其他平台和实际系统集成仍待验。 |
 | 4 · 统一验收 | P0–P7 | 用同一组候选版本完成下表。按平台记录通过、失败和缺环境的项目，验收后再更新 CURRENT-STATE 和 ADR，不自动发布。 |
 
@@ -34,17 +34,26 @@
 | [B03 指定设备](https://github.com/synra-rs/synra/blob/49effe16afbba46f143a1c8f8cd88ff58eb3725f/crates/host/src/live/tests/plugins/roundtrip/scope.rs) | 三宿主，两台目标均已配对并在线。Wasm 组件只获准向第一台发送，向第二台发送未入队，第一台收到消息。 |
 | [B05 目标切换](https://github.com/synra-rs/synra/blob/49effe16afbba46f143a1c8f8cd88ff58eb3725f/crates/host/src/live/tests/targets.rs) | 实际加载 Touchpad 和 Hotkey，用记录器代替系统输入。拖动结束后释放按键。改选目标后等原设备的回执到达，当前面板未显示旧结果。重开 Hotkey 需要重选，Touchpad 只标记上次使用的电脑。 |
 
+## Starter 文件发送与对端检查
+
+[0.2.7 文件发送](https://github.com/synra-rs/synra-plugin-starter/commit/0502014a7bd1906fcb9965d2cd30a352ded67e75)和[0.2.8 对端检查](https://github.com/synra-rs/synra-plugin-starter/commit/c73ac50cc670965efdd6b629a5abc8e180e3a62e)都在插件侧实现。桌面和 Android 使用相同组件与清单，宿主提供通讯、系统选择器、权限和用户确认。无需在宿主登记 Starter 专用入口。
+
+- **B07 文件发送**　只在发送端安装 Starter，授予 `device:list`、`device:send:*`、`file:transfer:send`、`file:transfer:read`。在选择电脑之前点「发送文件…」，可选手机或电脑。宿主保管文件，插件只收到一次性句柄。双方确认后才传内容。插件按本次任务显示进度，以接收端确认的完成状态为准。关闭页面再打开能查看本次运行的记录，停用后清空。接收普通附件不需要安装插件。
+- **B04 检查配置**　选择电脑后点「检查对端安装与权限…」。区分未安装、待授权、已停用、缺少指定权限和已启用。查询链接、剪贴板、选区或应用权限不会执行操作。6 秒未收到有效回复显示状态未知。只有对应目标和请求明确返回未安装，才显示「同步 Starter…」。发起检查 59 秒后撤下建议，重新检查或换目标淘汰旧结果。宿主仍须核对页面与凭据，收包、安装、授权、启用分别确认。
+- **修复与验证**　[宿主修复](https://github.com/synra-rs/synra/commit/c45ca267ff17a6f36ae4e6415a34b53c0cc4e392)解决同一次检查安排超时和过期两次刷新时丢失凭据的问题。需配套更新宿主。Starter 26 条单测、真实插件双宿主 3 条和移动端 Rust 接口 2 条通过，覆盖权限与取消、过期结果、同步确认不可重用和空宿主收件。GPUI 已用 0.2.7 走通发送入口和收件箱。新版真机文件选择与跨机安装仍待验。
+
 ## 2026-12-19 本地预览
 
-本轮使用 App `49effe1`、Core `3e4322a`、Starter `0cba7bf`、Hotkey `e326f1f`、Touchpad `b2e120a`。App 的后续提交 `2ca73a2` 只调整 Windows 测试脚本。预览目录 `target/preview-49effe1` 位于本地多仓库工作区，包含 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+当前使用 App `c45ca26`、Core `3e4322a`、Starter `c73ac50`、Hotkey `e326f1f`、Touchpad `b2e120a`。本地工作区 `target/preview-c45ca26` 附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。上版 `preview-49effe1` 保留独立资料，不混用旧宿主与新插件。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
-| Windows x64 主程序 | `0D49C05CCD90` | 450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。独立程序演示窗口正常启动和关闭，采样 79 个运行模块与直接子进程，未见网页运行时 |
-| Windows x64 安装器 | `7997ECFE58EF` | 与本次打包报告一致。本轮未在用户系统执行安装 |
-| Android Debug APK | `568F31BBEB01` | `com.synra.app.nativepreview`，已检查 arm64-v8a、x86_64、16 KiB 对齐和插件隔离 |
+| Windows x64 主程序 | `9EC4B99EA83E` | Release 演示窗口启动并关闭，79 个运行模块与直接子进程采样未见网页运行时 |
+| Windows x64 安装器 | `FE3E6ABA7313` | 450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。未在用户系统安装 |
+| Android Debug APK | `6F5FBD48817D` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
+| Starter 0.2.8 | `D8925C065A56` | 18 个实际导入均由清单覆盖，Wasm 组件校验通过 |
 
-Windows 双击 `Start-Synra.cmd` 使用独立资料。正式系统关联走默认资料，仅在干净测试环境检查。普通附件用 `fixtures/roundtrip.synra` 发起，三个独立插件放在 `plugins` 下。没有正式发布。iOS 需要 Apple 工具链，macOS、Linux 的桌面验证另列，均无本轮可安装产物。
+Windows 双击 `Start-Synra.cmd` 使用独立资料。Android 同包名调试版可能复用资料。先用空宿主配对，再只给手机安装 Starter，给电脑发普通附件，然后检查电脑并请求同步。连接未加密，限可信网络和无敏感内容的样例。系统关联走默认资料，仅在干净测试环境检查。本轮没有正式发布，iOS、macOS 与 Linux 没有本轮安装产物。
 
 ## 最终一次人工验收
 
