@@ -1,6 +1,6 @@
 # P4 · Starter 回执期限和请求隔离
 
-下文记录单期限版本。后续 [Hotkey 回环](./p4-hotkey-verification.md)加入多期限计划，保留 Starter 的单期限调用。每页仍只使用一个计时器。后续[剪贴板写入](./p4-clipboard-verification.md)单独放宽到 40 秒，其他请求维持 5 秒。
+下文记录单期限版本。后续 [Hotkey 回环](./p4-hotkey-verification.md)加入多期限计划，保留 Starter 的单期限调用。每页仍只使用一个计时器。后续[剪贴板写入](./p4-clipboard-verification.md)和[打开链接](./p4-link-verification.md)放宽到 40 秒，其他请求维持 5 秒。
 
 2026-12-18，Windows x86_64，开发构建。对应 [Core](https://github.com/synra-rs/synra-core/commit/3f174b0a1636c937038a114d10c9760b34f049af)、[Starter](https://github.com/synra-rs/synra-plugin-starter/commit/590bcc52c522a06f6cda98a09447f31c90418513) 和 [桌面](https://github.com/synra-rs/synra/commit/f2a02281ce36bf66d3c6a0d7ed0aea73b87991ab)。沿用[双端诊断](./p4-starter-verification.md)的隔离资料与最小授权。
 

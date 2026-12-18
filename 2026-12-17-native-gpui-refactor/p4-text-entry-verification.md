@@ -38,4 +38,4 @@
 
 ## 未签收项
 
-系统拼音候选框、实际剪贴板粘贴、读屏、物理双机仍需实测。对端未实际打开链接或写入剪贴板。后续已验证[回执期限与迟到处理](./p4-response-verification.md)。接收端确认和 Hotkey 业务回环另行验收。
+系统拼音候选框、实际剪贴板粘贴、读屏、物理双机仍需实测。对端未实际打开链接或写入剪贴板。后续已验证[回执期限与迟到处理](./p4-response-verification.md)。接收端确认见[链接](./p4-link-verification.md)和[剪贴板](./p4-clipboard-verification.md)。Hotkey 业务回环另行验收。

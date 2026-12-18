@@ -23,7 +23,7 @@
 | 本机诊断 `debug` | 无 | 拒绝全部能力仍可激活，显示 Starter、SDK、WIT、宿主、语言和主题，设备行不可用 |
 | 选择电脑与移除 | `device:list`，自动更新另需 `event:subscribe:_synra.device.changed` | 手动选中 Pocket，解除配对后目标与动作消失 |
 | 远端诊断 `starter.inspect` | 接收端启用同一插件 | 接收端无需打开页面，返回 Starter 0.2.6、SDK 0.2.0、宿主类型 desktop |
-| 打开链接 | 接收端 `platform:open-url` | 两个预设链接均返回 `unavailable`，未启动浏览器 |
+| 打开链接 | 接收端 `platform:open-url` | 本轮两个预设链接均返回 `unavailable`。后续[网址核对与回执](./p4-link-verification.md)已覆盖授权路径 |
 | 写剪贴板 | 接收端 `platform:write-clipboard` | 本轮返回 `unavailable`。后续[接收端核对与回执](./p4-clipboard-verification.md)已覆盖授权路径 |
 | 获取所选文本 | 缺少接收方批准的选区服务 | 返回 `unsupported`。不调用路径接口，不申请整块剪贴板读取权限 |
 | 列举与打开应用 | 接收端 `platform:open-path` 及允许列表 | 列表与后台打开动作均返回 `unavailable`。没有真实应用启动记录 |

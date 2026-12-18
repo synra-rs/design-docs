@@ -16,7 +16,7 @@
 
 ### 将开发模板与现有 Starter 分开验收
 
-[独立 Starter 验证记录](./p4-starter-verification.md)覆盖同一包的两个实例、无窗口接收、实窗操作、后台动作和设备解绑。[单行输入与提交](./p4-text-entry-verification.md)覆盖自定义链接和剪贴板文本。[回执期限验证](./p4-response-verification.md)覆盖未收到结果、迟到和请求编号复用。[剪贴板核对](./p4-clipboard-verification.md)已覆盖接收端逐次批准、过期与撤权。真实 Windows 剪贴板写入和其他平台操作仍需分别验收。
+[独立 Starter 验证记录](./p4-starter-verification.md)覆盖同一包的两个实例、无窗口接收、实窗操作、后台动作和设备解绑。[单行输入与提交](./p4-text-entry-verification.md)覆盖自定义链接和剪贴板文本。[回执期限验证](./p4-response-verification.md)覆盖未收到结果、迟到和请求编号复用。[剪贴板核对](./p4-clipboard-verification.md)已覆盖接收端逐次批准、过期与撤权。[链接核对](./p4-link-verification.md)已接入相同的宿主确认流程。真实 Windows 剪贴板写入、浏览器交接和其他平台操作仍需分别验收。
 
 计数器验证的是最小模板。独立 Starter 的清单已经包含诊断、打开链接、剪贴板、应用列表与打开、结果查询等示例。对每项记录“声明、实际实现、支持平台、所需权限、真实调用结果”。分别保留可运行的示例和明确的不支持反馈。不能用计数器测试代替已有业务链路，也不能把示例搬进宿主首页。
 

@@ -6,6 +6,8 @@
 
 **结论**　两个回环宿主、真实 Wasm 插件和 GPUI 测试窗口已验证逐次确认。测试用记录器核对调用次数和正文，没有覆盖操作系统剪贴板。Windows 系统效果仍待人工验收。
 
+**后续变更**　[链接核对](./p4-link-verification.md)与剪贴板共用宿主确认入口。当前私有事件为 `_synra.action.completed`，由 Starter 将对应操作的 `completed` 转为业务结果。以下记录保留本次验证时的契约。
+
 ## 使用路径
 
 1. 两台电脑配对并启用 Starter。两端授权所需的设备查询、发送和事件订阅。接收端另外勾选 `platform:write-clipboard`。
