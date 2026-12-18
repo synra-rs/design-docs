@@ -30,7 +30,7 @@ Windows 已验证再次启动唤醒、[外部插件包交接与审核](./p7-laun
 
 [Touchpad 首轮验证](./p6-gesture-verification.md)已覆盖原生采样、真实 Wasm 手势回放、GPUI 逐次确认和 TCP 回环拖拽中断。[原生插件与类型化手势](./p6-native-plugin.md)已替换旧页面和动作入口。[Android 前台控制](./p6-foreground.md)和[多指与回执测量](./p6-android-timing.md)已覆盖模拟器到 Windows 记录器的多指、取消、旋转、进程中断与慢回执。[双宿主并发附件与断流](./p6-load.md)已验证慢回执和拖拽中的独立释放。真机、系统指针和实际网络拥塞仍待验证。
 
-[Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。[移动插件验证](./p5-plugins-verification.md)覆盖签名包导入、逐项授权、启停、撤权与通用控件树。[跨端联调](./p5-sync-release-verification.md)已在模拟器与 Windows 测试宿主间完成签名包双向同步、拒绝与成功回执，并记录 Release 冷启动和连续操作耗时。真机跨端通讯和 Apple 平台单独验收。
+[Android 原生预览](./p5-android-verification.md)已有独立 Gradle 工程、Rust 绑定、共享宿主、Compose 首页与设备操作。[移动插件验证](./p5-plugins-verification.md)覆盖签名包导入、逐项授权、启停、撤权与通用控件树。插件列表可[查看额度与审计、修改保留期](./p5-audit.md)。[跨端联调](./p5-sync-release-verification.md)已在模拟器与 Windows 测试宿主间完成签名包双向同步、拒绝与成功回执，并记录 Release 冷启动和连续操作耗时。真机跨端通讯和 Apple 平台单独验收。
 
 两个无窗口宿主可各自运行同一份 SDK 组件，发送定向事件并接收业务回执。宿主提供通讯和授权，测试插件从配对列表核对动作指定的目标，自行处理请求、关联响应。详见 [P3a 消息分层](./p3-plugin-protocol.md#p3a-定向事件与业务回执)。
 

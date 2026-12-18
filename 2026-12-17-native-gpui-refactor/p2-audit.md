@@ -38,4 +38,4 @@
 | [GPUI 插件管理](https://github.com/synra-rs/synra/blob/031f82e09051aef25de3fdd8f13f45dd3573404f/crates/desktop/src/smoke/plugins/audit.rs) | Tab、Enter、Esc、额度读取、翻页、刷新、取消和确认清空 |
 | [Windows 设置](https://github.com/synra-rs/synra/blob/031f82e09051aef25de3fdd8f13f45dd3573404f/crates/desktop/src/resident/checks/retention.rs) | 空闲草稿跟随、输入 0、编辑冲突、放弃、保存后跳转 |
 
-共享 Rust 宿主提供记录和查询。此次交付的管理界面位于 GPUI 桌面。Android 管理界面、长时间高频写入对触控延迟与磁盘的影响、突然断电恢复仍待验证。
+GPUI 桌面与 [Android 原生界面](./p5-audit.md)共用 Rust 宿主的查询、清空和保留期设置。长时间高频写入对触控延迟和磁盘的影响，以及突然断电后的恢复仍待验证。
