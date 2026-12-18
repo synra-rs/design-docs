@@ -4,12 +4,12 @@
 
 已安装的 `@acme/roundtrip` 组件在自己的 Wasm 实例里维护计数，GPUI 使用宿主提供的按钮、文字和状态组件显示页面。真实窗口通过键盘完成打开、点击、更新、关闭和重开。`--demo` 的本地计数器仍可独立使用。
 
-这是 P3b 的首个真实页面。Starter、Hotkey、Touchpad 的业务界面尚未切换。此次没有验证移动端、经过认证的跨机通讯或第三方插件上线条件。
+本文记录 P3b 的首个真实页面。后续开发使用[视图协议 1 和当前依赖](./p3b-protocol-verification.md)。当时 Starter、Hotkey、Touchpad 的业务界面尚未切换。此次没有验证移动端、经过认证的跨机通讯或第三方插件上线条件。
 
 ## 开发者如何接入
 
 1. 使用下表中的同一 Core 修订构建 CLI 和 SDK。已有二进制缺少 `views` 导出，需要重新构建。当前未发布，WIT 包名和版本保持 `synra:plugin@1.0.0`。安装前会检查实际导出及签名。
-2. 清单中保留 `runtime.headless`，增加 `runtime.view`。例如 `{"entry":"counter","bindings":["increment"]}`。本地绑定名使用清单动作的字面量规则，允许 0 至 64 个不同名字。无需把按钮操作注册为外部可调用的 action。禁止同时声明旧 Web UI 或页面。
+2. 清单中保留 `runtime.headless`，增加 `runtime.view`。例如 `{"protocol":1,"entry":"counter","bindings":["increment"]}`。本地绑定名使用清单动作的字面量规则，允许 0 至 64 个不同名字。无需把按钮操作注册为外部可调用的 action。禁止同时声明旧 Web UI 或页面。
 3. 实现 `synra_plugin_sdk::views::Guest`，用 `synra_plugin_sdk::export!(Guest, views)` 导出。组件内的状态需要跨调用保留时声明 `stateful: true`。后台插件仅用 `export!(Guest)`，SDK 提供返回 `unavailable` 的视图入口和空的关闭操作。
 4. 在 `open` 核对入口，按宿主提供的公开 ID 初始化状态。在 `read` 返回树。使用 `ViewNode::column/text/status/button` 构造节点。按钮绑定在当前入口声明过的名字。参考 [Rust 示例](https://github.com/synra-rs/synra/blob/572b835173e8a6c32025fb875558220df939b68c/fixtures/roundtrip/src/view.rs)。
 5. 在 `interact` 核对 ID、节点与事件，决定更新内容、返回 `refresh` 或 `unchanged`。关闭时释放本地状态。停用和撤权可能直接回收实例，不能依赖 `close` 一定执行。

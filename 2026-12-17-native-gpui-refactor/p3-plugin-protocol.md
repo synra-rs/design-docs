@@ -101,24 +101,29 @@ P3b 已实现[文件按钮与宿主确认](./p3b-file-verification.md)。插件�
 {
   "runtime": {
     "headless": { "artifact": "plugin.wasm", "stateful": true },
-    "view": { "entry": "counter", "bindings": ["increment", "attach", "checkPeer", "syncPeer"] }
+    "view": {
+      "protocol": 1,
+      "entry": "counter",
+      "bindings": ["increment", "attach", "checkPeer", "syncPeer"],
+      "components": { "desktop": ["selectFile"], "mobile": ["selectFile"] }
+    }
   }
 }
 ```
 
-- 缺少 `runtime.view` 表示后台插件。单一 world 要求显式导出 `views`。SDK 为后台插件提供 `unavailable` 结果及空的关闭操作。宿主仅对声明了界面的运行中插件开放入口。独立视图协议版本和组件协商仍待实现。
+- 缺少 `runtime.view` 表示后台插件。单一 world 要求显式导出 `views`。SDK 为后台插件提供 `unavailable` 结果及空的关闭操作。宿主仅对声明了界面的运行中插件开放入口。声明页面时必须指定整数 `protocol: 1`。该版本与 SDK、WIT 和插件包版本分别校验。
 - `capabilities` 中可用 `{ "cap": "device:list", "optional": true }` 声明插件能在缺少设备列表权限时运行。加载器只将该声明用于静态导入检查。实例实际权限始终来自授权记录。`env-can` 用于渲染分支，所有实际调用都要独立校验。省略 `optional` 时维持必需导入检查。见[模板与拒绝路径](./p4-template-verification.md)。
-- 平台不支持必要组件时给出缺失项。按插件声明区分接收端和控制端所需功能，避免电脑因无法采集多指输入而不能当接收端。必要能力缺失不得静默启用相应动作。
+- 宿主按当前角色检查 `components.desktop` 或 `components.mobile`。基础控件为列、文本、状态和按钮。网格、单行输入、文件选择与手势区须显式声明。任何一帧出现未声明的控件都会使本页失效。缺少所需控件时保留独立授权的后台操作，详见[协议与角色验证](./p3b-protocol-verification.md)。
 - 可选的图标和语言资源仅允许清单内的逻辑 ID。签名覆盖清单、组件和所有资源摘要。复用现有路径、解压和总量检查；拒绝越界路径、重复项、符号链接、超额解码和摘要不符。初版优先使用宿主图标集。
 - CLI、注册表、安装、更新和运行时执行同一份校验。旧 Web 格式报明确错误，引导开发者重新构建。默认安装包仍然不附带官方插件。
 
 ## 3.2 WIT 与可验证的树
 
-P3b 已按 [Core 重构方案](./core-refactor.md)将校验规则与测试集中到 `synra-plugin-ui::view`。桌面从 `synra-host` 取得已校验快照，移动端后续共用这一边界。临时 `synra-plugin-view` 已删除。见[校验器和桌面预览记录](./p3b-view-verification.md)。
+P3b 已按 [Core 重构方案](./core-refactor.md)将校验规则与测试集中到 `synra-plugin-ui::view`。桌面从 `synra-host` 取得已校验快照，Android 经移动绑定共用这一边界。临时 `synra-plugin-view` 已删除。见[校验器和桌面预览记录](./p3b-view-verification.md)。
 
 修改 `synra-rust-core/wit/source/{types,guest,host}.wit`，由现有 codegen 生成汇总与绑定。先核对生成器对新增接口、类型和导出计数的支持，再改 SDK、Host、CLI 与夹具。遵循 [WIT 类型规则](https://component-model.bytecodealliance.org/design/wit.html)，用扁平表表达树。
 
-以下为当前导出的接口。`open` 和 `read` 只描述当前视图，`interact` 才处理用户动作。已有生命周期负责远端事件与后台状态变化。表格中的平台信息、组件协商、资源等属于后续扩展。
+以下为当前导出的接口。`open` 和 `read` 只描述当前视图，`interact` 才处理用户动作。已有生命周期负责远端事件与后台状态变化。宿主通过清单按角色核对控件，插件通过 `env-host-kind` 读取角色。当前没有按运行时询问可选控件的接口。
 
 ```wit
 interface views {
@@ -132,9 +137,9 @@ interface views {
 
 | 数据 | 最小字段 | 约束 |
 | --- | --- | --- |
-| `view-context` | 视图 ID、入口、平台类别、可用组件、语言、主题 | ID 由 Host 分配，公有 ID 不作为授权凭据 |
-| `view-tree` | 根节点 ID、节点列表、资源引用 | 每个节点具有稳定 ID、受限属性和有序子节点 ID |
-| `view-control` | 已有列、按钮网格、文字、状态、普通按钮、文件按钮与单行输入框。行、图标、开关和设备选择待扩展 | 网格限 2 到 5 列，子节点只能是普通按钮。与列共用有序引用、图结构及绑定校验 |
+| `view-context` | 视图 ID、入口、语言、主题 | ID 由 Host 分配，公有 ID 不作为授权凭据 |
+| `view-tree` | 根节点 ID、节点列表 | 每个节点具有稳定 ID、受限属性和有序子节点 ID |
+| `view-control` | 已有列、按钮网格、文字、状态、普通按钮、文件按钮、手势区与单行输入框。设备选择由 SDK 组合，行、图标和开关待扩展 | 网格限 2 到 5 列，子节点只能是普通按钮。与列共用有序引用、图结构及绑定校验 |
 | `interaction` | 视图 ID、节点 ID、绑定、请求 ID、`input` | Host 根据已验证树解析绑定，拒绝隐藏、禁用或过期节点。按钮、附件和文本提交三者互斥 |
 | `view-input` | `press`、`attachment(token)` 或 `submitted(text)` | [单行输入](./p4-text-entry-verification.md)只在显式提交时传值。禁止通过输入框申请附件或启动插件同步 |
 | `view-effect` | 保持、刷新、定时刷新或请求审核同步 | `RefreshAt` 与 `RefreshSchedule` 均立即重读并替换提醒计划。宿主不重放交互。同步仍需原有的独立确认 |
@@ -164,7 +169,7 @@ interface views {
 1. 插件在视图入口声明本地事件绑定 `increment`。校验器核对按钮支持激活事件，记录节点 3 与该绑定的关系。它不因此获得调用任何宿主命令的权限。
 2. Host 发布树修订 7。GPUI 或 Compose 把触发动作交给 Host，仅提交句柄、修订 7、节点 3、激活类型和请求 ID。插件页面不能自行构造另一插件的句柄。
 3. Host 检查当前会话和树，解析绑定，调用 `interact`。组件更新计数，返回需要重读。Host 调用 `read` 并校验，发布修订 8。节点 2 变成“已点击 1 次”，节点 3 保留焦点。
-4. 重放同一个请求 ID 不再增加计数。再次提交修订 7 的交互应报告过期，引导刷新。若修订 8 未通过校验，保留禁用的旧视图。恢复时只重读，不重放动作。
+4. 重放同一个请求 ID 不再增加计数。再次提交修订 7 的交互应报告过期，引导刷新。若修订 8 的树未通过校验，旧控件和本页会话均失效。重新打开时从当前状态读取，不重放动作。
 
 对外部业务动作另行校验 Manifest 中的动作归属和实时能力。若 `interact` 需要复用插件内部现有动作，应调用组件内的同一业务函数，避免在宿主锁内重入 `actions.invoke`。
 
@@ -217,6 +222,7 @@ stateDiagram-v2
 先定正反例和清单，再做 WIT 与生成、Host 校验、SDK 默认实现、CLI/Schema、真实组件、桌面渲染。协调更新 Core、App、插件仓库和文档站中的 schema。所有独立插件锁定同一轮 SDK/CLI 提交。
 
 - [x] 本地模型验证有效树、空树、深链、环、重复 ID、悬空引用、未声明的按钮绑定和过期回复。节点、深度、子项数和文本预算均覆盖上限前、等于和超过三组。见[视图验证](./p3b-view-verification.md)。
+- [x] [按角色校验原生视图](./p3b-protocol-verification.md)，覆盖缺少控件、跨角色声明、迟到控件和后台动作隔离。
 - [ ] 真实 Wasm 组件验证资源炸弹、未知组件、越权事件和迟到结果。检查 WIT 提升阶段的分配和执行预算。
 - [x] 不创建视图，分别执行单次动作与入站事件。停用后消息不能再触发组件。更换测试插件 ID 后，通用分发路径仍工作。见[双端测试记录](./verification.md#双端插件事件与回执--2026-12-18)。
 - [x] 真实组件重读设备列表，核对混合平台的种类、无地址设备、屏蔽及解除配对。见[双端测试记录](./verification.md#双端插件事件与回执--2026-12-18)。
