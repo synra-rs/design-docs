@@ -31,6 +31,22 @@
 
 别的插件即使获得同样的能力并猜中 ID，也不能消费该选择、查看状态或取消任务。重新启用后旧修订的任务同样不可访问。任务在宿主进程内保留，重开视图需提供原 ID。跨进程重启及断点续传不在此次验证范围内。
 
+## 保存和回执顺序
+
+2026-12-19，修正了原生接收端在文件移入收件箱之前就回复成功的问题。发送端和接收端使用同一组协议消息，插件无需修改。
+
+1. 接收方同意后，宿主在收件箱内分配私有临时目录。收件箱已有同名普通文件或符号链接时停止，不沿链接写入。没有批准就不创建临时文件。
+2. [Core 接收流程](https://github.com/synra-rs/synra-core/blob/ce008a2aa733902973651676240e208eea9322a7/crates/synra-core/src/listener/attachment.rs)验证分块和整体摘要。最后同步一次文件数据，捕获延迟写入错误。关闭文件句柄后才交给宿主处理。分块进度达到 100% 时仍可能失败。
+3. [宿主保存](https://github.com/synra-rs/synra/blob/1b83e81a7fe215ecf738013de5f4634f48c9bdda/crates/host/src/live/transfers/receive.rs)将普通附件所在目录改名为 `received-<请求编号>`。插件包单独保留，仍需用户审核。保存成功后，Core 才发送最终摘要回执。发送方仅在收到并核对回执后报告送达。
+4. 保存失败时清理本次临时目录。对端只能收到通用 I/O 中止或连接失败。本机记录区分空间不足、写入被拒和其他保存失败，不包含原始错误字符串。保存成功后若回执丢失，本机保留文件，发送方先联系对方核实再重试。
+5. 此处验证到操作系统接受文件同步和目录改名。突然断电后的目录持久性、真实限额卷和受限账户仍需独立验证。
+
+| 定向复测 | 已见结果 |
+| --- | --- |
+| [Core 内存连接](https://github.com/synra-rs/synra-core/blob/ce008a2aa733902973651676240e208eea9322a7/crates/synra-core/src/listener/attachment/publication.rs) | 保存回调内尚无成功回执。注入空间不足和写入被拒只收到 I/O 中止。Windows 只读文件实测写入被拒，内容保留。对方在保存后断开，文件仍在。 |
+| [双宿主](https://github.com/synra-rs/synra/blob/1b83e81a7fe215ecf738013de5f4634f48c9bdda/crates/host/src/live/tests/transfers/storage.rs) | 预占最终目录，真实改名失败。旧内容保留，未产生收件提醒、可打开文件或成功回执。新请求重试后逐字节一致。 |
+| [移动绑定](https://github.com/synra-rs/synra/blob/1b83e81a7fe215ecf738013de5f4634f48c9bdda/crates/mobile-ffi/src/tests/attachments.rs) | 收件箱被同名文件占用，移动端报告保存失败。复测普通附件重启后另存、拒收、撤权与插件同步。 |
+
 ## 资源与性能
 
 - 每份资料最多保留 16 个待提交的选择。同时发送上限为 4，单个插件另受当前引擎配额 `max_open_transfers` 约束。准入和消费在同一次加锁中完成。最多保留 68 条活动及历史任务，优先淘汰最早的终态。

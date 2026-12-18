@@ -56,13 +56,13 @@
 
 ## 2026-12-19 本地预览
 
-本地工作区 `target/preview-f2f344a` 中，Windows 使用 [App f2f344a](https://github.com/synra-rs/synra/commit/f2f344adbb1acd54206552580583b9c2d1887012)，新增[设备链接](./p2-devices.md#windows-设备链接)。Android 沿用 [App ceb07d1](https://github.com/synra-rs/synra/commit/ceb07d1b3e29897431fba3e4d9c2ccb9e92e0935)。两端共用 [Core 9dbaa07](https://github.com/synra-rs/synra-core/commit/9dbaa07e53434adb4b739a6371748c7e43248054)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+本地工作区 `target/preview-1b83e81` 中，Windows 与 Android 均使用 [App 1b83e81](https://github.com/synra-rs/synra/commit/1b83e81a7fe215ecf738013de5f4634f48c9bdda) 和 [Core ce008a2](https://github.com/synra-rs/synra-core/commit/ce008a2aa733902973651676240e208eea9322a7)，已改为[保存成功再确认送达](./p3a-file-verification.md#保存和回执顺序)。Windows 还可测试[设备链接](./p2-devices.md#windows-设备链接)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
-| Windows x64 主程序 | `23D42B145217` | Release x64 图形程序，已核对导入库和依赖清单。上版的隔离启动与运行模块检查未重复 |
-| Windows x64 安装器 | `F9F30344D346` | 已重新打包。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。此前版本的[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测)未重复 |
-| Android Debug APK | `E3330AB00BF8` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
+| Windows x64 主程序 | `3CE6347B83F8` | Release x64 图形程序，已核对导入库和依赖清单。此前版本的隔离启动与运行模块检查未重复 |
+| Windows x64 安装器 | `F52298ED9D90` | 已重新打包。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。此前版本的[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测)未重复 |
+| Android Debug APK | `382C795368D1` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
 | [Starter 0.2.9](https://github.com/synra-rs/synra-plugin-starter/commit/9a0f36ad5d4c79d0b5a95d181ce7d0d770aa7411) | `CF96571C84A1` | 18 个导入通过校验 |
 | [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/commit/15526fb1b8ae2fa70232b3d01a31405753081a4d) | `BCD261DA6C7F` | 11 个导入通过校验 |
 | [Touchpad 0.2.1](https://github.com/synra-rs/synra-plugin-touchpad/commit/5da5ed03e3e3fcde334a8b36c154fe78c0bdb90d) | `2B6978C7E17E` | 8 个导入通过校验 |
