@@ -24,6 +24,12 @@ Android 15 x86_64 空白模拟器和 Windows 测试宿主已完成双向传输�
 
 本次一次性签名样本摘要为 `1c1a46cc2f0697a050c6ab18e286ee06b30e35d22b1d69c385ae3967a41cb3ee`。重新签名会改变摘要，复测时只比较同一轮的源文件与导出文件。
 
+## 本地复查发送目标
+
+[App 934ed50](https://github.com/synra-rs/synra/commit/934ed50578bddbceb1c7a2fb1e5b46af14ce1615) 在附件和[插件包](./p5-sync-release-verification.md)确认中共用同一判断。设备读取失败时提示去设备页重试，读取成功但目标不可用时提示检查连接。两种情况下都禁用发送、保留取消。同名设备不能替代原目标。
+
+在应用仓库的 `android` 下执行 `./gradlew.bat :app:testDebugUnitTest --tests com.synra.app.DestinationTest`。2 项 JVM 测试通过，覆盖正常目标、同名不同 ID、离线、解除配对、屏蔽、空列表和读取失败。Debug 应用和仪器测试 Kotlin 编译通过。本次未在模拟器或真机重跑弹窗交互。
+
 ## 未验范围
 
 - 真机局域网发现、弱网、锁屏、云盘慢读、低存储、接近上限的大文件和后台持续传输。导出中断后目标提供方可能留下不完整副本。

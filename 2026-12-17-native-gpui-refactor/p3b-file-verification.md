@@ -32,6 +32,10 @@
 | `roundtrip/plugin.wasm`，8 个实际导入 | 107,574 | `6fc3a5a20d43e23fd07b63689d2d39053c07cccfa9dd8894de4933756b3813c3` |
 | `synra-desktop.exe`，Windows Release | 38,623,744 | `f9aba83b27598c4a9f7bdbc15c355c5fdfcc6f7bd25db229e06c398c036cf798` |
 
+## 同一目标重新选择
+
+[App 934ed50](https://github.com/synra-rs/synra/commit/934ed50578bddbceb1c7a2fb1e5b46af14ce1615) 的双宿主实窗回归在取消后再次选择同一文件和设备，主动调用上次的发送和取消处理函数。两次旧操作都保留新确认，直到用户确认本次选择才在对端收到文件，并逐字节核对。每次确认有独立编号，超时任务随确认释放，迟到的超时回调同样要核对编号。设备读取失败、对端离线、解除配对或被屏蔽时不提供发送操作。
+
 ## 复测步骤
 
 在原生 App 仓库新开的 PowerShell 会话中执行。Core 使用上表版本。自动化只对仓库测试组件授权，系统选框返回值由测试目录中的临时文件代替。
