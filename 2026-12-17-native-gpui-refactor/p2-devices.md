@@ -9,6 +9,22 @@
 3. 从「附近」选择设备，点击「发起配对」。双方核对六位数字，接收方确认、拒绝或拒绝并屏蔽，发起方在等待期间可撤回。配对码供人工核对。当前连接仍使用明文，配对记录不提供密码学身份验证。
 4. 已配对设备可解除配对，本机会中断相关传输并移除本地关系。另一台设备仍保留自己的记录，重新配对前也需移除。解除屏蔽后对方可重新发起请求，仍需双方核对。配对和插件权限分别管理。
 
+## Windows 设备链接
+
+1. 在来源电脑按 Ctrl+4，选择「复制本机设备链接」。格式为 `synra://device?id=<设备 UUID>`。只把链接交给预期的接收人。命令行和剪贴板可能保留这个标识。
+2. 在另一台 Windows 电脑打开链接。主窗先显示 ID，可点「忽略」。首次快照未到或已有待处理的审核时先等待。指向本机时不提供配对或扫描。
+3. 未列出设备时点「扫描查找」，请求一次普通局域网扫描。读库失败可单独重试。发现后点「查看设备」，清除筛选并按 ID 定位。链接不包含地址，也不能证明身份，配对仍需双方核对。
+4. Windows 协议关联使用默认资料。若要用独立资料，在原生 App 仓库从 PowerShell 执行下列命令。输入来源电脑复制的链接。再次运行相同命令会交给已有窗口。预览包请用随附说明中的路径。
+
+```powershell
+$link = Read-Host '输入设备链接'
+& .\target\release\synra-desktop.exe --profile "$env:LOCALAPPDATA\SynraLinkTest" "$link"
+```
+
+[链接校验](https://github.com/synra-rs/synra/blob/f2f344adbb1acd54206552580583b9c2d1887012/crates/desktop/src/opening/device.rs)只接受规范小写 UUID。拒绝全零 ID、额外参数、片段和编码变体。设备链接、[分享文本](./p7-share.md)和[插件包](./p7-launch.md)共用 4 个待处理位置。同一设备在队列中只保留一次。120 秒过期后旧按钮失效。
+
+[GPUI 双宿主测试](https://github.com/synra-rs/synra/blob/f2f344adbb1acd54206552580583b9c2d1887012/crates/desktop/src/screen/opening/device/tests.rs)覆盖首次快照、读库失败、主动扫描、按 ID 定位、旧点击和晚到的配对提示。[多进程复测](https://github.com/synra-rs/synra/blob/f2f344adbb1acd54206552580583b9c2d1887012/crates/desktop/src/resident/checks/packages.rs)在已有插件安装审核时传入设备链接。实窗保留审核，未自动切页、扫描或配对。运行 `cargo test --locked -p synra-desktop --features smoke -- opening:: --test-threads=1`，再按 [P7](./p7-launch.md) 运行生命周期脚本。系统注册和实际剪贴板另验。
+
 ## 一次配对的边界
 
 依据 [ADR-025](../20-adr.md) 和 [线协议 §7.2.1](../04-wire-protocol.md)。Hello 交换双方声明的设备 ID 和能力。拨号时 ID 与所选目标不一致，或把连接交给另一份本机身份时，Core 拒绝建立会话。ID 相同也无法证明对方身份。只在可信网络中核对两台屏幕并测试非敏感内容。
@@ -67,4 +83,4 @@ cargo test --locked -p synra-desktop --features smoke -- model::tests live::comm
 | [弹窗](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/screen/device_dialog.rs)与[决策处理](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/workspace/device.rs) | [GPUI 键盘测试](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/smoke/device.rs)验证默认取消、焦点循环、旧点击、解除屏蔽、解除配对、撤回及重新配对。通过重放捕获的配对请求，在窗口内验证旧弹窗让出焦点 |
 | [搜索到设备](https://github.com/synra-rs/synra/blob/c2ddcbba8ce94b737e1bef7cdca883f40c98688e/crates/desktop/src/smoke/pairing.rs) | 两个本机宿主通过 UDP 发现并核对配对码。宿主会保留曾见记录，因此在窗口模型内注入同名替换与空列表，验证退出详情时的焦点和选择 |
 
-在应用仓库按 README 准备测试包，以 `smoke` 特性运行 `--smoke-pair`。本轮实测 Windows 中文浅色和英文深色界面，检查了 `blocked.png`、`unblock.png`、`forget.png` 等临时截图。跨机器网络、系统拒绝 UDP 广播、系统读屏以及首次加载期间带设备 ID 的外部跳转仍待验收。
+在应用仓库按 README 准备测试包，以 `smoke` 特性运行 `--smoke-pair`。本轮实测 Windows 中文浅色和英文深色界面，检查了 `blocked.png`、`unblock.png`、`forget.png` 等临时截图。跨机器网络、系统拒绝 UDP 广播、系统读屏以及浏览器通过注册协议调起设备链接仍待验收。

@@ -56,12 +56,12 @@
 
 ## 2026-12-19 本地预览
 
-本地工作区 `target/preview-ceb07d1` 中，Windows 和 Android 均使用 [App ceb07d1](https://github.com/synra-rs/synra/commit/ceb07d1b3e29897431fba3e4d9c2ccb9e92e0935) 和 [Core 9dbaa07](https://github.com/synra-rs/synra-core/commit/9dbaa07e53434adb4b739a6371748c7e43248054)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
+本地工作区 `target/preview-f2f344a` 中，Windows 使用 [App f2f344a](https://github.com/synra-rs/synra/commit/f2f344adbb1acd54206552580583b9c2d1887012)，新增[设备链接](./p2-devices.md#windows-设备链接)。Android 沿用 [App ceb07d1](https://github.com/synra-rs/synra/commit/ceb07d1b3e29897431fba3e4d9c2ccb9e92e0935)。两端共用 [Core 9dbaa07](https://github.com/synra-rs/synra-core/commit/9dbaa07e53434adb4b739a6371748c7e43248054)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
 | --- | --- | --- |
-| Windows x64 主程序 | `E90C866E44B2` | Release x64 图形程序，已核对导入库和依赖清单。上版的隔离启动与运行模块检查未重复 |
-| Windows x64 安装器 | `BF79F5DE7B1A` | 已重新打包。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。此前版本的[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测)未重复 |
+| Windows x64 主程序 | `23D42B145217` | Release x64 图形程序，已核对导入库和依赖清单。上版的隔离启动与运行模块检查未重复 |
+| Windows x64 安装器 | `F9F30344D346` | 已重新打包。450 项普通依赖、22 项仅构建依赖、37 个直接导入 DLL。此前版本的[隔离安装与运行库缺失检查](./p7-cutover.md#windows-x64-预览包实测)未重复 |
 | Android Debug APK | `E3330AB00BF8` | `com.synra.app.nativepreview`，复查 arm64-v8a 和 x86_64 两个架构 |
 | [Starter 0.2.9](https://github.com/synra-rs/synra-plugin-starter/commit/9a0f36ad5d4c79d0b5a95d181ce7d0d770aa7411) | `CF96571C84A1` | 18 个导入通过校验 |
 | [Hotkey 0.1.1](https://github.com/synra-rs/synra-plugin-hotkey/commit/15526fb1b8ae2fa70232b3d01a31405753081a4d) | `BCD261DA6C7F` | 11 个导入通过校验 |
@@ -73,7 +73,7 @@ Windows 双击 `Start-Synra.cmd` 使用独立资料。Android 同包名调试版
 
 | 环境 | 操作与观察 |
 | --- | --- |
-| Windows 桌面 | 中文组合输入、跨屏缩放、托盘隐藏与唤醒。检查确认提示是否可见，失焦后敏感内容是否收起。 |
+| Windows 桌面 | 检查设备链接从复制到调起的完整过程、中文组合输入、跨屏缩放、托盘隐藏与唤醒。检查确认提示是否可见，失焦后敏感内容是否收起。 |
 | 两台隔离设备 | 无插件发现、配对、重启、屏蔽、解除配对。分别测试同意、拒收、传输途中切换地址和接收完成时断网。回执不明先查对方接收记录。重启后查找已保存的普通附件。 |
 | 插件与系统动作 | 逐项授权，核对选区、剪贴板、链接、应用和按键。拒绝或超时无副作用，网络中断不自动重发。停用、卸载后无残余入口。 |
 | Android 真机与 Windows | 两台目标间切换，重开 Hotkey 重新选，Touchpad 只恢复候选。拖动中切后台、锁屏、断线与撤权，确认按键和指针释放。 |
