@@ -44,6 +44,32 @@
 - [GPUI 测试](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/desktop/src/live/surface_tests/lifecycle.rs)在首次轮询前排入变更，验证旧窗和订阅释放、过期确认失效及重新打开。确定性调度器不接收外部 Wasm 线程唤醒。
 - [双宿主运行](./g4-plugin-windows.md#在原生应用仓库复现)使用 Windows 隐藏原生窗口。[窗口用例](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/desktop/src/smoke/plugins/surface.rs)在完成绘制后从主窗重载，验证独立插件窗通过订阅关闭。随后用键盘验证取消和确认，检查 `reload-confirm.png` 和 `reloaded.png`。可见桌面的系统焦点仍需实测。
 
+## 卸载与重启恢复
+
+先停用，再在插件详情中选择「卸载」。直接按 Enter 不会确认。按 Esc 或点击「取消」，原安装、授权与收藏不变。明确确认会删除该插件的安装记录、权限和本地数据。发布者信任记录保留，审计历史按宿主的保留策略清理。
+
+[Core 的卸载操作](https://github.com/synra-rs/synra-core/blob/bfd9e7de77489d004eca15243af0f31127be2e11/crates/synra-core/src/install/recovery/removal.rs)在资料独占期间检查停用状态和目录归属，将安装目录移到同一资料下的 `.install-staging/removing-<规范化插件名>`，再删除数据库记录。[启动恢复](https://github.com/synra-rs/synra-core/blob/bfd9e7de77489d004eca15243af0f31127be2e11/crates/synra-core/src/install/recovery.rs)在加载插件前处理未完成的目录。
+
+| 中断位置或异常 | 处理方式 |
+| --- | --- |
+| 目录已移走，但数据库仍有安装记录 | 检查包归属后移回空缺的原位置。原授权、停用状态和插件数据保留。 |
+| 数据库已提交删除，暂存副本尚在 | 验证暂存目录与清单身份后清理，不恢复已卸载的插件。未处理完时阻止同 ID 重装。 |
+| 原位置已有其他内容、目录是链接或暂存包身份无法核对 | 保留现场，不覆盖目录，不自动删除无法确认归属的文件。冲突可能需要人工排查。 |
+| 卸载提交后文件或收藏清理失败 | [宿主](https://github.com/synra-rs/synra/blob/249830fd743617fcc22da39f30004972a32e2849/crates/host/src/live/plugins/packages.rs)区分卸载失败与已卸载后清理失败。下次启动会尝试处理可识别的暂存副本。新装同 ID 插件会先移除旧收藏。 |
+
+### 2026-12-18 卸载验证
+
+- [Core 定向测试](https://github.com/synra-rs/synra-core/blob/bfd9e7de77489d004eca15243af0f31127be2e11/crates/synra-core/src/install/tests/removal.rs)覆盖提交两侧、路径冲突、包归属不符、拒绝卸载启用项及重试。[真实子进程测试](https://github.com/synra-rs/synra-core/blob/bfd9e7de77489d004eca15243af0f31127be2e11/crates/synra-core/src/install/automatic/tests/interruption.rs)在两处强制结束使用磁盘 SQLite 的测试进程。连续恢复两次，核对安装版本、组件摘要、授权、本地数据及发布者信任。
+- [宿主重启测试](https://github.com/synra-rs/synra/blob/249830fd743617fcc22da39f30004972a32e2849/crates/host/src/live/tests/plugins/recovery.rs)构造卸载未提交的现场。重启后仍为已授权且停用。模拟目录占用时分别核对中英文提示，清除测试占用后可重试。
+- [Windows 双宿主用例](https://github.com/synra-rs/synra/blob/249830fd743617fcc22da39f30004972a32e2849/crates/desktop/src/smoke/plugins/home.rs)从已停用的收藏进入插件详情，走键盘取消、冲突、重试和确认路径。卸载后旧收藏点击失效。仅使用临时资料与隐藏窗口，未对用户插件执行卸载。
+
+```powershell
+# Core 仓库
+cargo test --frozen -p synra-core --lib -- install::tests::removal install::tests::recovery interrupted_uninstall --test-threads=1
+# 原生应用仓库
+cargo test --frozen -p synra-host --lib interrupted_uninstall
+```
+
 ## 插件页面重复打开
 
 [原生应用 62e83a8](https://github.com/synra-rs/synra/commit/62e83a817e3718486b9ce2840bcfb4151998506b) 的首页收藏和插件详情共用同一个打开入口。切换焦点、释放编辑状态之前，先核对当前页面、所选插件修订、运行状态和页面声明。打开请求在途时不重复排队。已有会话时，迟到的点击不重建页面。首帧到达时再核对选择和会话，离开页面会撤回加载请求。无界面插件继续在后台处理获准的事件。
