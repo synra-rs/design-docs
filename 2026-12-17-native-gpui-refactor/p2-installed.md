@@ -23,6 +23,8 @@
 
 [Host 清单投影](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/host/src/live/plugins/catalog.rs)提供描述与当前权限状态。[桌面订阅](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/live.rs)比较共享的插件目录快照，同一目录下的设备和传输更新不会重建搜索索引。[索引模型](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/model/installed.rs)保存规范化的检索文本和匹配行索引，查询改变时扫描本地集合。[列表视图](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/screen/plugins/installed.rs)通过 GPUI 的 `uniform_list` 按可见范围构建行，使用统一的列表焦点和滚动句柄。[交互层](https://github.com/synra-rs/synra/blob/945297564fb61156409319cd10f260f9ea4791c5/crates/desktop/src/workspace/installed.rs)处理输入、组合状态、快捷键、滚动和点击时的身份复核。
 
+在详情中选择[插件更新](./p2-updates.md#从已安装详情检查更新)可单独查看该插件的上次检查结果。按 Esc 返回原列表和筛选。重载只读取已安装文件，更新会核对来源提供的版本。
+
 ## 重载已启用插件
 
 在「插件 → 已安装」选择已授权且已启用的插件，点击「重载」。[确认区](https://github.com/synra-rs/synra/blob/72a25099751eedfedbc14e18e58c2fb43bafa724/crates/desktop/src/screen/plugins/decisions.rs)提示未保存的内容会丢失。直接按 Enter 不会执行，Esc 或「取消」保留当前会话。安全模式下禁用重载。已停用的插件仍需走启用流程。

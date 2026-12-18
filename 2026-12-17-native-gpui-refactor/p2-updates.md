@@ -10,10 +10,26 @@
 2. Ctrl+S 保存。清空后保存会移除 `plugins.registry`，不会自动连到公共注册表。整组输入与规范化后的文本均限制在 4096 个 UTF-8 字节以内。任一项无效就保留原配置，提示从 1 开始的错误位置。
 3. 有未保存修改时，返回设置、按 Esc 或切换页面会提供保存、放弃和继续编辑。确认期间按 Esc 保留草稿并恢复输入焦点。保存失败保留目标页面。收到新快照时，未改动的输入跟随宿主，已修改的输入保留原文并禁止覆盖外部变更。
 4. 选择「检查更新」。上次成功结果与当前安装版本和来源绑定，重启后仍可查看。来源声明有新版本时显示目标版本。若附带清单，还会列出新增的能力名称。没有权限提示可能是因为未附带清单。检查失败不会把旧记录改成「已经是最新版」。
-
 5. 已停用且签名有效的插件显示「下载并审核」。运行中的插件先到 Ctrl+3 停用。未签名的旧版本继续使用[本地包](./p2-desktop.md#d4-本地插件管理)升级。密钥吊销后不能继续升级。
 6. 桌面切到插件页，下载和验证成功后显示目标版本、当前版本、实际来源、发布者、签名指纹与包内能力。取消会丢弃候选包并保留原授权。确认后原版本被替换，新版本保持停用，必须重新审核权限并启用。
 7. 审核期间重新检查、切换来源或吊销密钥时，失效的审核只保留取消入口。即使新检查仍返回同一版本，旧决定也不会自动转移。取消后用最新结果重新下载。
+
+## 从已安装详情检查更新
+
+Ctrl+3 → 已安装 → 选择插件 → 插件更新。此入口只显示选中插件的版本和上次检查结果，不发起手动请求。明确选择「检查更新」才查询该插件。按 Esc 或「返回插件」回到原列表。检查期间插件被重载、替换、撤权或移除，旧入口失效，返回后重新选择。
+
+- 全部插件共用来源。编辑页说明当前后台策略。更改全局策略仍在 Ctrl+4 的更新设置中进行。后台检查独立调度，不随详情页关闭。
+- [检查页面](https://github.com/synra-rs/synra/blob/76484d0901ad74ba9f204af20e7bb672401412a6/crates/desktop/src/workspace/updates/manual.rs)持有本次请求。点击「取消检查」或离开更新页会尝试撤回结果。已发出的请求无法收回，正在阻塞的网络读取仍受原超时约束。取消后可能短暂显示「正在取消」，此时再次检查需要等待原任务释放。
+- [宿主](https://github.com/synra-rs/synra/blob/76484d0901ad74ba9f204af20e7bb672401412a6/crates/host/src/live/plugins/check.rs)在写入前核对修订号，用[同一个请求标记](https://github.com/synra-rs/synra/blob/76484d0901ad74ba9f204af20e7bb672401412a6/crates/host/src/live/plugins/download/ticket.rs)决定是取消还是接收结果。取消先成功时不写入新结果，原检查记录仍可用。宿主已接收结果时，离页不能撤销已受理的写入。换源和版本变化仍受存储层独立校验。
+- [结果列表](https://github.com/synra-rs/synra/blob/76484d0901ad74ba9f204af20e7bb672401412a6/crates/desktop/src/screen/settings/updates/results.rs)按插件 ID 查询选中项。全局设置复用同一视图，顺序匹配已排序的检查结果，避免每次渲染重新构造全量映射。
+
+2026-12-18 在 Windows 执行[双宿主验证](./g4-plugin-windows.md#在原生应用仓库复现)。[回环来源](https://github.com/synra-rs/synra/blob/76484d0901ad74ba9f204af20e7bb672401412a6/crates/desktop/src/smoke/plugins/updates.rs)在取消和离页后才发送响应。验证进入页面不主动请求、只查询所选 ID、取消、错误索引、成功重试、返回原详情。测试插件未签名，显示本地升级提示。该路径没有下载安装。截图包括 `installed-updates.png`、`check-cancelled.png`、`check-failed.png` 和 `check-result.png`。
+
+以下 6 项宿主定向测试通过，覆盖取消后旧记录保留、手动与后台检查竞争、来源切换以及请求期间关闭资料等场景。
+
+```powershell
+cargo test --frozen -p synra-host --features registry --lib -- manual_check a_slow_registry a_pending_http_request cancelling_an_upgrade --test-threads=1
+```
 
 ## 桌面后台策略
 
