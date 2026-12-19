@@ -2,6 +2,8 @@
 
 2026-12-19 · 工作清单。阶段签收仍以[验收矩阵](./verification.md)为准。按可独立使用的功能提交，每次只跑改动包的检查和相关场景。最终统一交付安装材料、版本对应表和手工验收步骤。
 
+当前验收请使用[一次授权预览](#2026-12-19-本地预览)。前面各阶段记录中的逐项授权、按键确认和指针连接确认仅适用于旧版。
+
 ## 开发顺序
 
 | 顺序 | 范围 | 交付条件 |
@@ -56,6 +58,21 @@
 
 ## 2026-12-19 本地预览
 
+当前使用 `target/preview-quick-access`。Windows 和 Android 对应 [App 2cd10df](https://github.com/synra-rs/synra/commit/2cd10dfb6b92af40374ac1635ca0c12b217038b2)，[构建脚本](https://github.com/synra-rs/synra/blob/2cd10dfb6b92af40374ac1635ca0c12b217038b2/scripts/native-revisions.ps1)固定了三个插件的提交，Core 和 SDK 沿用上一版。完整摘要见目录内的 `SHA256SUMS.txt`。
+
+| 产物 | SHA-256 前 12 位 | 验收重点 |
+| --- | --- | --- |
+| Windows x64 主程序 | `464762C8DB03` | 从托盘退出旧版，用 `Start-Synra.cmd` 沿用预览资料 |
+| Windows x64 安装器 | `DCB8C9612BEB` | 在干净环境单独验收 |
+| Android Debug APK | `004916CC16D4` | 与新版 Windows 宿主配对 |
+| [Starter 0.2.11](https://github.com/synra-rs/synra-plugin-starter/commit/c403c8cd10cc869249fc12474fa13817a46484e4) | `4B3774BCE4C8` | 直接写入剪贴板和打开 HTTPS 链接。回传选区和启动程序仍需确认 |
+| [Hotkey 0.1.2](https://github.com/synra-rs/synra-plugin-hotkey/commit/f2af8bf078cd75625e2498ac667b0eb9abcd85f2) | `20B225EDE022` | 记事本保持前台，手机依次发送全选、复制、粘贴和撤销，核对实际效果和回执 |
+| [Touchpad 0.2.2](https://github.com/synra-rs/synra-plugin-touchpad/commit/de7b74f42763396d7b082b2dfcc43b04f5398788) | `DD1C60C3533B` | 手机点击「开始控制」后电脑无需确认。拖拽中切后台应释放鼠标 |
+
+使用可信局域网和无敏感信息的样例。旧插件先停用，再导入新版并点「升级并启用」。同步仅适用于对端未安装的插件，不覆盖已有安装，也不复制设置。两端的真实系统动作仍待人工验收。
+
+### 上一版预览记录
+
 本地工作区 `target/preview-c9c1713` 中，Windows 和 Android 使用 [App c9c1713](https://github.com/synra-rs/synra/commit/c9c1713fe7d52286201d1f4851914db6d180ae15)，均已接入[发送前核对](./p3b-file-verification.md#发送前核对)与[解除操作的二次复核](./p5-devices.md#解除操作的二次复核)。Windows 包含[插件长页面与焦点滚动](./g4-focus-lifetime.md#长页面键盘导航)及[设置与安装审核的键盘导航](./g4-focus-lifetime.md#主窗口设置与插件审核)。Android 包含[设备链接](./p5-devices.md#android-设备链接)和[建连期间失去前台的处理](./p6-foreground.md#建连期间失去前台)。两端共用 [Core bc20092](https://github.com/synra-rs/synra-core/commit/bc20092d8627b81c0e032743899ddcc605e9c9db)。已验证[回执丢失与传输途中地址变化](./p3a-file-verification.md#发送端如何处理回执丢失)。Windows 还可测试[设备链接](./p2-devices.md#windows-设备链接)。本轮修复了[已吊销插件的启用与卸载](./p2-publishers.md#拒绝启用后仍可卸载)，并通过[移动插件集成检查](./p5-sync-release-verification.md#移动插件集成检查)。三个插件沿用 [SDK 联调版本](https://github.com/synra-rs/synra/commit/cc0f709a95a5c310242eb72df8ce6c06a6b967db)。目录附 `验收说明.md` 和 `SHA256SUMS.txt`。构建产物不进 Git。
 
 | 产物 | SHA-256 前 12 位 | 本机检查 |
@@ -75,6 +92,6 @@ Windows 双击 `Start-Synra.cmd` 使用独立资料，与 fb9f40c 预览共用 W
 | --- | --- |
 | Windows 桌面 | 核对桌面窗口与托盘图标。检查设备链接从复制到调起的完整过程、中文组合输入、跨屏缩放、托盘隐藏与唤醒。检查确认提示是否可见，失焦后敏感内容是否收起。设置和插件窗口内用 Tab 和 Shift+Tab 遍历长页面。安装审核时用 Page Down、Home 和 End 读完权限与警告，核对未自动确认。 |
 | 两台隔离设备 | 无插件发现、配对、重启、屏蔽、解除配对，核对取消时原关系保留、解除时仅清除本机记录。发送附件和同步插件前先核对设备信息、发送内容与未加密提醒。分别测试取消、同意、拒收、传输途中切换地址和接收完成时断网。回执不明先查对方接收记录。重启后查找已保存的普通附件。 |
-| 插件与系统动作 | 逐项授权，核对选区、剪贴板、链接、应用和按键。拒绝或超时无副作用，网络中断不自动重发。停用、卸载后无残余入口。 |
+| 插件与系统动作 | 点一次「安装并启用」，核对本机支持的声明权限默认全开。对端点一次「接收并启用」，校验通过后直接使用，无需另行授权或启动。拒收或校验失败时不运行，普通附件仅保存。按上表核对系统动作，网络中断不自动重发。停用、卸载后无残余入口。 |
 | Android 真机与 Windows | 双向分享设备链接，核对仅按 ID 定位且不自动配对。两台目标间切换，重开 Hotkey 重新选，Touchpad 只恢复候选。手机确认后立即切后台，核对恢复时没有自动连接。再测拖动中失焦、锁屏、断线与撤权，确认按键和指针释放。 |
 | 干净系统 | 安装、更新、协议关联、卸载和用户资料保留。按[切换条件](./p7-cutover.md)另列平台缺口，不把 Windows 结果外推到其他平台。 |
