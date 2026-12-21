@@ -1,121 +1,38 @@
 # 当前实现状态
 
-功能基线核对日期：2026-11-04。下节记录此后的契约改造与验收范围。
+2026-12-21 按源码核对。版本组合以应用仓库的 [native-revisions.ps1](https://github.com/synra-rs/synra/blob/main/scripts/native-revisions.ps1) 和四个插件的 Cargo.lock 为准。[11 月联合验收](history/2026-11-27-implementation.md)记录旧版实现。
 
-## 2026-11-27 契约改造
+## 运行时
 
-当前联合验收基线为 Core `4a25b84`、App `1b7cb2f` 和 JS `c3a98c9`。
-
-| 路径 | 已建立的行为与证据 |
-| --- | --- |
-| 插件页面事件 | App 按会话、订阅和当前授权投递设备、传输和已声明自定义事件。序列缺口会恢复状态快照，并为受影响的订阅报告自定义事件缺口 |
-| 插件上传与外发 | 宿主分块确认上传，接管临时文件和预算，由 worker 提交终态。实际 TCP 回环两端核对文件字节、定向进度和重新打开插件页面后的终态 |
-| 宿主契约 | App 与 testkit 对照 Core 校验的错误、授权和事件用例。注册表配置由 Core 统一判定。版本走同一套 SemVer 语义。Wasmtime 根据失败类型返回调用实际生效的预算。Windows 真 WebView 已验证 Starter 诊断、Wasm 拒绝和撤权后页面更新 |
-| 平台 | Windows 实测结构化按键顺序以及三档 WebView 布局和窄窗关闭。Android 系统返回已有自动化和权限配置验收，Android、鸿蒙卓易通与实体设备间收发的结果待登记 |
-
-逐项覆盖范围见[实施记录](./2026-11-22-contract-and-policy-refactor/IMPLEMENTATION.md)和[设备验收清单](./2026-11-22-contract-and-policy-refactor/11-validation-and-rollout.md#8-移动端和设备间实测记录)。
-
-## 2026-11-04 实现基线
-
-| 项目 | 行为基线 |
-| --- | --- |
-| 核心 | `ffec0a2`，包含发现与地址修复、显式配对、输入会话 |
-| 应用 | `0bb3c6e`，包含管理界面、权限与弹层修复、移动端插件承载，以及 IPC 合约路径修复 |
-| JS | `e558c30`，共享类型、可省略字段、输入能力描述与拆分模块 DTO 守卫 |
-| Starter | `9422c34`，诊断、明确目标选择与 desktop 类型支持 |
-| Touchpad | `a65ea16`（含 `f95d63e`），页面、手势、输入通道与工具配置 |
-
-这些是功能源码基线；后续文档提交不改变对应行为。实际依赖解析继续以各仓库锁文件为准。
-
-## 软件本体与插件分工
-
-| 部分 | 当前职责 |
-| --- | --- |
-| 应用 | 设备和插件管理、设置、诊断、通用任务与确认、插件页面承载 |
-| 共享核心 | 无界面的规则、通信、任务、授权、组件运行与清理 |
-| JS 库 | 客户端与 IPC 类型、协议对照、testkit、共享主题 |
-| 独立插件 | 业务页面与逻辑，通过 SDK/客户端请求宿主能力 |
-
-主程序没有写死的剪贴板同步开关、分享链接业务页或直接发送内容的快捷入口。
-SDK 中存在函数、能力 DSL 接受名称，都不能单独证明当前宿主已实现对应业务。
-
-## 设备通信与配对
-
-当前为明文 TCP，局域网 UDP 发现；没有 TLS、设备证书或配对共享密钥。
-配对码仅供人工核对，不提供机密性、密码学完整性或对端身份认证。
-早期认证方案保留为历史，不能当成当前安全保证。
-
-配对流程为：A 请求，双方显示同一组六位码，A 等待并可取消，B 同意、拒绝或拉黑。
-握手不提前保存配对；明确同意后完成保存和结果通知。
-监听器、命令与事件共用宿主状态，全局提示不依赖设备页是否打开。
-
-设备通过 UUID 关联，名称仅用于显示。
-在线状态参考近期发现与有效会话，离线不会删除配对。
-应用 TCP 监听端口在启动时选择并公告；daemon 默认 47100，发现 UDP 默认 32101。
-UDP 查询回包使用查询实际源端点，入站 TCP 临时端口不能当成对端监听端口。
-同步、传输与远程路径优先解析近期有效发现地址。
-
-## 插件管理与交互
-
-安装、明确确认、能力授权、启用和本次请求同意各自建模。
-零能力清单仍需要“允许运行”；确认不自动启用尚未启用的插件。
-空数组可能被 serde 省略，TypeScript 与预览遵守相同契约。
-
-安装来源分为本地目录与已配置注册表。注册表搜索按源顺序查询，源列表为空时该功能关闭；
-安装前预览清单、版本、发布者、索引列出的密钥、声明能力与大小，再由安装入口执行同一套校验。
-签名包的发布者密钥单独记录与决定：未审阅、已信任、已撤销三等，决定针对密钥而非显示名称，
-信任密钥不授予任何能力。
-
-后台检查每天为已安装插件询问一次；策略为手动、仅通知、同一主版本或全部稳定版本。
-自动安装要求同一已信任密钥、无新增能力且包已通过校验，否则留在人工确认。
-插件详情提供调用记录、清除历史、保留天数与当前配额，超出配额只让该次调用失败。
-
-详情与同步是同级工作流；body Portal 与关闭 push 防止占位和嵌套隐藏。
-全局配对、日志和查找通过展示协调处理，临时遮挡保留工作流与草稿。
-内核事件只由 `src/events.ts` 订阅，经共享 store 给页面读取；旧响应不能覆盖新状态。
-
-桌面使用独立插件窗口；Android 使用独立 `PluginActivity`，
-WebView 外提供原生返回栏与系统返回。网页失败不应夺走回到主程序的途径。
-
-## SDK、组件与能力
-
-Rust 插件通过 `wasm32-unknown-unknown` 构建模块，再由作者 CLI 编码为完整组件。
-支持 headless 与 hybrid，拒绝纯 UI 包；hybrid 在同一清单下增加 UI ZIP。
-真实 ABI、导入和 UI 归档均在 verify 与安装入口校验。
-
-SDK 和 CLI 固定同一已审查提交，独立插件提交 Cargo.lock。
-生成的模板仍写 SDK 版本依赖，开发使用时需替换为所选源码提交。
-当前 Rust workspace 与应用未发布，不把示例版本或 schema v1 路径当成外部兼容冻结承诺。
-
-本地事件通过声明与 `on_event` 交付，emit 回执表示入队。App 的 Wasm 宿主允许经授权向指定设备排队发送插件事件，调用成功表示已排队。页面的 `device.send`、`broadcast` 和宿主 picker 仍返回不支持。Wasm 广播、安全存储和 Wasm 文件传输仍由宿主显式拒绝。宿主能力、平台能力与本插件授权需要分别检查。
-
-## 独立插件
-
-| 插件 | 已建立能力 | 仍需区分的边界 |
+| 层次 | 实现 | 负责什么 |
 | --- | --- | --- |
-| Starter | 本机诊断、真实 self-RPC/Wasm、显式电脑选择 | 电脑选区捕获与远端打开链接未实现 |
-| Touchpad | 手机页面、手势、独立输入会话、电脑逐次确认、Windows 接收适配器 | 记录适配器测试不证明物理鼠标效果 |
+| Windows | [GPUI 桌面应用](https://github.com/synra-rs/synra/tree/main/crates/desktop) | 页面、托盘、系统交互 |
+| Android | [Compose](https://github.com/synra-rs/synra/tree/main/android) 和 [UniFFI](https://github.com/synra-rs/synra/tree/main/crates/mobile-ffi) | 页面、系统分享、前台生命周期和原生桥接 |
+| 共享宿主 | [synra-host](https://github.com/synra-rs/synra/tree/main/crates/host/src/live) | 持有本地资料、硬件适配器、用户确认和运行时，向 UI 发布快照 |
+| 内核 | [synra-core](https://github.com/synra-rs/synra-core/tree/main/crates) | 设备协议、传输、插件执行、授权记录、资源预算与审计 |
+| 插件 | [基础](https://github.com/synra-rs/synra-plugin-synra)、[Hotkey](https://github.com/synra-rs/synra-plugin-hotkey)、[Touchpad](https://github.com/synra-rs/synra-plugin-touchpad)、[Starter](https://github.com/synra-rs/synra-plugin-starter) | 各自定义业务请求、界面与回执，共用 Rust SDK 和 WIT |
 
-输入发起端检查 `device:input` 和具体 `device:send:<UUID>`，
-接收端检查 `platform:control-pointer`、当前插件状态和本次同意。
-取消、页面失效、断连、撤权、插件停止及宿主正常退出会结束会话并清理所持资源。
-非 Windows 接收端明确拒绝当前原生鼠标控制。
+两个设备各运行自己的宿主。UDP 广播更新可达地址，双方经 TCP 握手后交换定向事件、文件块或指针帧。插件看不到对方文件路径，也不持有套接字。文件选择和接收决定由宿主完成。
 
-## 平台与交付
+**当前业务连接仍使用明文 TCP。** 设备配对、插件签名、传输完整性检查分别解决不同问题，不提供链路加密。设备身份与加密传输仍处在[方案评审](2026-12-17-product-and-performance/07-device-trust.md)阶段。
 
-2026-11-04 基线曾构建 Windows 桌面程序和 Android ARM64 APK。
-本轮实测了 Windows 结构化按键与主窗口布局。Android、卓易通的系统返回和连续触控，以及真实 Windows 鼠标效果仍待实体设备验收。
-源码中存在 macOS、Linux 或 iOS 的类型和适配，不表示已有对应应用分发或完整验收。
+## 一次跨设备操作
 
-当前没有由本轮工作建立的 winget、Homebrew、AUR、安装脚本或 TestFlight 渠道。
-桌面与移动端均需保持宿主运行；不承诺移动系统挂起后的持续在线或任意中断自动续传。
+1. 用户选择在线电脑，插件记录设备 ID。列表暂不可读时保留请求并停用操作，收到有效列表后按 ID 恢复。确认离线、移除或授权失效时清理相关状态。
+2. 宿主检查页面、实例和授权，准备定向事件。同一目标按入队顺序发送，其他目标可以并行。入队、对端收下事件和实际执行完成是三个不同时间点。
+3. 对端宿主校验请求上下文。插件按设备和请求 ID 匹配业务操作，宿主在执行系统动作前校验当前授权。剪贴板写入、粘贴按键发出和粘贴未确认分别反馈。按键发出不能证明目标程序已接收文字。
+4. 文件选择器产生一次性句柄。发送后得到任务 ID，可读进度、取消或停止本地跟踪。请求前台选区得到请求 ID，只能匹配私有回执。排队成功不代表文件已送达。
 
-## 文档入口
+## 并发与状态
 
-- [当前 UI 进展](./ui-design/11-current-progress.md)
-- [配对与前端状态](./08-ipc-and-frontend.md)
-- [发现与在线修复](./history/2026-11-03-lan-discovery.md)
-- [权限与零能力确认](./history/2026-11-03-zero-permission-approval.md)
-- [弹层生命周期](./history/2026-11-03-overlay-lifecycle.md)
-- [输入、页面承载与验证](./history/2026-11-04-touchpad-input.md)
-- [文档校准记录](./history/2026-11-04-documentation-refresh.md)
+- 同一插件实例串行。事件、页面和手势调用可以在不同插件上并发。注册表保护装载关系，同一代实例的锁保护 Wasm 状态。卸载和替换等待原实例退出。普通管理命令仍由单个工作线程处理。
+- 发送队列最多等待 16 条，同一设备最多等待 8 条，3 个工作线程负责发送。当前入站上限按 3 个附件、1 个输入会话和 1 个控制连接计算。未识别连接同样占用总额。
+- 手势使用独立队列。采集失效时停止投递。指针接收仍逐次检查配对、插件状态和授权版本。仅在版本相同时复用已验证的能力记录。
+- 发现服务立即刷新内存路由。元数据没有变化时合并 15 秒内的重复落盘，离线或正常退出时补写。异常退出可能损失这一小段最近发现时间。
+- 插件清单缓存只复用同一 ID、版本、原文对应的解析结果。每次投影重新计算授权、语言、可用性和运行状态。自动更新分开报告安装和激活结果。
+
+## 修改与验证入口
+
+- 修改 [WIT 源文件](https://github.com/synra-rs/synra-core/tree/main/wit/source)后运行 `cargo run --locked -p synra-wit-codegen`，再加 `-- --check` 核对派生文件。各插件在同一轮更新 SDK、CLI 和锁文件。
+- [Android 工作流](https://github.com/synra-rs/synra/blob/main/.github/workflows/android.yml)在 PR 中构建真实插件并运行宿主联调。脚本入口为 `scripts/android-plugins.ps1 -WithHostTests`。Windows 系统输入、资源管理器选区和 Android 分享面板另需平台验证。
+- [官网和 Schema](https://github.com/synra-rs/docs)面向用户与插件作者。设计背景见[原生重构](2026-12-17-native-gpui-refactor/README.md)。
