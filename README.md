@@ -36,7 +36,7 @@ Synra 由原生应用、Rust 内核和独立插件协作，让一台设备上的
 | 决策与计划 | [19 路线图](./19-roadmap.md)、[20 ADR](./20-adr.md)、[22 风险](./22-risks.md)、[24 迁移映射](./24-migration-map.md)、[27 官网](./27-website.md) |
 | 专项改造 | [2026-11-22 Core、JS 与 App 契约及策略收敛计划](./2026-11-22-contract-and-policy-refactor/README.md) |
 | 产品调研 | [2026-12-17 产品定位、易用性与性能调研（讨论稿）](./2026-12-17-product-and-performance/README.md) |
-| 原生交互 | [2026-12-24 插件快捷入口、首页收藏与文件接收（设计稿）](./2026-12-24-plugin-actions-and-inbox/README.md) |
+| 原生交互 | [2026-12-24 插件快捷入口、首页收藏与文件接收](./2026-12-24-plugin-actions-and-inbox/README.md) |
 
 ## 如何理解状态
 
