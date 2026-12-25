@@ -1,6 +1,6 @@
 # P2 · 插件来源、后台策略与签名升级
 
-[本机设置](./p2-desktop.md#d5-本机设置) · [分发设计](../16-plugin-distribution.md) · [发布者密钥](./p2-publishers.md) · [阶段验收](./verification.md)
+[本机设置](./p2-desktop.md#d5-本机设置) · [分发设计](../2026-10-14-architecture-and-contracts/16-plugin-distribution.md) · [发布者密钥](./p2-publishers.md) · [阶段验收](./verification.md)
 
 ## 用户可见行为
 

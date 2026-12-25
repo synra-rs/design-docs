@@ -3,8 +3,24 @@
 这里维护 Synra 的架构契约、设计取舍和实施证据。
 Synra 由原生应用、Rust 内核和独立插件协作，让一台设备上的操作在另一台设备完成。
 
-**先看[当前实现状态](./CURRENT-STATE.md)**，再进入对应专题。
+**先看[当前实现状态](./2026-10-14-architecture-and-contracts/CURRENT-STATE.md)**，再进入对应专题。
 面向用户和插件作者的操作文档位于 [synra-app.dev](https://synra-app.dev/zh/)。
+
+## 按专题查找
+
+| 起始日期 | 专题 | 主要内容 |
+| --- | --- | --- |
+| 2026-12-25 | [宿主与插件的能力边界](./2026-12-25-host-and-plugin-boundaries/README.md) | 设计提案。[能力对照](./2026-12-25-host-and-plugin-boundaries/capabilities.md)、文件归属、SDK 与验收 |
+| 2026-12-24 | [插件快捷入口与文件接收](./2026-12-24-plugin-actions-and-inbox/README.md) | 首页收藏、收件箱、主动获取与阶段验证 |
+| 2026-12-17 | [全原生重构](./2026-12-17-native-gpui-refactor/README.md) | [职责划分](./2026-12-17-native-gpui-refactor/roles.md)、GPUI、Android 与联合验收 |
+| 2026-12-17 | [产品与性能调研](./2026-12-17-product-and-performance/README.md) | 产品定位、设备信任、交互与性能目标 |
+| 2026-11-22 | [契约与策略收敛](./2026-11-22-contract-and-policy-refactor/README.md) | Core、JS 与旧版应用的协作方案 |
+| 2026-11-15 | [跨端界面最佳实践](./2026-11-15-ui-best-practices/README.md) | 布局、反馈、图标和动效 |
+| 2026-10-29 | [界面交互设计](./2026-10-29-ui-design/README.md) | 旧版界面研究、交互流程与[截图证据](./2026-10-29-ui-design/2026-10-29-evidence/README.md) |
+| 2026-10-25 | [历史记录](./2026-10-25-history/README.md) | 开发过程、调查结论和当时的验证结果 |
+| 2026-10-14 | [架构与契约](./2026-10-14-architecture-and-contracts/README.md) | 01–29 号文档、[路线图](./2026-10-14-architecture-and-contracts/19-roadmap.md)、[架构决策](./2026-10-14-architecture-and-contracts/20-adr.md) |
+
+专题中的提案、目标和验收计划应与已验证的结果分开阅读。历史记录只说明当时的环境和版本。涉及 Tauri、WebView、synra-app 或 synra-js 的内容用于追溯旧版设计。
 
 ## 项目分工
 
@@ -21,34 +37,9 @@ Synra 由原生应用、Rust 内核和独立插件协作，让一台设备上的
 
 联调时并排检出 `synra`、`synra-core` 和四个 `synra-plugin-*` 仓库。应用通过相对路径引用 Core，各插件通过 Git 固定 SDK 提交。[版本表](https://github.com/synra-rs/synra/blob/main/scripts/native-revisions.ps1)记录宿主使用的组合。
 
-当前原生架构见[职责划分](./2026-12-17-native-gpui-refactor/roles.md)和[产品与性能](./2026-12-17-product-and-performance/README.md)。涉及 Tauri、WebView、synra-app 或 synra-js 的旧记录仅用于追溯设计演变。
-
-## 阅读入口
-
-| 主题 | 文档 |
-| --- | --- |
-| 产品与架构 | [01 项目章程](./01-charter.md)、[02 领域与流程](./02-domain-and-flows.md)、[03 架构基线](./03-architecture-baseline.md)、[05 系统架构](./05-system-architecture.md) |
-| 通信与核心 | [04 线协议](./04-wire-protocol.md)、[06 Workspace](./06-workspace-layout.md)、[07 核心](./07-core-kernel.md)、[08 IPC 与前端](./08-ipc-and-frontend.md) |
-| 插件运行 | [09 插件系统](./09-plugin-system.md)、[10 能力](./10-capability-and-sandbox.md)、[12 Wasm](./12-wasm-host.md)、[14 生命周期](./14-plugin-lifecycle.md) |
-| 插件开发与分发 | [13 作者流程](./13-plugin-authoring.md)、[15 SDK](./15-plugin-sdk.md)、[16 分发](./16-plugin-distribution.md)、[29 独立插件](./29-official-plugins.md) |
-| 历史界面与 JS | [23 客户端库](./23-client-library.md)、[25 JS 仓库](./25-js-monorepo.md)、[28 App UI](./28-app-ui.md)、[UI 设计](./ui-design/README.md) |
-| 质量与运维 | [11 设计原则](./11-design-principles.md)、[17 存储与配置](./17-storage-and-config.md)、[18 可观测性](./18-observability.md)、[21 测试](./21-testing-strategy.md)、[26 开发契约](./26-core-stability-and-perf.md) |
-| 决策与计划 | [19 路线图](./19-roadmap.md)、[20 ADR](./20-adr.md)、[22 风险](./22-risks.md)、[24 迁移映射](./24-migration-map.md)、[27 官网](./27-website.md) |
-| 专项改造 | [2026-11-22 Core、JS 与 App 契约及策略收敛计划](./2026-11-22-contract-and-policy-refactor/README.md) |
-| 产品调研 | [2026-12-17 产品定位、易用性与性能调研（讨论稿）](./2026-12-17-product-and-performance/README.md) |
-| 原生交互 | [2026-12-24 插件快捷入口、首页收藏与文件接收](./2026-12-24-plugin-actions-and-inbox/README.md) |
-| 平台架构 | [2026-12-25 宿主与插件的能力边界（设计提案）](./2026-12-25-host-and-plugin-boundaries/README.md) · [现状与目标能力对照](./2026-12-25-host-and-plugin-boundaries/capabilities.md) |
-
-## 如何理解状态
-
-- [CURRENT-STATE.md](./CURRENT-STATE.md) 记录按源码核对的当前能力和边界。
-- 专题文档描述契约与设计；其中的目标、建议和阶段验收不等同于已经实现。
-- [ADR](./20-adr.md) 保留决策沿革，后续替代决策优先。例如当前明文 TCP 取代了早期 mTLS 方案。
-- [history](./history/README.md) 保留当时的实现、测试与失败证据，不把旧测试数量作为当前结果。
-- 工具版本和依赖以各仓库工具链文件、Cargo.toml、package.json 与锁文件为准。
-
 ## 维护方式
 
-行为变化时同时更新源码所属仓库说明、当前状态和对外文档。
-使用相对链接串联本仓库文档；跨仓库使用明确的 GitHub 链接。
-新增状态记录写明日期、验证入口和边界，历史证据保持原时间背景。
+- 根目录只保留总索引和仓库配置。专题目录统一采用 `YYYY-MM-DD-english-topic`，英文小写，单词之间用短横线。专题首页统一命名为 `README.md`。
+- 已有日期的专题保留原日期。给未标日期的目录补日期时，取目录内文件在本仓库首次提交的最早作者日期，包含子目录。后续增补、移动或改名保持日期稳定。
+- 新专题在本页登记。编号文档按[文档维护约定](./2026-10-14-architecture-and-contracts/24-migration-map.md)更新，在[架构与契约索引](./2026-10-14-architecture-and-contracts/README.md)登记。
+- 本仓库使用相对链接，跨仓库使用明确的 GitHub 链接。行为变化时同步更新源码所属仓库说明、当前状态和对外文档。新增验证记录写明日期、入口和边界。

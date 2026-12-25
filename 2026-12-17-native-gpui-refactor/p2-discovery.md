@@ -1,6 +1,6 @@
 # P2 · 发现插件与首次安装
 
-[桌面插件管理](./p2-desktop.md#d4-本地插件管理) · [来源设置与升级](./p2-updates.md) · [密钥决定](./p2-publishers.md) · [分发设计](../16-plugin-distribution.md)
+[桌面插件管理](./p2-desktop.md#d4-本地插件管理) · [来源设置与升级](./p2-updates.md) · [密钥决定](./p2-publishers.md) · [分发设计](../2026-10-14-architecture-and-contracts/16-plugin-distribution.md)
 
 ## 操作路径
 

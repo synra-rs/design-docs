@@ -99,7 +99,7 @@ RegistryProblem 定义 notConfigured、invalidConfiguration、searchUnsupported�
 
 App 脱敏修复 `b7c014d`、JS 执行管线 `46ca207`、Core 授权生产者 `d95ae8b`、App 客户端一致性 `93e13dc` 均已签名并推送。
 
-testkit 由一个执行管线记录实际调用、检查方法支持、授权和平台支持，再执行默认模型或响应 stub。支持查询与构造快照共用 profile，真实 App 缺失的方法明确返回 unsupported。设备列表保留离线设备，设备选择与 HTTP 成功需要明确 fixture，传输状态按 ID 保存。授权拒绝使用正式剪贴板权限。前 9 项回归在旧实现上有 8 项失败，迁移后全部通过。测试迁移说明见 [25 §2.4](../25-js-monorepo.md)。
+testkit 由一个执行管线记录实际调用、检查方法支持、授权和平台支持，再执行默认模型或响应 stub。支持查询与构造快照共用 profile，真实 App 缺失的方法明确返回 unsupported。设备列表保留离线设备，设备选择与 HTTP 成功需要明确 fixture，传输状态按 ID 保存。授权拒绝使用正式剪贴板权限。前 9 项回归在旧实现上有 8 项失败，迁移后全部通过。测试迁移说明见 [25 §2.4](../2026-10-14-architecture-and-contracts/25-js-monorepo.md)。
 
 Core 运行实际 CapabilitySet 生成 28 条向量。App 的本地检查和 testkit 同时消费该快照，验证单段及多段通配、限定符、跨域拒绝和语法错误。App shapes 重新运行生产者。共同场景也核对剪贴板的授权和平台组合、方法可用性以及 Core 错误码的全部重试策略。平台分支由测试 Bridge 模拟，原生效果单独验收。
 
@@ -262,7 +262,7 @@ App 前端两次使用默认 5 秒超时的全量运行分别有 3 项和 1 项�
 
 Core `f1ab82c` 提供类型化按键、平台执行和清理逻辑，更新了 SDK、CLI 与宿主使用的 WIT 说明。App `e698533` 在 Wasm 宿主入口接入解析和按键诊断。两个提交均已签名。
 
-App 和 daemon 在 Wasm 宿主边界将参数解析为 `KeyChord`。主键与修饰键从同一组值解析，重复修饰键、未知主键、空段和旧平台语法返回 `badArgument`。WIT 的参数仍是字符串，使用规范语法后通过同一宿主入口。已核对当前工作区内的 starter 和 touchpad 源码，旧 Windows 热键写法的迁移对照见 [SDK 指南](../15-plugin-sdk.md)。
+App 和 daemon 在 Wasm 宿主边界将参数解析为 `KeyChord`。主键与修饰键从同一组值解析，重复修饰键、未知主键、空段和旧平台语法返回 `badArgument`。WIT 的参数仍是字符串，使用规范语法后通过同一宿主入口。已核对当前工作区内的 starter 和 touchpad 源码，旧 Windows 热键写法的迁移对照见 [SDK 指南](../2026-10-14-architecture-and-contracts/15-plugin-sdk.md)。
 
 Windows 和 macOS 从按键值生成原生键事件，Linux 从相同值生成 X11 键名。宿主选区复制沿同一执行路径。执行将主键和修饰键的按下与释放分开记录，按逆序清理，并保留每项释放错误及最初的按下错误。支持查询同时检查宿主策略及当前桌面后端可用性，具体调用继续通过插件能力门禁。
 

@@ -1,6 +1,6 @@
 # 05 · 输入节奏、事件等待与快捷键回执
 
-[返回专题](./README.md) · [原始假设与验证计划](./03-performance.md) · [App 实现清单 §9](../08-ipc-and-frontend.md#9-实现清单)
+[返回专题](./README.md) · [原始假设与验证计划](./03-performance.md) · [App 实现清单 §9](../2026-10-14-architecture-and-contracts/08-ipc-and-frontend.md#9-实现清单)
 
 2026-12-17 · 第一轮开发记录
 

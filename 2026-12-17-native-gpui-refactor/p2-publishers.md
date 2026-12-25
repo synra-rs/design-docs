@@ -1,6 +1,6 @@
 # P2 · 发布者密钥与插件授权
 
-[本地插件管理](./p2-desktop.md#d4-本地插件管理) · [设置](./desktop-pages.md) · [分发设计](../16-plugin-distribution.md) · [阶段验收](./verification.md)
+[本地插件管理](./p2-desktop.md#d4-本地插件管理) · [设置](./desktop-pages.md) · [分发设计](../2026-10-14-architecture-and-contracts/16-plugin-distribution.md) · [阶段验收](./verification.md)
 
 ## 查看与变更
 

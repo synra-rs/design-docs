@@ -47,4 +47,4 @@
 
 源码基线为 Core `0934c91`、App `3ce3c5f`、JS `3c53217`、Hotkey `9e844f4`、Touchpad `53f838e`。各专题的源码链接固定在对应提交。
 
-本组文档补充[当前实现状态](../CURRENT-STATE.md)、[项目章程](../01-charter.md)和[界面研究](../ui-best-practices-2026-11-15/README.md)。有关通信的历史取舍见 [ADR](../20-adr.md)。01 至 04 保留调研时的源码基线，后续的实现和复测结果单独记录。
+本组文档补充[当前实现状态](../2026-10-14-architecture-and-contracts/CURRENT-STATE.md)、[项目章程](../2026-10-14-architecture-and-contracts/01-charter.md)和[界面研究](../2026-11-15-ui-best-practices/README.md)。有关通信的历史取舍见 [ADR](../2026-10-14-architecture-and-contracts/20-adr.md)。01 至 04 保留调研时的源码基线，后续的实现和复测结果单独记录。

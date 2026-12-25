@@ -4,7 +4,7 @@
 
 **产品定位**　安装 Synra 就能发现、配对和管理设备。用户再按需要安装插件，让设备具备不同的用途。桌面和手机都是宿主，谁发起、谁接收由这一次操作决定。某个平台能否执行特定动作，由插件要求、宿主实现、平台支持和用户授权共同决定。
 
-沿用[章程的双端模型](../01-charter.md)、[产品定位与设备管理边界](../2026-12-17-product-and-performance/04-positioning.md)和[应用界面 R56](../28-app-ui.md)。旧文档里的 WebView 细节只用于识别原有职责。传输安全、当前技能范围和测试结论以[现状](../CURRENT-STATE.md)及对应实现为准。
+沿用[章程的双端模型](../2026-10-14-architecture-and-contracts/01-charter.md)、[产品定位与设备管理边界](../2026-12-17-product-and-performance/04-positioning.md)和[应用界面 R56](../2026-10-14-architecture-and-contracts/28-app-ui.md)。旧文档里的 WebView 细节只用于识别原有职责。传输安全、当前技能范围和测试结论以[现状](../2026-10-14-architecture-and-contracts/CURRENT-STATE.md)及对应实现为准。
 
 ## 1. 一次动作中，谁有最终决定权
 
