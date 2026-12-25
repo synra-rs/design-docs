@@ -2,13 +2,20 @@
 
 [专题首页](./README.md) · [文件传输](./files.md) · [插件接口](./sdk-and-views.md) · [验收](./verification.md)
 
-2026-12-25 根据本地源码核对。Core 为 `9dc5760`，Native 为 `3f6bc76`，Synra 插件为 `3bc2022`，Starter 为 `aff2e58`，Hotkey 为 `1e7c62a`，Touchpad 为 `f524d34`。这些版本用于定位现状，联合构建还需核对[版本表](https://github.com/synra-rs/synra/blob/main/scripts/native-revisions.ps1)与各插件的 Cargo.lock。
+以下对照保留 2026-12-25 改造前的基线。Core 为 `9dc5760`，Native 为 `3f6bc76`，Synra 插件为 `3bc2022`，Starter 为 `aff2e58`，Hotkey 为 `1e7c62a`，Touchpad 为 `f524d34`。这些版本用于定位现状，联合构建还需核对[版本表](https://github.com/synra-rs/synra/blob/main/scripts/native-revisions.ps1)与各插件的 Cargo.lock。
 
 判断插件现在能做什么，需要同时检查 [WIT](https://github.com/synra-rs/synra-core/tree/main/wit/source)、[Native 能力匹配](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/plugins/capabilities.rs)和[实际调用实现](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/plugins/access.rs)。接口已声明、当前平台有实现、调用方已获授权是三个不同条件。
 
+## 首轮交付
+
+- Core 增加认证路由、接收授权和文件空间索引。Native 保留设备、授权、系统选择与传输执行，向插件提供私有文件和任务接口。
+- 首页只显示待处理请求，插件管理承接安装审核。Synra 和 Starter 各自提供文件页面，Hotkey 与 Touchpad 只更新依赖。
+- 系统分享先按处理器筛选，再绑定当前页声明的接收控件。首轮支持定向发送。独立的系统分享导入入口、文件用量与一键清理、业务通知和未读角标留作后续扩展。
+- 最新构建和测试见[验收记录](./verification.md)。
+
 ## 设备、连接与消息
 
-| 能力 | 当前 | 目标与归属 |
+| 能力 | 改造前 | 目标与归属 |
 | --- | --- | --- |
 | 发现、配对、连接、断线与可达性 | Core 执行，宿主呈现 | 保留。Core 管理对端、连接和凭据，插件只获得获准设备的摘要。 |
 | 命名、屏蔽、解除配对 | 宿主管理 | 保留。平台统一撤销相关路由和授权。 |
@@ -20,7 +27,7 @@
 
 ## 文件、任务与存储
 
-| 能力 | 当前 | 目标与归属 |
+| 能力 | 改造前 | 目标与归属 |
 | --- | --- | --- |
 | 私有 KV | 已按插件提供获取、写入、删除、枚举和用量查询 | 保留。插件存配置、标签、已读标记和业务历史。 |
 | 私有文件 | 全局目录按请求编号保存，文件条目没有持久化插件归属 | Core 维护归属、配额和文件索引，宿主仅向当前调用插件开放其命名空间。 |
@@ -34,11 +41,11 @@
 | 完成通知 | 桌面端存在文件接收专用设置 | 插件决定通知时机与业务偏好。宿主管理通知权限、来源和系统投递。 |
 | 插件包 | 接收、安装审核和普通文件共用部分收件箱界面 | 宿主管理安装审核，包内容不进入插件文件空间。 |
 
-对应实现可从[接收与落盘](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/transfers/receive.rs)、[按目录列举文件](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/transfers/saved.rs)及[主动获取](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/transfers/pull.rs)追踪。
+对应实现可从[接收与落盘](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/transfers/receive.rs)、[私有文件查询](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/transfers/private.rs)及[主动获取](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/transfers/pull.rs)追踪。
 
 ## 原生界面与系统集成
 
-| 能力 | 当前 | 目标与归属 |
+| 能力 | 改造前 | 目标与归属 |
 | --- | --- | --- |
 | 首页快捷入口 | 清单声明，宿主合并收藏、显隐、顺序 | 保留。入口只打开插件，不能隐式发送或授权。 |
 | 标题栏、角标与导航 | `plugin.actions` 只允许 `host.openInbox`，收件箱由原生端导航 | 插件提供页面标题、动作绑定、角标和返回状态。宿主管理焦点、系统返回和会话有效性。 |
