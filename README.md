@@ -37,6 +37,7 @@ Synra 由原生应用、Rust 内核和独立插件协作，让一台设备上的
 | 专项改造 | [2026-11-22 Core、JS 与 App 契约及策略收敛计划](./2026-11-22-contract-and-policy-refactor/README.md) |
 | 产品调研 | [2026-12-17 产品定位、易用性与性能调研（讨论稿）](./2026-12-17-product-and-performance/README.md) |
 | 原生交互 | [2026-12-24 插件快捷入口、首页收藏与文件接收](./2026-12-24-plugin-actions-and-inbox/README.md) |
+| 平台架构 | [2026-12-25 宿主与插件的能力边界（设计提案）](./2026-12-25-host-and-plugin-boundaries/README.md) · [现状与目标能力对照](./2026-12-25-host-and-plugin-boundaries/capabilities.md) |
 
 ## 如何理解状态
 
