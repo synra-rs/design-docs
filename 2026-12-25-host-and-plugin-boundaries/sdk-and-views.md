@@ -25,6 +25,19 @@
 - 首轮文件管理无需把文件内容完整复制到 Wasm。未来需要编辑、缩略图或压缩时，再定义受配额限制的分块读写和内容权限。
 - `Task` 统一进度、取消和终态。业务插件可在 `Transfer` 中订阅传输事件，但两套接口不能维护彼此独立的完成状态。长操作返回任务 ID，避免阻塞实例处理其他事件。
 
+### 已落地的 WIT 契约
+
+| 导入函数 | 权限 | 结果 |
+| --- | --- | --- |
+| `file-list`、`file-info` | `file:private:list` | 首次传空游标，之后传上一页的 `next`。单项返回 `id`、`task`、`name`、`bytes`、`source`、`createdMs`。 |
+| `file-import` | `file:private:import` | 消费本机选择句柄并返回任务 ID。该句柄不能用于网络发送。 |
+| `file-reveal`、`file-export` | 分别为 `file:private:reveal`、`file:private:export` | 限当前插件页面的一次点击。返回 `requested` 表示已请求系统操作，文件写入结果由原生端确认。 |
+| `file-remove` | `file:private:remove` | `removed` 表示删除完成，`cleanupPending` 表示副本已隐藏，等待下次清理。 |
+| `transfer-list`、`transfer-status` | `file:transfer:read` | 从正在执行的任务与近期记录生成。包含方向、状态、字节数和能否取消。接收或导入完成后关联 `fileId`。 |
+| `transfer-cancel` | `file:transfer:cancel` | 允许拒绝本插件的未决来件、取消本插件的传输和导入，不授予发送或接收权限。 |
+
+普通发送继续使用 `transfer-send` 和绑定目标设备的临时句柄。接收由 `file:transfer:receive` 声明，平台负责询问用户和校验内容。插件可查看任务、拒绝来件，不能代替用户批准接收。宿主只向当前授权修订的插件页面发出刷新信号。离线文件列表以持久索引为准，任务历史只保留在当前宿主进程。
+
 ## 导航从专用命令改为插件绑定
 
 当前[清单贡献定义](https://github.com/synra-rs/synra-core/blob/main/crates/synra-plugin-api/src/manifest/types/contributions.rs)把 `plugin.actions` 限定为 `host.openInbox`。新协议保留首页收藏与入口排序，把插件页动作绑定到当前插件声明的操作。
